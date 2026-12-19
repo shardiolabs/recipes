@@ -1,0 +1,24 @@
+schema_version: 1
+kind: deployment
+name: gemma4-31b-nvfp4-32gib
+engine: vllm
+model: {hf: RedHatAI/gemma-4-31B-it-NVFP4@254f13461ffbfd296c7bcf1e4d8e46abbde7ec80}
+residency: restart_only
+lmcache: "off"
+timeouts: {initialize: 1800s}
+engine_config:
+  kv_cache_dtype: fp8
+  language_model_only: true
+  context_length: 65536
+  max_concurrent_requests: 8
+  memory:
+    request: 28GiB
+    kv_cache: 6GiB
+    startup: 28GiB
+  vllm:
+    tool_call_parser: gemma4
+    reasoning_parser: gemma4
+  accept_extra_args: true
+  extra_args:
+    - --enable-prefix-caching
+    - --enable-prompt-tokens-details
