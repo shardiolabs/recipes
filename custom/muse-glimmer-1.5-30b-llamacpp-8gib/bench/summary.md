@@ -1,16 +1,16 @@
-# llama.cpp Q4_K + DFlash-2 (8 GiB, ngl=14, 1x32k)
+# llama.cpp Q4_K + DFlash-2 (8 GiB, ngl 14, 1x32k)
 
-Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with llama.cpp Q4_K + DFlash-2 (8 GiB, ngl=14, 1x32k).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with llama.cpp Q4_K + DFlash-2 (8 GiB, ngl 14, 1x32k).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| llama.cpp Q4_K + DFlash-2 (8 GiB, ngl=14, 1x32k) | `muse-glimmer-15-30b-llamacpp-8gib` | 2026-12-19 | keystone=0.5.0, engine=llamacpp-pr35154, gpu=RTX-5090-32GB |
+| llama.cpp Q4_K + DFlash-2 (8 GiB, ngl 14, 1x32k) | `muse-glimmer-15-30b-llamacpp-8gib` | 2026-12-19 | keystone=0.5.0, engine=llamacpp-pr35154, gpu=RTX-5090-32GB |
 
 ## Context sweep
 
 ### Generation (tok/s, higher is better)
 
-| Context | llama.cpp Q4_K + DFlash-2 (8 GiB, ngl=14, 1x32k) |
+| Context | llama.cpp Q4_K + DFlash-2 (8 GiB, ngl 14, 1x32k) |
 |---|---|
 | 0.5k | 10.4 |
 | 2k | 11.4 |
@@ -20,7 +20,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### Prompt processing (tok/s, higher is better)
 
-| Context | llama.cpp Q4_K + DFlash-2 (8 GiB, ngl=14, 1x32k) |
+| Context | llama.cpp Q4_K + DFlash-2 (8 GiB, ngl 14, 1x32k) |
 |---|---|
 | 0.5k | 448 |
 | 2k | 702 |
@@ -30,7 +30,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### Time to first token (s, lower is better)
 
-| Context | llama.cpp Q4_K + DFlash-2 (8 GiB, ngl=14, 1x32k) |
+| Context | llama.cpp Q4_K + DFlash-2 (8 GiB, ngl 14, 1x32k) |
 |---|---|
 | 0.5k | 1.09 |
 | 2k | 2.89 |
@@ -40,7 +40,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### Time per output token (ms, lower is better)
 
-| Context | llama.cpp Q4_K + DFlash-2 (8 GiB, ngl=14, 1x32k) |
+| Context | llama.cpp Q4_K + DFlash-2 (8 GiB, ngl 14, 1x32k) |
 |---|---|
 | 0.5k | 95.9 |
 | 2k | 87.9 |
@@ -50,7 +50,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### Total time (s, lower is better)
 
-| Context | llama.cpp Q4_K + DFlash-2 (8 GiB, ngl=14, 1x32k) |
+| Context | llama.cpp Q4_K + DFlash-2 (8 GiB, ngl 14, 1x32k) |
 |---|---|
 | 0.5k | 13.3 |
 | 2k | 14.1 |
@@ -60,7 +60,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### Peak memory (GiB, lower is better)
 
-| Context | llama.cpp Q4_K + DFlash-2 (8 GiB, ngl=14, 1x32k) |
+| Context | llama.cpp Q4_K + DFlash-2 (8 GiB, ngl 14, 1x32k) |
 |---|---|
 | 0.5k | 7.27 |
 | 2k | 7.27 |
@@ -70,7 +70,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### Output bytes per second (B/s, higher is better)
 
-| Context | llama.cpp Q4_K + DFlash-2 (8 GiB, ngl=14, 1x32k) |
+| Context | llama.cpp Q4_K + DFlash-2 (8 GiB, ngl 14, 1x32k) |
 |---|---|
 | 0.5k | 54.3 |
 | 2k | 55.5 |
@@ -82,43 +82,43 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### Aggregate (tok/s)
 
-| Streams | llama.cpp Q4_K + DFlash-2 (8 GiB, ngl=14, 1x32k) |
+| Streams | llama.cpp Q4_K + DFlash-2 (8 GiB, ngl 14, 1x32k) |
 |---|---|
 | 1 | 12.3 |
 
 ### Per stream (tok/s)
 
-| Streams | llama.cpp Q4_K + DFlash-2 (8 GiB, ngl=14, 1x32k) |
+| Streams | llama.cpp Q4_K + DFlash-2 (8 GiB, ngl 14, 1x32k) |
 |---|---|
 | 1 | 13.0 |
 
 ### TTFT p50 (s)
 
-| Streams | llama.cpp Q4_K + DFlash-2 (8 GiB, ngl=14, 1x32k) |
+| Streams | llama.cpp Q4_K + DFlash-2 (8 GiB, ngl 14, 1x32k) |
 |---|---|
 | 1 | 1.05 |
 
 ### TTFT p95 (s)
 
-| Streams | llama.cpp Q4_K + DFlash-2 (8 GiB, ngl=14, 1x32k) |
+| Streams | llama.cpp Q4_K + DFlash-2 (8 GiB, ngl 14, 1x32k) |
 |---|---|
 | 1 | 1.11 |
 
 ### TPOT (ms)
 
-| Streams | llama.cpp Q4_K + DFlash-2 (8 GiB, ngl=14, 1x32k) |
+| Streams | llama.cpp Q4_K + DFlash-2 (8 GiB, ngl 14, 1x32k) |
 |---|---|
 | 1 | 82.0 |
 
 ### Draft acceptance (%)
 
-| Streams | llama.cpp Q4_K + DFlash-2 (8 GiB, ngl=14, 1x32k) |
+| Streams | llama.cpp Q4_K + DFlash-2 (8 GiB, ngl 14, 1x32k) |
 |---|---|
 | 1 | 15.6% |
 
 ### Peak memory (GiB)
 
-| Streams | llama.cpp Q4_K + DFlash-2 (8 GiB, ngl=14, 1x32k) |
+| Streams | llama.cpp Q4_K + DFlash-2 (8 GiB, ngl 14, 1x32k) |
 |---|---|
 | 1 | 7.27 |
 

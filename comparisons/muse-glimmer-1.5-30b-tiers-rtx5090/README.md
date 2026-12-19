@@ -1,6 +1,6 @@
 # Muse-Glimmer-1.5-30B — Cross-Tier (8–32 GiB) & Three-Engine Comparison
 
-End-to-end benchmark of **Muse-Glimmer-1.5-30B** (`meta-models/Muse-Glimmer-1.5-30B`, ~29.6B dense hybrid SWA-2048/global multimodal LM, Apache 2.0) across **five GPU VRAM tiers (`8`, `12`, `16`, `24`, and `32 GiB`)** and **all three upstream engines (`llama.cpp`, `SGLang`, and `vLLM`)**, measured on a single **NVIDIA GeForce RTX 5090 32 GB** (SM120, 28 vCPUs, 94 GB RAM) with **Shardio Keystone `0.5.0`** and `shardiolabs-bench 0.3.1` (`2026-12-18`–`2026-12-19`).
+End-to-end benchmark of **Muse-Glimmer-1.5-30B** (`meta-models/Muse-Glimmer-1.5-30B`, ~29.6B dense hybrid SWA-2048/global multimodal LM, Apache 2.0) across **five GPU VRAM tiers (`8`, `12`, `16`, `24`, and `32 GiB`)** and **all three upstream engines (`llama.cpp`, `SGLang`, and `vLLM`)**, measured on a single **NVIDIA GeForce RTX 5090 32 GB** (SM120, 28 vCPUs, 94 GB RAM) with [Keystone](https://github.com/shardiolabs/keystone) `0.5.0` and `shardiolabs-bench 0.3.1` (`2026-12-18`–`2026-12-19`).
 
 ## Executive Summary — Which Recipe to Pick
 
@@ -30,6 +30,8 @@ End-to-end benchmark of **Muse-Glimmer-1.5-30B** (`meta-models/Muse-Glimmer-1.5-
 
 Moving from partial CPU offload (`8 → 12 → 16 GiB`) to full GPU residency (`24 → 32 GiB`) yields a clean monotonic ladder (`10.4 → 15.5 → 35.2 → 175 → 184 tok/s` at `0.5k`), with flat decode across `0.5k–30k` thanks to Muse-Glimmer-1.5's hybrid `39 SWA-2048 / 13 global` architecture.
 
+![Shardio Labs summary: Muse-Glimmer-1.5-30B on llama.cpp (8-32 GiB)](bench/llamacpp-tiers/summary/summary-wide.png)
+
 ![llama.cpp decode across 8-32 GiB](bench/llamacpp-tiers/charts/context-decode_tps.png)
 ![llama.cpp prefill across 8-32 GiB](bench/llamacpp-tiers/charts/context-prompt_tps.png)
 ![llama.cpp peak memory across 8-32 GiB](bench/llamacpp-tiers/charts/context-memory_peak_gib.png)
@@ -48,7 +50,9 @@ A naive VRAM calculation on an 8–16 GiB card omits the `1.75 GiB` DFlash-2 dra
 
 ## 2. Three-Engine Head-to-Head at 24 GiB
 
-Full summary table: [bench/24gib-engines/summary.md](bench/24gib-engines/summary.md).
+Full summary table: [bench/24gib-engines/summary.md](bench/24gib-engines/summary.md) · Shareable card: [bench/24gib-engines/summary/summary.html](bench/24gib-engines/summary/summary.html).
+
+![Shardio Labs summary: Muse-Glimmer-1.5-30B 24 GiB tier](bench/24gib-engines/summary/summary-wide.png)
 
 ![24 GiB decode comparison](bench/24gib-engines/charts/context-decode_tps.png)
 ![24 GiB concurrency comparison](bench/24gib-engines/charts/concurrency-aggregate_tps.png)
@@ -59,7 +63,9 @@ Full summary table: [bench/24gib-engines/summary.md](bench/24gib-engines/summary
 
 ## 3. Three-Engine Head-to-Head at 32 GiB
 
-Full summary table: [bench/32gib-engines/summary.md](bench/32gib-engines/summary.md).
+Full summary table: [bench/32gib-engines/summary.md](bench/32gib-engines/summary.md) · Shareable card: [bench/32gib-engines/summary/summary.html](bench/32gib-engines/summary/summary.html).
+
+![Shardio Labs summary: Muse-Glimmer-1.5-30B 32 GiB tier](bench/32gib-engines/summary/summary-wide.png)
 
 ![32 GiB decode comparison](bench/32gib-engines/charts/context-decode_tps.png)
 ![32 GiB prefill comparison](bench/32gib-engines/charts/context-prompt_tps.png)

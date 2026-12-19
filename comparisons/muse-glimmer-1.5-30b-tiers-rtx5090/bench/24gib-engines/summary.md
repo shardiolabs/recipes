@@ -1,18 +1,18 @@
-# Muse-Glimmer-1.5-30B - 24 GiB tier (llama.cpp vs SGLang vs vLLM)
+# Muse-Glimmer-1.5-30B - 24 GiB tier (three engines)
 
-Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with llama.cpp Q4_K + DFlash-2 (24 GiB, 4x32k).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with llama.cpp Q4_K (Vision).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| llama.cpp Q4_K + DFlash-2 (24 GiB, 4x32k) | `muse-glimmer-15-30b-llamacpp-24gib` | 2026-12-18 | keystone=0.5.0, engine=llamacpp-pr35154, gpu=RTX-5090-32GB |
-| SGLang NVFP4 + DFlash-2 (24 GiB, BF16 KV, C4) | `muse-glimmer-15-30b-sglang-24gib` | 2026-12-19 | keystone=0.5.0-direct, engine=sglang-pr59492, gpu=RTX-5090-32GB |
-| vLLM NVFP4 + DFlash-2 (24 GiB, nvfp4_swa_fp8 KV, C4) | `muse-glimmer-15-30b-vllm-24gib` | 2026-12-19 | keystone=0.5.0, engine=vllm-pr75696, gpu=RTX-5090-32GB |
+| llama.cpp Q4_K (Vision) | `muse-glimmer-15-30b-llamacpp-24gib` | 2026-12-18 | keystone=0.5.0, engine=llamacpp-pr35154, gpu=RTX-5090-32GB |
+| SGLang NVFP4 | `muse-glimmer-15-30b-sglang-24gib` | 2026-12-19 | keystone=0.5.0-direct, engine=sglang-pr59492, gpu=RTX-5090-32GB |
+| vLLM NVFP4 | `muse-glimmer-15-30b-vllm-24gib` | 2026-12-19 | keystone=0.5.0, engine=vllm-pr75696, gpu=RTX-5090-32GB |
 
 ## Context sweep
 
 ### Generation (tok/s, higher is better)
 
-| Context | llama.cpp Q4_K + DFlash-2 (24 GiB, 4x32k) | SGLang NVFP4 + DFlash-2 (24 GiB, BF16 KV, C4) | vLLM NVFP4 + DFlash-2 (24 GiB, nvfp4_swa_fp8 KV, C4) |
+| Context | llama.cpp Q4_K (Vision) | SGLang NVFP4 | vLLM NVFP4 |
 |---|---|---|---|
 | 0.5k | 175 | 170 (-3.3%) | 221 (+26.2%) |
 | 2k | 162 | 176 (+8.2%) | 209 (+28.7%) |
@@ -22,7 +22,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### Prompt processing (tok/s, higher is better)
 
-| Context | llama.cpp Q4_K + DFlash-2 (24 GiB, 4x32k) | SGLang NVFP4 + DFlash-2 (24 GiB, BF16 KV, C4) | vLLM NVFP4 + DFlash-2 (24 GiB, nvfp4_swa_fp8 KV, C4) |
+| Context | llama.cpp Q4_K (Vision) | SGLang NVFP4 | vLLM NVFP4 |
 |---|---|---|---|
 | 0.5k | 2,535 | 3,784 (+49.2%) | 5,208 (+105.4%) |
 | 2k | 3,238 | 4,174 (+28.9%) | 8,699 (+168.7%) |
@@ -32,7 +32,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### Time to first token (s, lower is better)
 
-| Context | llama.cpp Q4_K + DFlash-2 (24 GiB, 4x32k) | SGLang NVFP4 + DFlash-2 (24 GiB, BF16 KV, C4) | vLLM NVFP4 + DFlash-2 (24 GiB, nvfp4_swa_fp8 KV, C4) |
+| Context | llama.cpp Q4_K (Vision) | SGLang NVFP4 | vLLM NVFP4 |
 |---|---|---|---|
 | 0.5k | 0.196 | 0.129 (-34.3%) | 0.094 (-51.9%) |
 | 2k | 0.624 | 0.490 (-21.6%) | 0.233 (-62.7%) |
@@ -42,7 +42,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### Time per output token (ms, lower is better)
 
-| Context | llama.cpp Q4_K + DFlash-2 (24 GiB, 4x32k) | SGLang NVFP4 + DFlash-2 (24 GiB, BF16 KV, C4) | vLLM NVFP4 + DFlash-2 (24 GiB, nvfp4_swa_fp8 KV, C4) |
+| Context | llama.cpp Q4_K (Vision) | SGLang NVFP4 | vLLM NVFP4 |
 |---|---|---|---|
 | 0.5k | 5.70 | 5.90 (+3.5%) | 4.52 (-20.7%) |
 | 2k | 6.15 | 5.69 (-7.6%) | 4.78 (-22.3%) |
@@ -52,7 +52,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### Total time (s, lower is better)
 
-| Context | llama.cpp Q4_K + DFlash-2 (24 GiB, 4x32k) | SGLang NVFP4 + DFlash-2 (24 GiB, BF16 KV, C4) | vLLM NVFP4 + DFlash-2 (24 GiB, nvfp4_swa_fp8 KV, C4) |
+| Context | llama.cpp Q4_K (Vision) | SGLang NVFP4 | vLLM NVFP4 |
 |---|---|---|---|
 | 0.5k | 0.920 | 0.873 (-5.1%) | 0.669 (-27.4%) |
 | 2k | 1.42 | 1.22 (-14.2%) | 0.902 (-36.4%) |
@@ -62,7 +62,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### Peak memory (GiB, lower is better)
 
-| Context | llama.cpp Q4_K + DFlash-2 (24 GiB, 4x32k) | SGLang NVFP4 + DFlash-2 (24 GiB, BF16 KV, C4) | vLLM NVFP4 + DFlash-2 (24 GiB, nvfp4_swa_fp8 KV, C4) |
+| Context | llama.cpp Q4_K (Vision) | SGLang NVFP4 | vLLM NVFP4 |
 |---|---|---|---|
 | 0.5k | 21.0 | 23.4 (+11.1%) | 22.4 (+6.6%) |
 | 2k | 21.0 | 23.4 (+11.1%) | 22.4 (+6.6%) |
@@ -72,7 +72,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### Output bytes per second (B/s, higher is better)
 
-| Context | llama.cpp Q4_K + DFlash-2 (24 GiB, 4x32k) | SGLang NVFP4 + DFlash-2 (24 GiB, BF16 KV, C4) | vLLM NVFP4 + DFlash-2 (24 GiB, nvfp4_swa_fp8 KV, C4) |
+| Context | llama.cpp Q4_K (Vision) | SGLang NVFP4 | vLLM NVFP4 |
 |---|---|---|---|
 | 0.5k | 884 | 877 (-0.8%) | 1,143 (+29.3%) |
 | 2k | 820 | 879 (+7.2%) | 1,100 (+34.2%) |
@@ -84,7 +84,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### Aggregate (tok/s)
 
-| Streams | llama.cpp Q4_K + DFlash-2 (24 GiB, 4x32k) | SGLang NVFP4 + DFlash-2 (24 GiB, BF16 KV, C4) | vLLM NVFP4 + DFlash-2 (24 GiB, nvfp4_swa_fp8 KV, C4) |
+| Streams | llama.cpp Q4_K (Vision) | SGLang NVFP4 | vLLM NVFP4 |
 |---|---|---|---|
 | 1 | 173 | 176 (+1.5%) | 199 (+15.0%) |
 | 2 | 282 | 302 (+7.0%) | 351 (+24.6%) |
@@ -92,7 +92,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### Per stream (tok/s)
 
-| Streams | llama.cpp Q4_K + DFlash-2 (24 GiB, 4x32k) | SGLang NVFP4 + DFlash-2 (24 GiB, BF16 KV, C4) | vLLM NVFP4 + DFlash-2 (24 GiB, nvfp4_swa_fp8 KV, C4) |
+| Streams | llama.cpp Q4_K (Vision) | SGLang NVFP4 | vLLM NVFP4 |
 |---|---|---|---|
 | 1 | 181 | 179 (-1.2%) | 205 (+13.5%) |
 | 2 | 149 | 157 (+5.6%) | 187 (+25.6%) |
@@ -100,7 +100,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### TTFT p50 (s)
 
-| Streams | llama.cpp Q4_K + DFlash-2 (24 GiB, 4x32k) | SGLang NVFP4 + DFlash-2 (24 GiB, BF16 KV, C4) | vLLM NVFP4 + DFlash-2 (24 GiB, nvfp4_swa_fp8 KV, C4) |
+| Streams | llama.cpp Q4_K (Vision) | SGLang NVFP4 | vLLM NVFP4 |
 |---|---|---|---|
 | 1 | 0.137 | 0.058 (-57.8%) | 0.086 (-37.4%) |
 | 2 | 0.160 | 0.056 (-64.8%) | 0.128 (-20.0%) |
@@ -108,7 +108,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### TTFT p95 (s)
 
-| Streams | llama.cpp Q4_K + DFlash-2 (24 GiB, 4x32k) | SGLang NVFP4 + DFlash-2 (24 GiB, BF16 KV, C4) | vLLM NVFP4 + DFlash-2 (24 GiB, nvfp4_swa_fp8 KV, C4) |
+| Streams | llama.cpp Q4_K (Vision) | SGLang NVFP4 | vLLM NVFP4 |
 |---|---|---|---|
 | 1 | 0.143 | 0.058 (-59.2%) | 0.092 (-35.9%) |
 | 2 | 0.207 | 0.080 (-61.2%) | 0.137 (-33.7%) |
@@ -116,7 +116,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### TPOT (ms)
 
-| Streams | llama.cpp Q4_K + DFlash-2 (24 GiB, 4x32k) | SGLang NVFP4 + DFlash-2 (24 GiB, BF16 KV, C4) | vLLM NVFP4 + DFlash-2 (24 GiB, nvfp4_swa_fp8 KV, C4) |
+| Streams | llama.cpp Q4_K (Vision) | SGLang NVFP4 | vLLM NVFP4 |
 |---|---|---|---|
 | 1 | 5.52 | 5.59 (+1.2%) | 4.87 (-11.9%) |
 | 2 | 6.72 | 6.36 (-5.3%) | 5.35 (-20.4%) |
@@ -124,7 +124,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### Draft acceptance (%)
 
-| Streams | llama.cpp Q4_K + DFlash-2 (24 GiB, 4x32k) | SGLang NVFP4 + DFlash-2 (24 GiB, BF16 KV, C4) | vLLM NVFP4 + DFlash-2 (24 GiB, nvfp4_swa_fp8 KV, C4) |
+| Streams | llama.cpp Q4_K (Vision) | SGLang NVFP4 | vLLM NVFP4 |
 |---|---|---|---|
 | 1 | 15.2% | – | – |
 | 2 | 15.9% | – | – |
@@ -132,7 +132,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### Peak memory (GiB)
 
-| Streams | llama.cpp Q4_K + DFlash-2 (24 GiB, 4x32k) | SGLang NVFP4 + DFlash-2 (24 GiB, BF16 KV, C4) | vLLM NVFP4 + DFlash-2 (24 GiB, nvfp4_swa_fp8 KV, C4) |
+| Streams | llama.cpp Q4_K (Vision) | SGLang NVFP4 | vLLM NVFP4 |
 |---|---|---|---|
 | 1 | 21.0 | 23.4 (+11.1%) | 22.4 (+6.6%) |
 | 2 | 21.0 | 23.4 (+11.1%) | 22.4 (+6.6%) |
