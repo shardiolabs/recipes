@@ -435,6 +435,7 @@ class RunAndReportTest(unittest.TestCase):
         base = cb.load_series(self.results)
         few = base[:2]
         self.assertTrue(cb.bar_note(few, few[1], 12.0, 10.0))
+        self.assertEqual(cb.bar_note(few, few[1], 29.2, 10.0), "2.9×")
         many = (base * 3)[:cb.MANY_BARS + 1]
         self.assertEqual(cb.bar_note(many, many[1], 12.0, 10.0), "")
 
@@ -464,6 +465,9 @@ class RunAndReportTest(unittest.TestCase):
         self.assertTrue(all(c["level"] for c in noisy["cells"]))  # +5% at 8 streams, but the rounds split
         ours = panels[0]["blocks"][0]["above"][0]
         self.assertEqual([cb.delta_text(c) for c in ours["cells"]], ["+20%", "+20%"])
+        self.assertEqual(cb.delta_text({"d": 1.92, "level": False}), "2.9×")
+        self.assertEqual(cb.delta_text({"d": 13.04, "level": False}), "14.0×")
+        self.assertEqual(cb.delta_text({"d": -0.81, "level": False}), "−81%")
         cb.apply_compare(rows, ["other=other", "slow=other"])
         blocks = cb.delta_panel(rows)["blocks"]
         self.assertEqual([(b["ref"].file_label, [r["s"].file_label for r in b["above"] + b["below"]]) for b in blocks],

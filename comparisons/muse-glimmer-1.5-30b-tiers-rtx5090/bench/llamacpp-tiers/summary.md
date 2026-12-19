@@ -1,4 +1,4 @@
-# Muse-Glimmer-1.5-30B on llama.cpp (8-32 GiB)
+# Muse-Glimmer-1.5-30B — GPU VRAM tiers (8–32 GiB, llama.cpp)
 
 Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with 8 GiB (ngl 14).
 

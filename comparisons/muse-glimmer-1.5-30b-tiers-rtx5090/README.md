@@ -30,7 +30,11 @@ End-to-end benchmark of **Muse-Glimmer-1.5-30B** (`meta-models/Muse-Glimmer-1.5-
 
 Moving from partial CPU offload (`8 → 12 → 16 GiB`) to full GPU residency (`24 → 32 GiB`) yields a clean monotonic ladder (`10.4 → 15.5 → 35.2 → 175 → 184 tok/s` at `0.5k`), with flat decode across `0.5k–30k` thanks to Muse-Glimmer-1.5's hybrid `39 SWA-2048 / 13 global` architecture.
 
+Full summary tables: [bench/llamacpp-tiers/summary.md](bench/llamacpp-tiers/summary.md) ([summary card](bench/llamacpp-tiers/summary/summary.html)) · Small-card breakdown (`8 / 12 / 16 GiB`): [bench/llamacpp-small-cards/summary.md](bench/llamacpp-small-cards/summary.md) ([summary card](bench/llamacpp-small-cards/summary/summary.html)).
+
 ![Shardio Labs summary: Muse-Glimmer-1.5-30B on llama.cpp (8-32 GiB)](bench/llamacpp-tiers/summary/summary-wide.png)
+
+![Shardio Labs summary: Muse-Glimmer-1.5-30B small cards (8, 12, 16 GiB)](bench/llamacpp-small-cards/summary/summary-wide.png)
 
 ![llama.cpp decode across 8-32 GiB](bench/llamacpp-tiers/charts/context-decode_tps.png)
 ![llama.cpp prefill across 8-32 GiB](bench/llamacpp-tiers/charts/context-prompt_tps.png)
@@ -86,5 +90,6 @@ Full summary table: [bench/32gib-engines/summary.md](bench/32gib-engines/summary
 - Per-tier raw `results.json`, `contract.json`, `data.csv`, `report.html`, and charts live under each recipe's `bench/` directory.
 - Multi-series comparison bundles live under:
   - [bench/llamacpp-tiers/summary.md](bench/llamacpp-tiers/summary.md)
+  - [bench/llamacpp-small-cards/summary.md](bench/llamacpp-small-cards/summary.md)
   - [bench/24gib-engines/summary.md](bench/24gib-engines/summary.md)
   - [bench/32gib-engines/summary.md](bench/32gib-engines/summary.md)
