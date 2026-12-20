@@ -1,0 +1,40 @@
+# Nemotron-Labs Cascade-3 30B-A3B FiskQ-MXFP4 on llama.cpp 1.2.0-dev, 16 GiB tier (1x32k C1).
+# Measured through Keystone 0.5.0 on 1x NVIDIA RTX PRO 6000 Blackwell (2026-12-20):
+#   - 14.25 GiB idle / 14.31 GiB peak VRAM, 6/6 serving contract PASS (99.76% cache, 20.84x speedup)
+schema_version: 1
+kind: deployment
+name: cascade3-llamacpp-16gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: 0xref/Nemotron-Labs-Cascade-3-30B-A3B-FiskQ-GGUF
+    revision: d08ccfad63207e0d19780e9dbce4535efb816114
+    files:
+      - Nemotron-Labs-Cascade-3-30B-A3B-FiskQ-MXFP4.gguf
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 14848MiB, ram: 8GiB}
+timeouts: {initialize: 600s}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 1
+  kv_cache_dtype: q8_0
+  llamacpp:
+    gguf_file: Nemotron-Labs-Cascade-3-30B-A3B-FiskQ-MXFP4.gguf
+    n_gpu_layers: 999
+  accept_extra_args: true
+  extra_args:
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - deepseek
+    - --n-cpu-moe
+    - "9"
+    - --threads
+    - "16"
