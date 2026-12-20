@@ -1,0 +1,22 @@
+# Muse-Glimmer-1.5-30B INT4 (fractional_q4) plain (--no-drafts, C8) on TensorFold PR #10942,
+# sized for 24-32 GiB discrete GPUs: 65k context, 8 concurrent streams.
+#
+# Measured on 1x NVIDIA RTX PRO 6000 Blackwell 96 GB (2026-12-20, projected 24 GiB fit):
+#   - 22.00 GiB idle (22,523 MiB) / 22.00 GiB peak VRAM, 42 s start
+#   - 83.9 / 72.9 / 67.3 / 61.1 / 52.5 / 37.2 tok/s across 0.5k / 2k / 8k / 16k / 30k / 60k context
+#   - 84.0 tok/s C1 / 154 tok/s C2 / 262 tok/s C4 / 406 tok/s C8 aggregate (165 ms C8 TTFT p50)
+schema_version: 1
+kind: deployment
+name: muse-glimmer-15-30b-tensorfold-int4-c8-24gib
+engine: tensorfold
+model: {hf: meta-models/Muse-Glimmer-1.5-30B-INT4@a40eef960bfbb0afd41ced4ba1fc168f46d968bf}
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 23GiB, ram: 8GiB}
+timeouts: {initialize: 600s}
+engine_config:
+  context_length: 65536
+  max_concurrent_requests: 8
+  accept_extra_args: true
+  extra_args:
+    - --no-drafts
