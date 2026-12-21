@@ -1,0 +1,19 @@
+# Nemotron-Labs Cascade-3 30B-A3B MLX-4bit on TensorFold native 1.4.7, 24 GiB tier.
+# Note: --no-drafts is required because Cascade-3 has no MTP drafter (mtp-4bit.safetensors).
+# Measured through Keystone 0.5.0 on 1x NVIDIA RTX PRO 6000 Blackwell (2026-12-20):
+#   - 20.20 GiB idle / 20.21 GiB peak VRAM, 10.9 s start
+#   - 302-282 tok/s across 0.5k-30k, 848 tok/s C4 aggregate, 6/6 serving contract PASS
+schema_version: 1
+kind: deployment
+name: cascade3-tensorfold-24gib
+engine: tensorfold
+model: {hf: dsif2012/Nemotron-Labs-Cascade-3-30B-A3B-MLX-4bit@5f78366d500edf7a00582cafe0f4f72897dfa239}
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 22GiB, ram: 8GiB}
+timeouts: {initialize: 600s}
+engine_config:
+  context_length: 32768
+  accept_extra_args: true
+  extra_args:
+    - --no-drafts

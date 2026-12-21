@@ -1,0 +1,33 @@
+# Muse-Glimmer-1.5-30B INT4-Q4_K + DFlash-2 on llama.cpp (PR #35154 on b4db4ebf8),
+# sized for 16 GiB discrete GPUs + 16 GB host RAM: 2 streams x 32k context (65,536 total),
+# 40/52 target layers + full DFlash-2 drafter on GPU (hybrid Q4_1 global / F16 SWA KV).
+#
+# Measured through Keystone 0.5.0 on 1x NVIDIA RTX 5090 (2026-12-19):
+#   - 14.11 GiB idle (14,452 MiB) / 14.18 GiB peak VRAM, 7 s cold start
+#   - 35.2 / 29.6 / 28.6 / 27.4 / 28.2 tok/s across 0.5k / 2k / 8k / 16k / 30k context
+#   - 35.9 tok/s median (41.9 peak) at C1 / 35.3 tok/s agg at C2 (256-tok), 2.04x faster than plain offload
+#   - 6/6 chat contract PASS (99.12% prefix cache, 3.48x TTFT speedup, 28k needle PASS)
+#
+# Prerequisites:
+#   keystone engine add --custom /path/to/llama.cpp/build/bin/llama-server \
+#     --name llamacpp-muse-16gib \
+#     --manifest custom/muse-glimmer-1.5-30b-llamacpp-16gib/manifest.yaml --yes
+#   keystone deploy model --file custom/muse-glimmer-1.5-30b-llamacpp-16gib/deployment.yaml --activate --wait
+schema_version: 1
+kind: deployment
+name: muse-glimmer-15-30b-llamacpp-16gib
+engine: llamacpp-muse-16gib
+model:
+  source:
+    type: huggingface
+    repo: meta-models/Muse-Glimmer-1.5-30B-GGUF
+    revision: 916bf4e6737f6e99751310a7d4c569f21da516aa
+    files:
+      - Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf
+      - dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 14700MiB, ram: 8GiB}
+timeouts: {initialize: 600s}
+engine_config:
+  context_length: 65536

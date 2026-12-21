@@ -1,0 +1,193 @@
+{
+  "model": "cascade3-tensorfold-24gib",
+  "checks": {
+    "thinking_on": {
+      "pass": true,
+      "http_status": 200,
+      "content": "391",
+      "reasoning_len": 142,
+      "reasoning_preview": "The user wants to know the result of 17 * 23.\n17 * 23 = 17 * (20 + 3) = 17 * 20 + 17 * 3 = 340 + 51 = 391.\nThe user requested the number only.",
+      "tag_leak": null,
+      "elapsed_s": 0.274,
+      "usage": {
+        "prompt_tokens": 31,
+        "completion_tokens": 76,
+        "total_tokens": 107,
+        "prompt_tokens_details": {
+          "cached_tokens": 7
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 72
+        }
+      }
+    },
+    "thinking_off": {
+      "mode": "enable_thinking",
+      "pass": true,
+      "http_status": 200,
+      "answer_correct": true,
+      "content": "399",
+      "reasoning_len": 0,
+      "reasoning_preview": "",
+      "tag_leak": null,
+      "elapsed_s": 0.05,
+      "usage": {
+        "prompt_tokens": 32,
+        "completion_tokens": 4,
+        "total_tokens": 36,
+        "prompt_tokens_details": {
+          "cached_tokens": 7
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    "tool_call": {
+      "pass": true,
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"city\":\"Lisbon\",\"unit\":\"celsius\"}",
+            "name": "get_weather"
+          },
+          "id": "call_194a1ca583ebbefd6947aac4",
+          "type": "function"
+        }
+      ],
+      "parsed_args": {
+        "city": "Lisbon",
+        "unit": "celsius"
+      },
+      "elapsed_s": 0.284
+    },
+    "json_schema": {
+      "pass": true,
+      "http_status": 200,
+      "content": "{\"name\": \"Capybara\", \"score\": 95, \"tags\": [\"fast\", \"calm\"]}",
+      "parsed": {
+        "name": "Capybara",
+        "score": 95,
+        "tags": [
+          "fast",
+          "calm"
+        ]
+      },
+      "elapsed_s": 0.403
+    },
+    "prefix_cache": {
+      "pass": true,
+      "http_status": 200,
+      "target_prefix_tokens": 8192,
+      "verification_method": "cached_tokens",
+      "cache_verified_by_usage": true,
+      "timing_inference_only": false,
+      "turn1_cold": {
+        "prompt_tokens": 8651,
+        "cached_tokens": 0,
+        "hit_rate": 0.0,
+        "ttft_s": 0.3721
+      },
+      "turn2_cached": {
+        "prompt_tokens": 8681,
+        "cached_tokens": 8645,
+        "hit_rate": 0.9959,
+        "ttft_s": 0.0543
+      },
+      "turn3_cached": {
+        "prompt_tokens": 8712,
+        "cached_tokens": 8675,
+        "hit_rate": 0.9958,
+        "ttft_s": 0.0546
+      },
+      "best_hit_rate": 0.9959,
+      "ttft_speedup_t1_to_t2": 6.85,
+      "turn2_answer_has_needle": true
+    },
+    "long_context_retrieval": {
+      "target_tokens": 28000,
+      "pass": true,
+      "http_status": 200,
+      "content": "ORBIT-9481-COBALT",
+      "ttft_s": 1.26,
+      "total_s": 1.296,
+      "usage": {
+        "prompt_tokens": 29693,
+        "completion_tokens": 11,
+        "total_tokens": 29704,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "error": null
+    }
+  },
+  "probes": {
+    "stop_clipping": {
+      "pass": true,
+      "stop_marker": "delta",
+      "expected_prefix": "alpha, beta, gamma, ",
+      "nonstream": {
+        "pass": true,
+        "finish_reason": "stop",
+        "content": "alpha, beta, gamma, ",
+        "leaked_stop": false
+      },
+      "stream": {
+        "pass": true,
+        "finish_reason": "stop",
+        "content": "alpha, beta, gamma, ",
+        "leaked_stop": false
+      },
+      "tight_limit": {
+        "pass": true,
+        "finish_reason": "length",
+        "completion_tokens": 2,
+        "content": "alpha,"
+      }
+    },
+    "prestream_error_survival": {
+      "pass": false,
+      "cases": [
+        {
+          "name": "invalid_temperature",
+          "rejected_prestream": false,
+          "http_status": 200,
+          "content_type": "text/event-stream",
+          "error": "unexpected HTTP 200 for negative-control request"
+        }
+      ],
+      "post_error_health": {
+        "pass": true,
+        "http_status": 200,
+        "content": "42",
+        "elapsed_s": 0.053
+      }
+    }
+  },
+  "summary": {
+    "core_passed": 6,
+    "core_total": 6,
+    "contract_pass": true,
+    "passed_checks": [
+      "thinking_on",
+      "thinking_off",
+      "tool_call",
+      "json_schema",
+      "prefix_cache",
+      "long_context_retrieval"
+    ],
+    "failed_checks": [],
+    "unsupported_checks": [],
+    "probes_passed": 1,
+    "probes_total": 2,
+    "failed_probes": [
+      "prestream_error_survival"
+    ]
+  }
+}

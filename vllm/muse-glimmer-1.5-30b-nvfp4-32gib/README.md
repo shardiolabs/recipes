@@ -1,0 +1,73 @@
+# Muse-Glimmer-1.5-30B NVFP4 + DFlash-2 on vLLM (32 GiB Blackwell GPU)
+
+Highest-throughput `32 GiB` Blackwell deployment of **Muse-Glimmer-1.5-30B NVFP4** (`meta-models/Muse-Glimmer-1.5-30B-NVFP4`, Apache 2.0) on **vLLM** (`PR #75696`) with **DFlash-2 speculative decoding** and hybrid **`nvfp4_swa_fp8` KV cache** (`NVFP4` global layers + `FP8` SWA layers via FlashInfer XQA on SM120).
+
+On a single NVIDIA RTX 5090 `32 GB`, weights load in `16.84 GiB` (`language_model_only: true`), and Keystone grants `8.26 GiB` of `nvfp4_swa_fp8` KV cache holding **`307,054` tokens (`2.34×` concurrency at `131k` context)** inside **`27.80 GiB` idle / `28.30 GiB` peak VRAM**. Running all `104` MLP layers on native **SM120 FP4 Tensor Cores** (`FlashInferCutlassNvFp4LinearKernel`) yields **`222–157 tok/s`** flat decode all the way to **`60k` context**, **`5,062–9,550 tok/s`** prefill (`3.48 s` TTFT at 30k, `8.20 s` at 60k), **`790 tok/s` median (`817 tok/s` peak) aggregate throughput at `C8`** (`122 tok/s/stream`), and **`6/6` serving contract PASS**.
+
+## Exact Pins & Hardware
+
+| Field | Value |
+|---|---|
+| Keystone | `0.5.0` (native `engine: vllm`) |
+| Engine | `vLLM` `0.36.0rc1.dev392+g1bd35fc70` + PR `#75696` (`muse_glimmer.py` from `9a768a0604`), `flashinfer-python 0.7.7`, CUDA `13.0`, SM120 |
+| Checkpoint | `meta-models/Muse-Glimmer-1.5-30B-NVFP4` @ `10be8b0abc62ea899ac715f7d9ad29517b203604` (`16.21 GiB`, Apache 2.0) |
+| Drafter | `meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant` @ `29586efd3008f8df8f0c6fd573ec283e3cd85e43` (`1.74 GiB`, Apache 2.0, downloaded manually) |
+| Hardware measured | 1× NVIDIA GeForce RTX 5090 `32 GB` (`27.80 GiB` idle / `28.30 GiB` peak VRAM) |
+| Context & concurrency | `131,072` context (`307,054` GPU KV tokens = `2.34×` at 131k), `max_concurrent_requests: 8`, `kv_cache_dtype: nvfp4_swa_fp8`, `memory: {request: 28GiB}`, `language_model_only: true` |
+| Measured | `2026-12-19` |
+
+> [!NOTE]
+> **Why `language_model_only: true`:** With multimodal enabled, vLLM allocates a `76,800`-token video encoder cache during profiling and OOMs `31.84 GiB` during warmup. If you need vision in 32 GiB, use [`sglang/muse-glimmer-1.5-30b-nvfp4-32gib`](../../sglang/muse-glimmer-1.5-30b-nvfp4-32gib/) or [`custom/muse-glimmer-1.5-30b-llamacpp-32gib`](../../custom/muse-glimmer-1.5-30b-llamacpp-32gib/).
+
+## Quickstart
+
+```bash
+# 1. Download the pinned DFlash-2 assistant drafter
+hf download meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant \
+  --revision 29586efd3008f8df8f0c6fd573ec283e3cd85e43 \
+  --local-dir /home/me/drafters/Muse-Glimmer-1.5-30B-NVFP4-assistant
+
+# 2. Register the PR #75696 vLLM virtual environment
+keystone engine add /path/to/vllm-muse --name vllm --deep-park disabled \
+  --approve-option=--speculative-config --approve-path /home/me/drafters \
+  --env MAX_JOBS=8 --env FLASHINFER_NVCC_THREADS=1 \
+  --env VLLM_ENGINE_READY_TIMEOUT_S=900 --env VLLM_MAX_MEDIA_REQUEST_DECODE_BYTES=0
+
+# 3. Update the drafter path in deployment.yaml, then deploy
+keystone deploy model \
+  --file vllm/muse-glimmer-1.5-30b-nvfp4-32gib/deployment.yaml --activate --wait
+
+# 4. Verify inference through Keystone
+curl -sS http://127.0.0.1:8443/v1/chat/completions \
+  -H "Authorization: Bearer $(awk '/^api_key:/ {print $2}' ~/.local/state/keystone/identity/credentials)" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"muse-glimmer-15-30b-vllm-32gib","messages":[{"role":"user","content":"What is 17 * 23? Reply with the number only."}],"reasoning_effort":"low","temperature":0}'
+```
+
+## Measured Performance & Serving Contract
+
+Measured through Keystone `0.5.0` with `shardiolabs-bench 0.3.1` (`temperature=0.0`, `reasoning_effort=low`, `3` runs per context point, `128` output tokens; `C1–C8`, `3` rounds, `512` output tokens). Full data in [bench/summary.md](bench/summary.md) and [bench/results.json](bench/results.json).
+
+| Context | Decode (tok/s) | Prefill (tok/s) | TTFT (s) | Peak VRAM (GiB) |
+|---|---:|---:|---:|---:|
+| `0.5k` | **222** | 5,062 | 0.097 | 28.3 |
+| `2k` | **204** | 8,635 | 0.234 | 28.3 |
+| `8k` | **174** | 9,550 | 0.836 | 28.3 |
+| `16k` | **158** | 9,297 | 1.72 | 28.3 |
+| `30k` | **151** | 8,664 | 3.48 | 28.3 |
+| `60k` | **157** | 7,399 | 8.20 | 28.3 |
+
+| Streams | Aggregate (tok/s) | Per stream (tok/s) | TTFT p50 (s) | TTFT p95 (s) | Peak VRAM (GiB) |
+|---:|---:|---:|---:|---:|---:|
+| `C1` | **200** *(peak 353)* | 205 | 0.072 | 0.072 | 28.3 |
+| `C2` | **371** *(peak 394)* | 207 | 0.100 | 0.108 | 28.3 |
+| `C4` | **537** *(peak 554)* | 164 | 0.152 | 0.156 | 28.3 |
+| `C8` | **790** *(peak 817)* | 122 | 0.238 | 0.239 | 28.3 |
+
+- **Startup:** `120 s` cached start to ready (`28,464 MiB` / `27.80 GiB` idle VRAM, `28.30 GiB` peak VRAM).
+- **Serving contract (`6/6` PASS — [bench/contract.json](bench/contract.json)):** `thinking_on` (`391`), `thinking_off` via `reasoning_effort: low` (`399`), `tool_call` (`get_weather`), `json_schema`, `prefix_cache` (**`3.38×`** TTFT speedup), and `28k` needle retrieval (**PASS**, `3.19 s` TTFT).
+
+![Decode throughput vs context](bench/charts/context-decode_tps.png)
+![Concurrency aggregate throughput](bench/charts/concurrency-aggregate_tps.png)
+
+See [comparisons/muse-glimmer-1.5-30b-tiers-rtx5090](../../comparisons/muse-glimmer-1.5-30b-tiers-rtx5090/) for the full 32 GiB head-to-head against `llama.cpp` and SGLang.

@@ -1,0 +1,111 @@
+{
+  "model": "muse-glimmer-15-30b-vllm-24gib",
+  "checks": {
+    "thinking_on": {
+      "pass": true,
+      "content": "391",
+      "reasoning_len": 264,
+      "reasoning_preview": "We need to answer: What is 17 * 23? Reply with the number only.\n\n17 * 23 = 391.\n\n17*20=340, 17*3=51, total 391.\n\nReply with number only. So output: 391\n\nProbabl",
+      "tag_leak": null,
+      "elapsed_s": 0.283,
+      "usage": {
+        "prompt_tokens": 166,
+        "total_tokens": 257,
+        "completion_tokens": 91,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    "thinking_off": {
+      "mode": "reasoning_effort_low",
+      "pass": true,
+      "answer_correct": true,
+      "content": "399",
+      "reasoning_len": 139,
+      "reasoning_preview": "What is 19 * 21? Reply with number only.\n\nWe need output number only. 19*21 = 399.\n\nProbably just \"399\"\n\nNo extra punctuation? Number only.",
+      "tag_leak": null,
+      "elapsed_s": 0.165,
+      "usage": {
+        "prompt_tokens": 166,
+        "total_tokens": 216,
+        "completion_tokens": 50,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      }
+    },
+    "tool_call": {
+      "pass": true,
+      "finish_reason": "tool_calls",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"city\": \"Lisbon\", \"unit\": \"celsius\"}",
+            "name": "get_weather"
+          },
+          "id": "chatcmpl-tool-b846fcfb44b5267f",
+          "type": "function"
+        }
+      ],
+      "parsed_args": {
+        "city": "Lisbon",
+        "unit": "celsius"
+      },
+      "elapsed_s": 0.305
+    },
+    "json_schema": {
+      "pass": true,
+      "content": "{\"name\": \"Capybara\", \"score\": 95, \"tags\": [\"fast\", \"calm\"]}",
+      "parsed": {
+        "name": "Capybara",
+        "score": 95,
+        "tags": [
+          "fast",
+          "calm"
+        ]
+      },
+      "elapsed_s": 1.705
+    },
+    "prefix_cache": {
+      "pass": false,
+      "turn1_cold": {
+        "prompt_tokens": 2484,
+        "cached_tokens": null,
+        "hit_rate": null,
+        "ttft_s": 0.2872
+      },
+      "turn2_cached": {
+        "prompt_tokens": 2507,
+        "cached_tokens": null,
+        "hit_rate": null,
+        "ttft_s": 0.0973
+      },
+      "turn3_cached": {
+        "prompt_tokens": 2533,
+        "cached_tokens": null,
+        "hit_rate": null,
+        "ttft_s": 0.0943
+      },
+      "best_hit_rate": null,
+      "ttft_speedup_t1_to_t2": 2.95,
+      "turn2_answer_has_needle": false
+    },
+    "long_context_retrieval": {
+      "target_tokens": 28000,
+      "pass": true,
+      "content": "ORBIT-9481-COBALT",
+      "ttft_s": 3.181,
+      "total_s": 3.886,
+      "usage": {
+        "prompt_tokens": 27968,
+        "total_tokens": 28265,
+        "completion_tokens": 297,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "error": null
+    }
+  }
+}

@@ -3820,11 +3820,13 @@ def delta_panel(series: list[Series]) -> dict | None:
 
 
 def delta_text(cell: dict) -> str:
-    """A cell's main text: the signed change in whole percent, or "level"."""
+    """A cell's main text: multiplier (e.g. 2.9×, 14.0×) at >= 2×, signed whole percent otherwise, or "level"."""
     if cell["d"] is None:
         return "–"
     if cell["level"]:
         return "level"
+    if cell["d"] >= 1.0:
+        return f"{cell['d'] + 1:.1f}×"
     return f"{cell['d'] * 100:+.0f}%".replace("-", "−")
 
 
@@ -3917,13 +3919,17 @@ MANY_BARS = 4
 
 
 def bar_note(series: list[Series], s: Series, v, base, points: bool = False) -> str:
-    """Change vs the first series on N-series bars (%, or percentage points for a share);
+    """Change vs the first series on N-series bars (%, × for >=2× gains, or percentage points for a share);
     nothing for one series, the baseline, or more than MANY_BARS series."""
     if len(series) < 2 or len(series) > MANY_BARS or s is series[0] or v is None or base is None:
         return ""
     if points:
         return f"{v - base:+.1f} pt"
-    return pct_change(v, base) if base else ""
+    if not base:
+        return ""
+    if base > 0 and v >= 2 * base:
+        return f"{v / base:.1f}×"
+    return pct_change(v, base)
 
 
 def panel_note(panel: dict, series: list[Series], s: Series, v, base) -> str:
@@ -3936,7 +3942,7 @@ def panel_better(panel: dict) -> str:
 
 # Advance widths in em of DejaVu Sans Bold, matplotlib's default font, for bar labels.
 _EM = {**{d: 0.696 for d in "0123456789"}, "+": 0.838, "-": 0.415, "–": 0.5, "%": 1.002,
-       ".": 0.38, ",": 0.38, " ": 0.348}
+       "×": 0.838, ".": 0.38, ",": 0.38, " ": 0.348}
 
 
 def text_width_em(text: str) -> float:

@@ -1,0 +1,36 @@
+# Nemotron-Labs Cascade-3 30B-A3B FiskQ-Q5_0_XL on llama.cpp 1.2.0-dev, 32 GiB tier (4x32k C4, full GPU).
+# Measured through Keystone 0.5.0 on 1x NVIDIA RTX PRO 6000 Blackwell (2026-12-20):
+#   - 25.44 GiB idle / 25.50 GiB peak VRAM, 3.8 s start, 6/6 serving contract PASS
+schema_version: 1
+kind: deployment
+name: cascade3-llamacpp-32gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: 0xref/Nemotron-Labs-Cascade-3-30B-A3B-FiskQ-GGUF
+    revision: d08ccfad63207e0d19780e9dbce4535efb816114
+    files:
+      - Nemotron-Labs-Cascade-3-30B-A3B-FiskQ-Q5_0_XL.gguf
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 29GiB, ram: 8GiB}
+timeouts: {initialize: 600s}
+engine_config:
+  context_length: 131072
+  max_concurrent_requests: 4
+  kv_cache_dtype: q8_0
+  llamacpp:
+    gguf_file: Nemotron-Labs-Cascade-3-30B-A3B-FiskQ-Q5_0_XL.gguf
+    n_gpu_layers: 999
+  accept_extra_args: true
+  extra_args:
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - deepseek

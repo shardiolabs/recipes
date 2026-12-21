@@ -1,0 +1,26 @@
+# Nemotron-Labs Cascade-3 30B-A3B FP8 on stock vLLM 0.35.0, 48 GiB tier (262k ctx, C8, zero remote code).
+# Measured through Keystone 0.5.0 on 1x NVIDIA RTX PRO 6000 Blackwell (2026-12-20):
+#   - 39.62 GiB peak VRAM, 209-195 tok/s (0.5k-110k), 738 tok/s C8, 6/6 contract PASS, GSM8K 236/250
+schema_version: 1
+kind: deployment
+name: cascade3-vllm-fp8-48gib
+engine: vllm
+model: {hf: shardiolabs/Nemotron-Labs-Cascade-3-30B-A3B-FP8@0677e1c14b9d008ced5c2a0acdbd7610e3c1c4f6}
+residency: restart_only
+devices: [{id: gpu0}]
+timeouts: {initialize: 1800s}
+engine_config:
+  kv_cache_dtype: auto
+  context_length: 262144
+  max_concurrent_requests: 8
+  memory:
+    request: 42GiB
+    kv_cache: 4GiB
+  vllm:
+    reasoning_parser: nemotron_v3
+    tool_call_parser: qwen3_coder
+  accept_extra_args: true
+  extra_args:
+    - --enable-prefix-caching
+    - --enable-prompt-tokens-details
+    - --disable-flashinfer-autotune

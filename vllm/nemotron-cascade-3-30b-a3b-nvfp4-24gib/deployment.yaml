@@ -1,0 +1,26 @@
+# Nemotron-Labs Cascade-3 30B-A3B NVFP4 on stock vLLM 0.35.0, 24 GiB tier (65k ctx, C4, zero remote code).
+# Measured through Keystone 0.5.0 on 1x NVIDIA RTX PRO 6000 Blackwell (2026-12-20):
+#   - 22.24 GiB idle (22,775 MiB) / 24.15 GiB peak at 60k, 6/6 serving contract PASS (59.4k needle in 1.56 s)
+schema_version: 1
+kind: deployment
+name: cascade3-vllm-nvfp4-24gib
+engine: vllm
+model: {hf: shardiolabs/Nemotron-Labs-Cascade-3-30B-A3B-NVFP4@5c79b82e41ea2fc5b9d77d2b41ab73b007c20f8a}
+residency: restart_only
+devices: [{id: gpu0}]
+timeouts: {initialize: 1800s}
+engine_config:
+  kv_cache_dtype: auto
+  context_length: 65536
+  max_concurrent_requests: 4
+  memory:
+    request: 22GiB
+    kv_cache: 1GiB
+  vllm:
+    reasoning_parser: nemotron_v3
+    tool_call_parser: qwen3_coder
+  accept_extra_args: true
+  extra_args:
+    - --enable-prefix-caching
+    - --enable-prompt-tokens-details
+    - --disable-flashinfer-autotune
