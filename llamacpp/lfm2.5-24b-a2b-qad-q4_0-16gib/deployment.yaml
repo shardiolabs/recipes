@@ -1,0 +1,52 @@
+# LFM2.5-24B-A2B QAD-Q4_0 (12.65 GiB weights) on llama.cpp 1.2.0-dev (b13560),
+# 16 GiB discrete GPU (measured on 1x NVIDIA GeForce RTX 4090 Laptop GPU 16 GiB),
+# 2x32k unified Q8_0 KV cache (13.91 GiB peak VRAM).
+#
+# Plain decoding is the default because at 4-bit (~1.2 GiB active weights/tok, 30 O(1)
+# short-conv layers + 10 GQA layers), plain QAD-Q4_0 outperforms the F16 DSpark drafter
+# by +20% to +100% across 1k-24k context and +45% at C2 while saving 1.65 GiB VRAM.
+# See deployment-dspark.yaml for the optional DSpark-F16 companion profile.
+#
+# Prerequisites:
+#   1. Register llama.cpp b13560 (or newer with lfm2_moe + draft-dspark support):
+#        keystone engine add /path/to/llama-server --name llamacpp
+#   2. Deploy:
+#        keystone deploy model --file llamacpp/lfm2.5-24b-a2b-qad-q4_0-16gib/deployment.yaml
+schema_version: 1
+kind: deployment
+name: lfm25-24b-a2b-qad-q4_0-16gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: LiquidAI/LFM2.5-24B-A2B-GGUF
+    revision: d790f111166905bfb36a81e12a403701ac23a1ca
+    files:
+      - LFM2.5-24B-A2B-QAD-Q4_0.gguf
+residency: restart_only
+lmcache: "off"
+devices: [{id: gpu0}]
+# 12.65 GiB weights + 2x32k Q8_0 unified KV + short-conv state; 13.91 GiB peak measured.
+resources: {gpu: 14.5GiB, ram: 2GiB}
+timeouts: {initialize: 600s}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 2
+  kv_cache_dtype: q8_0
+  llamacpp:
+    n_gpu_layers: all
+    gguf_file: LFM2.5-24B-A2B-QAD-Q4_0.gguf
+  accept_extra_args: true
+  extra_args:
+    - --fit
+    - "off"
+    - --kv-unified
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto
