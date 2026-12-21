@@ -33,11 +33,9 @@ keystone start deployment lfm25-24b-a2b-q8_0-32gib --wait
 
 Plain `Q8_0` beats `llama.cpp` `draft-dspark` at every measured point (`has_markov_context=false` limits mixed-prompt acceptance to `19.9–22.5%`). For full `VanillaMarkov` DSpark acceleration and `C8` throughput (`582.6 tok/s` agg), use [sglang/lfm2.5-24b-a2b-fp8-dspark-32gib](../../sglang/lfm2.5-24b-a2b-fp8-dspark-32gib/). Choose this `llama.cpp Q8_0` recipe when you want the fastest single-stream decode across `8k–32k` context (`160–139 tok/s`) and `99.64%` unified prefix caching.
 
-Full `shardiolabs-bench 0.3.1` report: [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json) · [bench/results-dspark.json](bench/results-dspark.json).
+Full `shardiolabs-bench 0.3.1` report: [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/charts/](bench/charts/) · [bench/summary/](bench/summary/) · [bench/results.json](bench/results.json) · [bench/results-dspark.json](bench/results-dspark.json).
 
-![Single-stream decode speed by prompt length](bench/charts/context-decode_tps.png)
-
-![Aggregate throughput across concurrency levels](bench/charts/concurrency-aggregate_tps.png)
+![LFM2.5-24B-A2B Q8_0 on llama.cpp summary](bench/summary/summary-wide.png)
 
 ## Serving contract
 

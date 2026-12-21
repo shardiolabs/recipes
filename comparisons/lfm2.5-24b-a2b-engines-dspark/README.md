@@ -28,7 +28,9 @@ Head-to-head comparison of **6 measured configurations** of `LiquidAI/LFM2.5-24B
    - `SGLang 1.0.1` prefills **3–4× faster** than `llama.cpp` on the same RTX PRO 4500 (`0.32 s` vs `1.43 s` at `8k`; `1.45 s` vs `6.20 s` at `32k`), but does not yet reuse hybrid short-conv prefix caches across turns.
    - `llama.cpp` with `--kv-unified` hits **99.64%** cached prompt tokens (`22.1×` TTFT speedup on 16 GiB: `1.06 s → 0.048 s` at `8k`).
 
-Full report and charts: [summary.md](summary.md) · [report.html](report.html) · [data.csv](data.csv).
+Full report and charts: [summary.md](summary.md) · [report.html](report.html) · [data.csv](data.csv) · [charts/](charts/) · [summary/](summary/).
+
+![LFM2.5-24B-A2B summary across engines and DSpark-9](summary/summary-wide.png)
 
 ![Context sweep decode speed across all 6 configurations](charts/context-decode_tps.png)
 

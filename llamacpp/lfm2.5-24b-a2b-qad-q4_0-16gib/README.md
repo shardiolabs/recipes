@@ -41,11 +41,9 @@ Note: `LFM2.5-24B-A2B` is a pure reasoning model whose chat template opens `<thi
 
 Why plain beats `DSpark-F16` on `llama.cpp b13560`: `llama.cpp`'s `draft-dspark` currently runs without Markov context (`has_markov_context=false`), averaging **20.8–23.3%** draft acceptance on mixed prompts (though **56.1%** on math/code), and the F16 drafter's 5 full-attention layers grow linearly with context while 30/40 of the target's layers are O(1) short convolutions.
 
-Full `shardiolabs-bench 0.3.1` report: [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json) · [bench/results-dspark.json](bench/results-dspark.json).
+Full `shardiolabs-bench 0.3.1` report: [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/charts/](bench/charts/) · [bench/summary/](bench/summary/) · [bench/results.json](bench/results.json) · [bench/results-dspark.json](bench/results-dspark.json).
 
-![Single-stream decode speed by prompt length](bench/charts/context-decode_tps.png)
-
-![Aggregate throughput across concurrency levels](bench/charts/concurrency-aggregate_tps.png)
+![LFM2.5-24B-A2B QAD-Q4_0 on llama.cpp summary](bench/summary/summary-wide.png)
 
 ## Accuracy and serving contract
 

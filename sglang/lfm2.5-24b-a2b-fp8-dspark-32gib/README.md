@@ -50,11 +50,9 @@ Operational notes from the measurement:
 
 **DSpark context crossover:** DSpark-9 delivers **+39% to +139%** faster decode across `0.5k–8k` and **+33.7%** higher `C8` aggregate throughput (`+52.9%` per-stream speed at `C8`). Past **16k** single-stream context, the drafter's 5 full-attention layers become bandwidth-bound relative to the target's 30 O(1) convolution layers, so **plain FP8** wins by **+39% at 32k** and **+92% at 48k** (`104–108 tok/s` flat). Use [deployment-plain.yaml](deployment-plain.yaml) for long-context workloads.
 
-Full `shardiolabs-bench 0.3.1` report: [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json) · [bench/results-plain.json](bench/results-plain.json).
+Full `shardiolabs-bench 0.3.1` report: [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/charts/](bench/charts/) · [bench/summary/](bench/summary/) · [bench/results.json](bench/results.json) · [bench/results-plain.json](bench/results-plain.json).
 
-![Single-stream decode speed by prompt length](bench/charts/context-decode_tps.png)
-
-![Aggregate throughput across 1 to 8 concurrent streams](bench/charts/concurrency-aggregate_tps.png)
+![LFM2.5-24B-A2B FP8 on SGLang summary](bench/summary/summary-wide.png)
 
 ## Accuracy and serving contract
 

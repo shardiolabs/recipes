@@ -1,17 +1,17 @@
-# LFM2.5-24B-A2B Q8_0 plain (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) vs LFM2.5-24B-A2B Q8_0 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560)
+# LFM2.5-24B-A2B Q8_0 on llama.cpp (32 GiB)
 
-Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with LFM2.5-24B-A2B Q8_0 plain (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with llama.cpp Q8_0 plain.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| LFM2.5-24B-A2B Q8_0 plain (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) | `lfm25-24b-a2b-q8_0-32gib` | 2026-12-21 | engine=llamacpp-1.2.0-dev-b13560, gpu=RTX-PRO-4500-Blackwell-32GB, drafter=none, model_repo=LiquidAI/LFM2.5-24B-A2B-GGUF, model_revision=d790f111166905bfb36a81e12a403701ac23a1ca |
-| LFM2.5-24B-A2B Q8_0 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) | `lfm25-24b-a2b-q8_0-dspark-32gib` | 2026-12-21 | engine=llamacpp-1.2.0-dev-b13560, gpu=RTX-PRO-4500-Blackwell-32GB, drafter=dspark-k9, model_repo=LiquidAI/LFM2.5-24B-A2B-GGUF, model_revision=d790f111166905bfb36a81e12a403701ac23a1ca |
+| llama.cpp Q8_0 plain | `lfm25-24b-a2b-q8_0-32gib` | 2026-12-21 | engine=llamacpp-1.2.0-dev-b13560, gpu=RTX-PRO-4500-Blackwell-32GB, drafter=none, model_repo=LiquidAI/LFM2.5-24B-A2B-GGUF, model_revision=d790f111166905bfb36a81e12a403701ac23a1ca |
+| llama.cpp Q8_0 + DSpark-9 | `lfm25-24b-a2b-q8_0-dspark-32gib` | 2026-12-21 | engine=llamacpp-1.2.0-dev-b13560, gpu=RTX-PRO-4500-Blackwell-32GB, drafter=dspark-k9, model_repo=LiquidAI/LFM2.5-24B-A2B-GGUF, model_revision=d790f111166905bfb36a81e12a403701ac23a1ca |
 
 ## Context sweep
 
 ### Generation (tok/s, higher is better)
 
-| Context | LFM2.5-24B-A2B Q8_0 plain (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) | LFM2.5-24B-A2B Q8_0 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) |
+| Context | llama.cpp Q8_0 plain | llama.cpp Q8_0 + DSpark-9 |
 |---|---|---|
 | 0.5k | 165 | 119 (-27.7%) |
 | 1k | 163 | – |
@@ -23,7 +23,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### Prompt processing (tok/s, higher is better)
 
-| Context | LFM2.5-24B-A2B Q8_0 plain (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) | LFM2.5-24B-A2B Q8_0 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) |
+| Context | llama.cpp Q8_0 plain | llama.cpp Q8_0 + DSpark-9 |
 |---|---|---|
 | 0.5k | 5,898 | 2,801 (-52.5%) |
 | 1k | 5,466 | – |
@@ -35,7 +35,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### Time to first token (s, lower is better)
 
-| Context | LFM2.5-24B-A2B Q8_0 plain (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) | LFM2.5-24B-A2B Q8_0 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) |
+| Context | llama.cpp Q8_0 plain | llama.cpp Q8_0 + DSpark-9 |
 |---|---|---|
 | 0.5k | 0.085 | 0.183 (+114.7%) |
 | 1k | 0.181 | – |
@@ -47,7 +47,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### Time per output token (ms, lower is better)
 
-| Context | LFM2.5-24B-A2B Q8_0 plain (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) | LFM2.5-24B-A2B Q8_0 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) |
+| Context | llama.cpp Q8_0 plain | llama.cpp Q8_0 + DSpark-9 |
 |---|---|---|
 | 0.5k | 6.06 | 8.39 (+38.3%) |
 | 1k | 6.13 | – |
@@ -59,7 +59,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### Total time (s, lower is better)
 
-| Context | LFM2.5-24B-A2B Q8_0 plain (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) | LFM2.5-24B-A2B Q8_0 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) |
+| Context | llama.cpp Q8_0 plain | llama.cpp Q8_0 + DSpark-9 |
 |---|---|---|
 | 0.5k | 1.63 | 2.30 (+40.9%) |
 | 1k | 1.75 | – |
@@ -71,7 +71,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### Peak memory (GiB, lower is better)
 
-| Context | LFM2.5-24B-A2B Q8_0 plain (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) | LFM2.5-24B-A2B Q8_0 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) |
+| Context | llama.cpp Q8_0 plain | llama.cpp Q8_0 + DSpark-9 |
 |---|---|---|
 | 0.5k | 25.8 | 27.9 (+8.2%) |
 | 1k | 25.8 | – |
@@ -83,7 +83,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### Output bytes per second (B/s, higher is better)
 
-| Context | LFM2.5-24B-A2B Q8_0 plain (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) | LFM2.5-24B-A2B Q8_0 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) |
+| Context | llama.cpp Q8_0 plain | llama.cpp Q8_0 + DSpark-9 |
 |---|---|---|
 | 0.5k | 783 | 575 (-26.5%) |
 | 1k | 862 | – |
@@ -97,7 +97,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### Aggregate (tok/s)
 
-| Streams | LFM2.5-24B-A2B Q8_0 plain (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) | LFM2.5-24B-A2B Q8_0 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) |
+| Streams | llama.cpp Q8_0 plain | llama.cpp Q8_0 + DSpark-9 |
 |---|---|---|
 | 1 | 167 | 120 (-27.7%) |
 | 2 | 213 | 138 (-35.4%) |
@@ -105,7 +105,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### Per stream (tok/s)
 
-| Streams | LFM2.5-24B-A2B Q8_0 plain (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) | LFM2.5-24B-A2B Q8_0 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) |
+| Streams | llama.cpp Q8_0 plain | llama.cpp Q8_0 + DSpark-9 |
 |---|---|---|
 | 1 | 169 | 122 (-27.8%) |
 | 2 | 109 | 73.2 (-32.6%) |
@@ -113,7 +113,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### TTFT p50 (s)
 
-| Streams | LFM2.5-24B-A2B Q8_0 plain (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) | LFM2.5-24B-A2B Q8_0 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) |
+| Streams | llama.cpp Q8_0 plain | llama.cpp Q8_0 + DSpark-9 |
 |---|---|---|
 | 1 | 0.053 | 0.061 (+14.7%) |
 | 2 | 0.101 | 0.138 (+37.0%) |
@@ -121,7 +121,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### TTFT p95 (s)
 
-| Streams | LFM2.5-24B-A2B Q8_0 plain (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) | LFM2.5-24B-A2B Q8_0 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) |
+| Streams | llama.cpp Q8_0 plain | llama.cpp Q8_0 + DSpark-9 |
 |---|---|---|
 | 1 | 0.063 | 0.063 (+0.5%) |
 | 2 | 0.106 | 0.144 (+36.5%) |
@@ -129,7 +129,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### TPOT (ms)
 
-| Streams | LFM2.5-24B-A2B Q8_0 plain (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) | LFM2.5-24B-A2B Q8_0 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) |
+| Streams | llama.cpp Q8_0 plain | llama.cpp Q8_0 + DSpark-9 |
 |---|---|---|
 | 1 | 5.91 | 8.24 (+39.4%) |
 | 2 | 9.20 | 13.7 (+48.5%) |
@@ -137,7 +137,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### Draft acceptance (%)
 
-| Streams | LFM2.5-24B-A2B Q8_0 plain (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) | LFM2.5-24B-A2B Q8_0 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) |
+| Streams | llama.cpp Q8_0 plain | llama.cpp Q8_0 + DSpark-9 |
 |---|---|---|
 | 1 | – | 21.3% |
 | 2 | – | 19.9% |
@@ -145,7 +145,7 @@ Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median 
 
 ### Peak memory (GiB)
 
-| Streams | LFM2.5-24B-A2B Q8_0 plain (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) | LFM2.5-24B-A2B Q8_0 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, llama.cpp b13560) |
+| Streams | llama.cpp Q8_0 plain | llama.cpp Q8_0 + DSpark-9 |
 |---|---|---|
 | 1 | 25.8 | 27.9 (+8.2%) |
 | 2 | 25.8 | 27.9 (+8.2%) |

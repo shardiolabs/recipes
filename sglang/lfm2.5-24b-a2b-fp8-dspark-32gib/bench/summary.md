@@ -1,159 +1,159 @@
-# LFM2.5-24B-A2B FP8 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) vs LFM2.5-24B-A2B FP8 plain (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1)
+# LFM2.5-24B-A2B FP8 on SGLang (32 GiB)
 
-Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with LFM2.5-24B-A2B FP8 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with SGLang FP8 plain.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| LFM2.5-24B-A2B FP8 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) | `lfm25-24b-a2b-fp8-dspark-32gib` | 2026-12-21 | engine=sglang-1.0.1, gpu=RTX-PRO-4500-Blackwell-32GB, drafter=dspark-k9, model_repo=LiquidAI/LFM2.5-24B-A2B-FP8, model_revision=f54bf39547fd5b7955abb9fe8d1b151e31fbbddb |
-| LFM2.5-24B-A2B FP8 plain (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) | `lfm25-24b-a2b-fp8-32gib` | 2026-12-21 | engine=sglang-1.0.1, gpu=RTX-PRO-4500-Blackwell-32GB, drafter=none, model_repo=LiquidAI/LFM2.5-24B-A2B-FP8, model_revision=f54bf39547fd5b7955abb9fe8d1b151e31fbbddb |
+| SGLang FP8 plain | `lfm25-24b-a2b-fp8-32gib` | 2026-12-21 | engine=sglang-1.0.1, gpu=RTX-PRO-4500-Blackwell-32GB, drafter=none, model_repo=LiquidAI/LFM2.5-24B-A2B-FP8, model_revision=f54bf39547fd5b7955abb9fe8d1b151e31fbbddb |
+| SGLang FP8 + DSpark-9 | `lfm25-24b-a2b-fp8-dspark-32gib` | 2026-12-21 | engine=sglang-1.0.1, gpu=RTX-PRO-4500-Blackwell-32GB, drafter=dspark-k9, model_repo=LiquidAI/LFM2.5-24B-A2B-FP8, model_revision=f54bf39547fd5b7955abb9fe8d1b151e31fbbddb |
 
 ## Context sweep
 
 ### Generation (tok/s, higher is better)
 
-| Context | LFM2.5-24B-A2B FP8 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) | LFM2.5-24B-A2B FP8 plain (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) |
+| Context | SGLang FP8 plain | SGLang FP8 + DSpark-9 |
 |---|---|---|
-| 0.5k | 275 | 115 (-58.3%) |
-| 1k | 187 | 113 (-39.4%) |
-| 2k | 170 | 116 (-32.2%) |
-| 4k | 160 | 114 (-28.9%) |
-| 8k | 154 | 111 (-28.1%) |
-| 16k | 116 | 109 (-6.5%) |
-| 32k | 75.0 | 104 (+38.9%) |
-| 48k | 56.3 | 108 (+92.2%) |
+| 0.5k | 115 | 275 (+140.1%) |
+| 1k | 113 | 187 (+65.1%) |
+| 2k | 116 | 170 (+47.5%) |
+| 4k | 114 | 160 (+40.6%) |
+| 8k | 111 | 154 (+39.0%) |
+| 16k | 109 | 116 (+6.9%) |
+| 32k | 104 | 75.0 (-28.0%) |
+| 48k | 108 | 56.3 (-48.0%) |
 
 ### Prompt processing (tok/s, higher is better)
 
-| Context | LFM2.5-24B-A2B FP8 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) | LFM2.5-24B-A2B FP8 plain (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) |
+| Context | SGLang FP8 plain | SGLang FP8 + DSpark-9 |
 |---|---|---|
-| 0.5k | 4,062 | 3,710 (-8.7%) |
-| 1k | 9,344 | 6,361 (-31.9%) |
-| 2k | 17,903 | 13,437 (-24.9%) |
-| 4k | 25,674 | 23,163 (-9.8%) |
-| 8k | 25,148 | 24,537 (-2.4%) |
-| 16k | 24,477 | 25,360 (+3.6%) |
-| 32k | 19,511 | 22,298 (+14.3%) |
-| 48k | 17,899 | 20,253 (+13.2%) |
+| 0.5k | 3,710 | 4,062 (+9.5%) |
+| 1k | 6,361 | 9,344 (+46.9%) |
+| 2k | 13,437 | 17,903 (+33.2%) |
+| 4k | 23,163 | 25,674 (+10.8%) |
+| 8k | 24,537 | 25,148 (+2.5%) |
+| 16k | 25,360 | 24,477 (-3.5%) |
+| 32k | 22,298 | 19,511 (-12.5%) |
+| 48k | 20,253 | 17,899 (-11.6%) |
 
 ### Time to first token (s, lower is better)
 
-| Context | LFM2.5-24B-A2B FP8 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) | LFM2.5-24B-A2B FP8 plain (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) |
+| Context | SGLang FP8 plain | SGLang FP8 + DSpark-9 |
 |---|---|---|
-| 0.5k | 0.128 | 0.134 (+5.1%) |
-| 1k | 0.106 | 0.155 (+46.9%) |
-| 2k | 0.113 | 0.154 (+36.9%) |
-| 4k | 0.158 | 0.176 (+10.8%) |
-| 8k | 0.322 | 0.332 (+3.2%) |
-| 16k | 0.661 | 0.638 (-3.5%) |
-| 32k | 1.65 | 1.45 (-12.4%) |
-| 48k | 2.70 | 2.38 (-11.6%) |
+| 0.5k | 0.134 | 0.128 (-4.8%) |
+| 1k | 0.155 | 0.106 (-31.9%) |
+| 2k | 0.154 | 0.113 (-27.0%) |
+| 4k | 0.176 | 0.158 (-9.8%) |
+| 8k | 0.332 | 0.322 (-3.1%) |
+| 16k | 0.638 | 0.661 (+3.7%) |
+| 32k | 1.45 | 1.65 (+14.2%) |
+| 48k | 2.38 | 2.70 (+13.2%) |
 
 ### Time per output token (ms, lower is better)
 
-| Context | LFM2.5-24B-A2B FP8 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) | LFM2.5-24B-A2B FP8 plain (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) |
+| Context | SGLang FP8 plain | SGLang FP8 + DSpark-9 |
 |---|---|---|
-| 0.5k | 3.63 | 8.72 (+140.1%) |
-| 1k | 5.36 | 8.85 (+65.1%) |
-| 2k | 5.87 | 8.65 (+47.5%) |
-| 4k | 6.24 | 8.77 (+40.6%) |
-| 8k | 6.49 | 9.02 (+39.0%) |
-| 16k | 8.62 | 9.22 (+6.9%) |
-| 32k | 13.3 | 9.60 (-28.0%) |
-| 48k | 17.8 | 9.24 (-48.0%) |
+| 0.5k | 8.72 | 3.63 (-58.3%) |
+| 1k | 8.85 | 5.36 (-39.4%) |
+| 2k | 8.65 | 5.87 (-32.2%) |
+| 4k | 8.77 | 6.24 (-28.9%) |
+| 8k | 9.02 | 6.49 (-28.1%) |
+| 16k | 9.22 | 8.62 (-6.5%) |
+| 32k | 9.60 | 13.3 (+38.9%) |
+| 48k | 9.24 | 17.8 (+92.2%) |
 
 ### Total time (s, lower is better)
 
-| Context | LFM2.5-24B-A2B FP8 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) | LFM2.5-24B-A2B FP8 plain (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) |
+| Context | SGLang FP8 plain | SGLang FP8 + DSpark-9 |
 |---|---|---|
-| 0.5k | 1.03 | 2.36 (+130.1%) |
-| 1k | 1.48 | 2.41 (+63.6%) |
-| 2k | 1.60 | 2.34 (+45.9%) |
-| 4k | 1.75 | 2.40 (+37.2%) |
-| 8k | 1.97 | 2.63 (+33.7%) |
-| 16k | 2.85 | 2.99 (+4.9%) |
-| 32k | 4.88 | 3.90 (-20.2%) |
-| 48k | 7.21 | 4.74 (-34.2%) |
+| 0.5k | 2.36 | 1.03 (-56.5%) |
+| 1k | 2.41 | 1.48 (-38.9%) |
+| 2k | 2.34 | 1.60 (-31.5%) |
+| 4k | 2.40 | 1.75 (-27.1%) |
+| 8k | 2.63 | 1.97 (-25.2%) |
+| 16k | 2.99 | 2.85 (-4.7%) |
+| 32k | 3.90 | 4.88 (+25.3%) |
+| 48k | 4.74 | 7.21 (+52.0%) |
 
 ### Peak memory (GiB, lower is better)
 
-| Context | LFM2.5-24B-A2B FP8 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) | LFM2.5-24B-A2B FP8 plain (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) |
+| Context | SGLang FP8 plain | SGLang FP8 + DSpark-9 |
 |---|---|---|
-| 0.5k | 29.6 | 29.1 (-1.7%) |
-| 1k | 29.6 | 29.1 (-1.7%) |
-| 2k | 29.6 | 29.1 (-1.7%) |
-| 4k | 29.6 | 29.1 (-1.7%) |
-| 8k | 29.6 | 29.1 (-1.7%) |
-| 16k | 29.6 | 29.1 (-1.7%) |
-| 32k | 29.6 | 29.1 (-1.7%) |
-| 48k | 29.6 | 29.1 (-1.7%) |
+| 0.5k | 29.1 | 29.6 (+1.8%) |
+| 1k | 29.1 | 29.6 (+1.8%) |
+| 2k | 29.1 | 29.6 (+1.8%) |
+| 4k | 29.1 | 29.6 (+1.8%) |
+| 8k | 29.1 | 29.6 (+1.8%) |
+| 16k | 29.1 | 29.6 (+1.8%) |
+| 32k | 29.1 | 29.6 (+1.8%) |
+| 48k | 29.1 | 29.6 (+1.8%) |
 
 ### Output bytes per second (B/s, higher is better)
 
-| Context | LFM2.5-24B-A2B FP8 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) | LFM2.5-24B-A2B FP8 plain (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) |
+| Context | SGLang FP8 plain | SGLang FP8 + DSpark-9 |
 |---|---|---|
-| 0.5k | 1,498 | 560 (-62.6%) |
-| 1k | 948 | 601 (-36.7%) |
-| 2k | 846 | 538 (-36.4%) |
-| 4k | 710 | 516 (-27.3%) |
-| 8k | 698 | 497 (-28.9%) |
-| 16k | 568 | 486 (-14.5%) |
-| 32k | 322 | 453 (+40.7%) |
-| 48k | 264 | 531 (+101.3%) |
+| 0.5k | 560 | 1,498 (+167.2%) |
+| 1k | 601 | 948 (+57.9%) |
+| 2k | 538 | 846 (+57.2%) |
+| 4k | 516 | 710 (+37.6%) |
+| 8k | 497 | 698 (+40.6%) |
+| 16k | 486 | 568 (+16.9%) |
+| 32k | 453 | 322 (-28.9%) |
+| 48k | 531 | 264 (-50.3%) |
 
 ## Concurrency
 
 ### Aggregate (tok/s)
 
-| Streams | LFM2.5-24B-A2B FP8 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) | LFM2.5-24B-A2B FP8 plain (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) |
+| Streams | SGLang FP8 plain | SGLang FP8 + DSpark-9 |
 |---|---|---|
-| 1 | 133 | 131 (-1.7%) |
-| 2 | 205 | 184 (-10.1%) |
-| 4 | 366 | 285 (-22.1%) |
-| 8 | 583 | 436 (-25.2%) |
+| 1 | 131 | 133 (+1.8%) |
+| 2 | 184 | 205 (+11.3%) |
+| 4 | 285 | 366 (+28.3%) |
+| 8 | 436 | 583 (+33.7%) |
 
 ### Per stream (tok/s)
 
-| Streams | LFM2.5-24B-A2B FP8 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) | LFM2.5-24B-A2B FP8 plain (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) |
+| Streams | SGLang FP8 plain | SGLang FP8 + DSpark-9 |
 |---|---|---|
-| 1 | 138 | 134 (-3.2%) |
-| 2 | 116 | 95.0 (-18.3%) |
-| 4 | 99.8 | 73.9 (-26.0%) |
-| 8 | 84.7 | 55.4 (-34.6%) |
+| 1 | 134 | 138 (+3.3%) |
+| 2 | 95.0 | 116 (+22.5%) |
+| 4 | 73.9 | 99.8 (+35.1%) |
+| 8 | 55.4 | 84.7 (+52.9%) |
 
 ### TTFT p50 (s)
 
-| Streams | LFM2.5-24B-A2B FP8 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) | LFM2.5-24B-A2B FP8 plain (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) |
+| Streams | SGLang FP8 plain | SGLang FP8 + DSpark-9 |
 |---|---|---|
-| 1 | 0.175 | 0.099 (-43.7%) |
-| 2 | 0.179 | 0.162 (-9.3%) |
-| 4 | 0.211 | 0.217 (+2.7%) |
-| 8 | 0.204 | 0.201 (-1.2%) |
+| 1 | 0.099 | 0.175 (+77.5%) |
+| 2 | 0.162 | 0.179 (+10.2%) |
+| 4 | 0.217 | 0.211 (-2.6%) |
+| 8 | 0.201 | 0.204 (+1.2%) |
 
 ### TTFT p95 (s)
 
-| Streams | LFM2.5-24B-A2B FP8 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) | LFM2.5-24B-A2B FP8 plain (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) |
+| Streams | SGLang FP8 plain | SGLang FP8 + DSpark-9 |
 |---|---|---|
-| 1 | 0.246 | 0.101 (-59.1%) |
-| 2 | 0.305 | 0.247 (-19.0%) |
-| 4 | 0.241 | 0.483 (+100.7%) |
-| 8 | 0.228 | 0.240 (+5.4%) |
+| 1 | 0.101 | 0.246 (+144.5%) |
+| 2 | 0.247 | 0.305 (+23.5%) |
+| 4 | 0.483 | 0.241 (-50.2%) |
+| 8 | 0.240 | 0.228 (-5.1%) |
 
 ### TPOT (ms)
 
-| Streams | LFM2.5-24B-A2B FP8 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) | LFM2.5-24B-A2B FP8 plain (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) |
+| Streams | SGLang FP8 plain | SGLang FP8 + DSpark-9 |
 |---|---|---|
-| 1 | 7.34 | 7.46 (+1.8%) |
-| 2 | 8.61 | 10.5 (+22.2%) |
-| 4 | 10.0 | 13.5 (+35.1%) |
-| 8 | 11.8 | 18.0 (+52.9%) |
+| 1 | 7.46 | 7.34 (-1.7%) |
+| 2 | 10.5 | 8.61 (-18.2%) |
+| 4 | 13.5 | 10.0 (-26.0%) |
+| 8 | 18.0 | 11.8 (-34.6%) |
 
 ### Peak memory (GiB)
 
-| Streams | LFM2.5-24B-A2B FP8 + DSpark-9 (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) | LFM2.5-24B-A2B FP8 plain (32 GiB RTX PRO 4500 Blackwell, SGLang 1.0.1) |
+| Streams | SGLang FP8 plain | SGLang FP8 + DSpark-9 |
 |---|---|---|
-| 1 | 29.6 | 29.1 (-1.7%) |
-| 2 | 29.6 | 29.1 (-1.7%) |
-| 4 | 29.6 | 29.1 (-1.7%) |
-| 8 | 29.6 | 29.1 (-1.7%) |
+| 1 | 29.1 | 29.6 (+1.8%) |
+| 2 | 29.1 | 29.6 (+1.8%) |
+| 4 | 29.1 | 29.6 (+1.8%) |
+| 8 | 29.1 | 29.6 (+1.8%) |
 
 Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.
