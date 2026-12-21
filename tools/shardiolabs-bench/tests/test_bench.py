@@ -473,24 +473,37 @@ class RunAndReportTest(unittest.TestCase):
         html_tbl = cb.delta_html(panels[0])
         self.assertIn('class="up', html_tbl)
         self.assertIn('class="dn', html_tbl)
+        self.assertIn("tok/s ↑", html_tbl)
+        # Mid-band positive (+20%, a≈0.62) inverts in dark mode (inv-d) while staying dark-ink in light mode.
+        self.assertIn('class="up inv-d"', html_tbl)
+        self.assertIn('@media screen{:root[data-theme="dark"] .delta td.inv-l{color:var(--text)}:root[data-theme="dark"] .delta td.inv-d{color:var(--bg)}}', cb.SUMMARY_CSS)
         self.assertNotIn("#0369a1", cb.SUMMARY_CSS)
         self.assertNotIn("#be123c", cb.SUMMARY_CSS)
         self.assertEqual(cb.THEMES["light"]["good"], "#0c6a48")
         self.assertEqual(cb.THEMES["light"]["bad"], "#ac282f")
         self.assertEqual(cb.THEMES["dark"]["good"], "#3fd08f")
         self.assertEqual(cb.THEMES["dark"]["bad"], "#ff6c71")
+        # Direct _contrast_fg checks across low and saturated fills in both themes.
+        lt, dk = cb.THEMES["light"], cb.THEMES["dark"]
+        self.assertEqual(cb._contrast_fg(lt["good"], lt["bg"], 0.30, "#ffffff", lt["text"]), lt["text"])
+        self.assertEqual(cb._contrast_fg(lt["good"], lt["bg"], 0.86, "#ffffff", lt["text"]), "#ffffff")
+        self.assertEqual(cb._contrast_fg(dk["good"], dk["bg"], 0.30, dk["text"], dk["bg"]), dk["text"])
+        self.assertEqual(cb._contrast_fg(dk["good"], dk["bg"], 0.65, dk["text"], dk["bg"]), dk["bg"])
 
     def test_concurrency_xlog_geometric_vs_uniform(self):
         self.assertTrue(cb.concurrency_xlog([1, 2, 4, 8]))
         self.assertTrue(cb.concurrency_xlog([1, 2, 4]))
-        self.assertTrue(cb.concurrency_xlog([1, 4, 8]))
+        self.assertTrue(cb.concurrency_xlog([1, 2, 4, 8, 16]))
         self.assertFalse(cb.concurrency_xlog([1, 2, 3]))
         self.assertFalse(cb.concurrency_xlog([1, 2]))
+        self.assertFalse(cb.concurrency_xlog([1, 2, 4, 6, 8, 10, 12, 14, 16]))
+        self.assertFalse(cb.concurrency_xlog([0, 1, 2, 4]))
         levels = [{"concurrency": c, "summary": {"aggregate_tps": {"median": c * 100.0, "n": 1}},
                    "rounds": [{"aggregate_tps": c * 100.0}]} for c in (1, 2, 4, 8)]
         s = cb.Series(0, Path("s.json"), {"label": "s", "concurrency": {"levels": levels}}, "s")
         spec = next(sp for sp in cb.chart_specs([s]) if sp["id"] == "concurrency-aggregate_tps")
         self.assertTrue(spec["xlog"])
+        self.assertEqual(spec["xlabel"], "Concurrent streams (log scale)")
         svg = cb.svg_chart(spec)
         # On log2 scale, 1, 2, 4, 8 are equally spaced and labelled as plain integers (not "1k").
         xs = [float(m) for m in re.findall(r'<circle class="mk s0" cx="([0-9.]+)"', svg)]
@@ -499,6 +512,15 @@ class RunAndReportTest(unittest.TestCase):
         self.assertAlmostEqual(gaps[0], gaps[1], places=0)
         self.assertAlmostEqual(gaps[1], gaps[2], places=0)
         self.assertIn(">8</text>", svg)
+        # Matplotlib log2 axis path (when matplotlib is installed) uses log scale + integer ticks.
+        plt = cb.load_matplotlib("test")
+        if plt is not None:
+            fig, ax = plt.subplots()
+            cb.mpl_axes_x(ax, spec)
+            self.assertEqual(ax.get_xscale(), "log")
+            self.assertEqual(list(ax.get_xticks()), [1, 2, 4, 8])
+            self.assertEqual(ax.xaxis.get_major_formatter()(8, 0), "8")
+            plt.close(fig)
 
     def test_bar_labels_fit_their_slot(self):
         # Three series with long change labels: each label is shrunk to its bar's slot, so
