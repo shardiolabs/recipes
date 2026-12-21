@@ -469,26 +469,28 @@ class RunAndReportTest(unittest.TestCase):
         blocks = cb.delta_panel(rows)["blocks"]
         self.assertEqual([(b["ref"].file_label, [r["s"].file_label for r in b["above"] + b["below"]]) for b in blocks],
                          [("nv", ["ours", "noisy"]), ("other", ["slow"])])
-        self.assertIn("green better, red worse", panels[0]["caption"])
+        self.assertIn("amber better, steel worse", panels[0]["caption"])
         html_tbl = cb.delta_html(panels[0])
         self.assertIn('class="up', html_tbl)
         self.assertIn('class="dn', html_tbl)
         self.assertIn("tok/s ↑", html_tbl)
-        # Mid-band positive (+20%, a≈0.62) inverts in dark mode (inv-d) while staying dark-ink in light mode.
+        # Positive +20% (a=0.62) inverts to dark Ink text in dark mode (inv-d) while staying Ink on light amber.
         self.assertIn('class="up inv-d"', html_tbl)
         self.assertIn('@media screen{:root[data-theme="dark"] .delta td.inv-l{color:var(--text)}:root[data-theme="dark"] .delta td.inv-d{color:var(--bg)}}', cb.SUMMARY_CSS)
         self.assertNotIn("#0369a1", cb.SUMMARY_CSS)
         self.assertNotIn("#be123c", cb.SUMMARY_CSS)
-        self.assertEqual(cb.THEMES["light"]["good"], "#0c6a48")
-        self.assertEqual(cb.THEMES["light"]["bad"], "#ac282f")
-        self.assertEqual(cb.THEMES["dark"]["good"], "#3fd08f")
-        self.assertEqual(cb.THEMES["dark"]["bad"], "#ff6c71")
+        self.assertEqual(cb.THEMES["light"]["good"], "#e59b00")
+        self.assertEqual(cb.THEMES["light"]["bad"], "#4b5568")
+        self.assertEqual(cb.THEMES["dark"]["good"], "#ffb224")
+        self.assertEqual(cb.THEMES["dark"]["bad"], "#5b6476")
         # Direct _contrast_fg checks across low and saturated fills in both themes.
         lt, dk = cb.THEMES["light"], cb.THEMES["dark"]
-        self.assertEqual(cb._contrast_fg(lt["good"], lt["bg"], 0.30, "#ffffff", lt["text"]), lt["text"])
-        self.assertEqual(cb._contrast_fg(lt["good"], lt["bg"], 0.86, "#ffffff", lt["text"]), "#ffffff")
+        self.assertEqual(cb._contrast_fg(lt["good"], lt["bg"], 0.86, "#ffffff", lt["text"]), lt["text"])
+        self.assertEqual(cb._contrast_fg(lt["bad"], lt["bg"], 0.30, "#ffffff", lt["text"]), lt["text"])
+        self.assertEqual(cb._contrast_fg(lt["bad"], lt["bg"], 0.86, "#ffffff", lt["text"]), "#ffffff")
         self.assertEqual(cb._contrast_fg(dk["good"], dk["bg"], 0.30, dk["text"], dk["bg"]), dk["text"])
         self.assertEqual(cb._contrast_fg(dk["good"], dk["bg"], 0.65, dk["text"], dk["bg"]), dk["bg"])
+        self.assertEqual(cb._contrast_fg(dk["bad"], dk["bg"], 0.86, dk["text"], dk["bg"]), dk["text"])
 
     def test_concurrency_xlog_geometric_vs_uniform(self):
         self.assertTrue(cb.concurrency_xlog([1, 2, 4, 8]))

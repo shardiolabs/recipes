@@ -2570,14 +2570,14 @@ THEMES = {
     "light": {
         "bg": "#f2f4f7", "surface": "#ffffff", "text": "#0b0e14", "muted": "#5b6476",
         "rule": "#e2e6ec", "accent": "#e59b00", "accent_text": "#7a5200",
-        "good": "#0c6a48", "bad": "#ac282f",
+        "good": "#e59b00", "bad": "#4b5568",
         "palette": ["#e59b00", "#5b6476", "#0284c7", "#0c6a48", "#6d28d9", "#be185d", "#0891b2", "#4d7c0f"],
         "logo": ASSETS / "shardiolabs-header-light.webp",
     },
     "dark": {
         "bg": "#0b0e14", "surface": "#131821", "text": "#f2f4f7", "muted": "#8a93a6",
         "rule": "#232830", "accent": "#ffb224", "accent_text": "#ffb224",
-        "good": "#3fd08f", "bad": "#ff6c71",
+        "good": "#ffb224", "bad": "#5b6476",
         "palette": ["#ffb224", "#8a93a6", "#6ea8ff", "#3fd08f", "#b690ff", "#ff6c71", "#3fd0e4", "#a3e635"],
         "logo": ASSETS / "shardiolabs-header-dark.webp",
     },
@@ -3815,7 +3815,7 @@ def delta_panel(series: list[Series]) -> dict | None:
     refs = list(dict.fromkeys(b["ref"].label for b in blocks))
     title = f"Against {refs[0]}" if len(refs) == 1 else "Against matched references"
     return {"kind": "delta", "title": title, "cols": cols, "blocks": blocks,
-            "caption": (f"change against the outlined row; green better, red worse; "
+            "caption": (f"change against the outlined row; amber better, steel worse; "
                         f"level within {LEVEL_TOLERANCE:.0%} or across runs")}
 
 
@@ -4039,7 +4039,7 @@ svg .lbl{fill:var(--text)}
 .delta td.inv-l{color:#fff}
 @media screen{:root[data-theme="dark"] .delta td.inv-l{color:var(--text)}:root[data-theme="dark"] .delta td.inv-d{color:var(--bg)}}
 .delta td.lvl{color:var(--muted);outline:1px dashed var(--rule);outline-offset:-3px}
-.delta td.ref{font-weight:700;outline:2px solid var(--accent);outline-offset:-3px}
+.delta td.ref{font-weight:700;background:var(--surface);outline:2px solid var(--text);outline-offset:-3px}
 .delta td small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
 .delta td.up small,.delta td.dn small{color:color-mix(in srgb,currentColor 85%,transparent)}
 .delta tr.sep td{border-top:2px solid var(--rule)}
@@ -4271,7 +4271,7 @@ def mpl_scoreboard(ax, pnl: dict, T: dict, kind: str, w: float, h: float, text_p
 
 def mpl_delta_panel(ax, pnl: dict, T: dict, kind: str, theme: str = "light") -> None:
     """The change grid filling the summary: a label column, then a cell per column. Reference rows
-    are outlined and give their own values; the others give the change, green better and red worse."""
+    are outlined and give their own values; the others give the change, amber better and steel worse."""
     from matplotlib.patches import Rectangle
     fig = ax.figure
     bbox = ax.get_position()
@@ -4324,7 +4324,7 @@ def mpl_delta_panel(ax, pnl: dict, T: dict, kind: str, theme: str = "light") -> 
             x = lw + j * cw
             cx, cy = x + cw / 2, y + rh / 2
             if cells is None:
-                ax.add_patch(Rectangle((x + 3, y + 3), cw - 6, rh - 6, facecolor="none", edgecolor=T["accent"],
+                ax.add_patch(Rectangle((x + 3, y + 3), cw - 6, rh - 6, facecolor=T["surface"], edgecolor=T["text"],
                                        linewidth=1.6))
                 v = refs[j]
                 main, sub, color, sub_color = (fmt(v, c["unit"]) if v is not None else "–"), c["unit"], T["text"], T["muted"]
