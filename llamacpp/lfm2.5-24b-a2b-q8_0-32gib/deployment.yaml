@@ -1,0 +1,51 @@
+# LFM2.5-24B-A2B Q8_0 (23.74 GiB weights) on llama.cpp 1.2.0-dev (b13560),
+# 32 GiB discrete GPU (measured on 1x NVIDIA RTX PRO 4500 Blackwell 32 GiB),
+# 4x32k unified Q8_0 KV cache (131,072 tokens total, 26.07 GiB peak VRAM).
+#
+# Plain Q8_0 outperforms llama.cpp draft-dspark across all measured contexts and
+# concurrency levels (165->139 tok/s vs 119->58.1 tok/s; 268 vs 191 tok/s at C4)
+# while using 1.85 GiB less VRAM and preserving 99.64% prefix-cache hit rates.
+#
+# Prerequisites:
+#   1. Register llama.cpp b13560 (or newer with lfm2_moe support):
+#        keystone engine add /path/to/llama-server --name llamacpp
+#   2. Deploy:
+#        keystone deploy model --file llamacpp/lfm2.5-24b-a2b-q8_0-32gib/deployment.yaml
+schema_version: 1
+kind: deployment
+name: lfm25-24b-a2b-q8_0-32gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: LiquidAI/LFM2.5-24B-A2B-GGUF
+    revision: d790f111166905bfb36a81e12a403701ac23a1ca
+    files:
+      - LFM2.5-24B-A2B-Q8_0.gguf
+residency: restart_only
+lmcache: "off"
+devices: [{id: gpu0}]
+# 23.74 GiB weights + 4x32k Q8_0 unified KV + short-conv state; 26.07 GiB peak measured.
+resources: {gpu: 28GiB, ram: 2GiB}
+timeouts: {initialize: 600s}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 4
+  kv_cache_dtype: q8_0
+  llamacpp:
+    n_gpu_layers: all
+    gguf_file: LFM2.5-24B-A2B-Q8_0.gguf
+  accept_extra_args: true
+  extra_args:
+    - --fit
+    - "off"
+    - --kv-unified
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto

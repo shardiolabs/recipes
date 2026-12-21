@@ -1,0 +1,28 @@
+# Companion target-only (no drafter) FP8 profile for LFM2.5-24B-A2B on SGLang 1.0.1,
+# 32 GiB discrete GPU (measured on 1x NVIDIA RTX PRO 4500 Blackwell 32 GiB, 29.05 GiB peak).
+#
+# Use this profile for workloads dominated by 32k-48k+ single-stream contexts: plain FP8
+# stays flat at 104-108 tok/s across 32k-48k (+39% to +92% faster than DSpark-9, whose 5
+# full-attention draft layers scale linearly with context). For C1-C8 throughput at <=16k
+# context, prefer deployment.yaml (582.6 vs 435.7 tok/s aggregate at C8).
+schema_version: 1
+kind: deployment
+name: lfm25-24b-a2b-fp8-32gib
+engine: sglang
+model: {hf: LiquidAI/LFM2.5-24B-A2B-FP8@f54bf39547fd5b7955abb9fe8d1b151e31fbbddb}
+residency: restart_only
+lmcache: "off"
+timeouts: {initialize: 1800s}
+engine_config:
+  context_length: 131072
+  max_concurrent_requests: 8
+  memory: {request: 29.5GiB, kv_cache: 3GiB}
+  sglang:
+    reasoning_parser: qwen3-thinking
+    tool_call_parser: lfm2
+  accept_extra_args: true
+  extra_args:
+    - --mem-fraction-static
+    - "0.85"
+    - --model-loader-extra-config
+    - '{"enable_multithread_load": false}'

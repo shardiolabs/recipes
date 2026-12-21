@@ -1,0 +1,60 @@
+# Companion DSpark-F16 speculative-decoding profile (k=9) for LFM2.5-24B-A2B QAD-Q4_0
+# on llama.cpp 1.2.0-dev (b13560), 16 GiB discrete GPU (15.57 GiB peak VRAM).
+#
+# Note: in llama.cpp b13560, draft-dspark runs with has_markov_context=false, yielding
+# 20-23% mixed-prompt acceptance (56.1% on math/code). It leads plain decoding at 0.5k
+# context (202 vs 183 tok/s), but trails past 1k context and at C2. Prefer deployment.yaml
+# for general workloads.
+schema_version: 1
+kind: deployment
+name: lfm25-24b-a2b-qad-q4_0-dspark-16gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: LiquidAI/LFM2.5-24B-A2B-GGUF
+    revision: d790f111166905bfb36a81e12a403701ac23a1ca
+    files:
+      - LFM2.5-24B-A2B-QAD-Q4_0.gguf
+  draft:
+    type: huggingface
+    repo: LiquidAI/LFM2.5-24B-A2B-DSpark-GGUF
+    revision: 9222226d8d0fea777a25988e7389e543e99e4e0d
+    files:
+      - LFM2.5-24B-A2B-DSpark-F16.gguf
+residency: restart_only
+lmcache: "off"
+devices: [{id: gpu0}]
+# 12.65 GiB target + 0.62 GiB F16 drafter + 2x32k Q8_0 KV; 15.57 GiB peak measured.
+resources: {gpu: 15.8GiB, ram: 2GiB}
+timeouts: {initialize: 600s}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 2
+  kv_cache_dtype: q8_0
+  llamacpp:
+    n_gpu_layers: all
+    gguf_file: LFM2.5-24B-A2B-QAD-Q4_0.gguf
+    draft_gguf_file: LFM2.5-24B-A2B-DSpark-F16.gguf
+  accept_extra_args: true
+  extra_args:
+    - --fit
+    - "off"
+    - --kv-unified
+    - --spec-type
+    - draft-dspark
+    - --spec-draft-n-max
+    - "9"
+    - --spec-draft-n-min
+    - "0"
+    - --spec-draft-ngl
+    - "99"
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto

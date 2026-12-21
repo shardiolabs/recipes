@@ -2570,12 +2570,14 @@ THEMES = {
     "light": {
         "bg": "#f2f4f7", "surface": "#ffffff", "text": "#0b0e14", "muted": "#5b6476",
         "rule": "#e2e6ec", "accent": "#e59b00", "accent_text": "#7a5200",
+        "good": "#e59b00", "bad": "#4b5568",
         "palette": ["#e59b00", "#5b6476", "#0284c7", "#0c6a48", "#6d28d9", "#be185d", "#0891b2", "#4d7c0f"],
         "logo": ASSETS / "shardiolabs-header-light.webp",
     },
     "dark": {
         "bg": "#0b0e14", "surface": "#131821", "text": "#f2f4f7", "muted": "#8a93a6",
         "rule": "#232830", "accent": "#ffb224", "accent_text": "#ffb224",
+        "good": "#ffb224", "bad": "#5b6476",
         "palette": ["#ffb224", "#8a93a6", "#6ea8ff", "#3fd08f", "#b690ff", "#ff6c71", "#3fd0e4", "#a3e635"],
         "logo": ASSETS / "shardiolabs-header-dark.webp",
     },
@@ -2807,10 +2809,28 @@ def chart_specs(series: list[Series]) -> list[dict]:
                 pts = [pt for pt in pts if pt[1] is not None]
                 if pts:
                     lines.append({"series": s, "name": s.label + suffix, "dash": dash, "points": pts})
+        xlog = concurrency_xlog(pt[0] for ln in lines for pt in ln["points"])
         specs.append({"id": f"concurrency-{key}", "section": "concurrency", "metric": key, "title": title,
-                      "unit": unit, "better": better, "xlog": False,
-                      "xlabel": "Concurrent streams", "lines": lines})
+                      "unit": unit, "better": better, "xlog": xlog,
+                      "xlabel": "Concurrent streams (log scale)" if xlog else "Concurrent streams",
+                      "lines": lines})
     return specs
+
+
+def concurrency_xlog(xs) -> bool:
+    """Use a log2 x-axis for concurrency when 3+ positive stream levels are closer to geometric
+    spacing (e.g. 1, 2, 4, 8) than uniform linear spacing (e.g. 1, 2, 3 or 1, 2, 4, 6, 8)."""
+    vals = [int(x) for x in xs if x is not None]
+    if not vals or any(x <= 0 for x in vals):
+        return False
+    uniq = sorted(set(vals))
+    if len(uniq) < 3:
+        return False
+    lin_gaps = [b - a for a, b in zip(uniq, uniq[1:])]
+    if len(set(lin_gaps)) == 1:
+        return False
+    log_gaps = [math.log2(b) - math.log2(a) for a, b in zip(uniq, uniq[1:])]
+    return (max(log_gaps) / min(log_gaps)) < (max(lin_gaps) / min(lin_gaps))
 
 
 # A line needs a range: below this many x values a chart is grouped bars instead.
@@ -2946,11 +2966,16 @@ def svg_chart(spec: dict) -> str:
             return ml + (v - x0) / (x1 - x0) * pw
         xlabels = [f"{t:g}" for t in xticks]
     elif spec["xlog"]:
-        xticks = log_ticks(min(xs), max(xs))
-        x0, x1 = math.log2(min(xticks + xs)), math.log2(max(xticks + xs))
+        if spec.get("section") == "concurrency":
+            xticks = sorted(set(int(v) for v in xs))
+            x0, x1 = math.log2(min(xticks)), math.log2(max(xticks))
+            xlabels = [str(t) for t in xticks]
+        else:
+            xticks = log_ticks(min(xs), max(xs))
+            x0, x1 = math.log2(min(xticks + xs)), math.log2(max(xticks + xs))
+            xlabels = [size_label(t) for t in xticks]
         def X(v):
             return ml + (math.log2(v) - x0) / ((x1 - x0) or 1) * pw
-        xlabels = [size_label(t) for t in xticks]
     else:
         xticks = sorted(set(int(v) for v in xs))
         x0, x1 = min(xticks), max(xticks)
@@ -3070,9 +3095,15 @@ def mpl_axes_x(ax, spec: dict) -> None:
         ax.set_xticks(spec["xticks"])
     elif spec["xlog"]:
         ax.set_xscale("log", base=2)
-        ax.xaxis.set_major_locator(FixedLocator(log_ticks(min(xs), max(xs))))
-        ax.xaxis.set_minor_locator(NullLocator())
-        ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: size_label(v)))
+        if spec.get("section") == "concurrency":
+            ticks = sorted(set(int(x) for x in xs))
+            ax.xaxis.set_major_locator(FixedLocator(ticks))
+            ax.xaxis.set_minor_locator(NullLocator())
+            ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{int(round(v))}"))
+        else:
+            ax.xaxis.set_major_locator(FixedLocator(log_ticks(min(xs), max(xs))))
+            ax.xaxis.set_minor_locator(NullLocator())
+            ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: size_label(v)))
     else:
         ax.set_xticks(sorted(set(int(x) for x in xs)))
 
@@ -3336,7 +3367,8 @@ a{color:inherit}
 def theme_vars(name: str) -> str:
     T = THEMES[name]
     out = (f"--bg:{T['bg']};--surface:{T['surface']};--text:{T['text']};--muted:{T['muted']};"
-           f"--rule:{T['rule']};--accent:{T['accent']};--accent-text:{T['accent_text']};color-scheme:{name};")
+           f"--rule:{T['rule']};--accent:{T['accent']};--accent-text:{T['accent_text']};"
+           f"--good:{T['good']};--bad:{T['bad']};color-scheme:{name};")
     return out + "".join(f"--c{i}:{c};" for i, c in enumerate(T["palette"]))
 
 
@@ -3738,7 +3770,7 @@ def delta_columns(series: list[Series]) -> list[dict]:
         peak = max(streams, key=lambda c: _level_tps(star, c)[0] or 0)
         streams = sorted({streams[0], peak, streams[-1]})
     for c in streams:
-        cols.append({"head": (f"{c} stream{'s' if c > 1 else ''}", "tok/s"), "unit": "tok/s", "better": "higher",
+        cols.append({"head": (f"{c} stream{'s' if c > 1 else ''}", "tok/s ↑"), "unit": "tok/s", "better": "higher",
                      "get": (lambda s, c=c: _level_tps(s, c))})
     labs = None
     for s in series:
@@ -3747,9 +3779,9 @@ def delta_columns(series: list[Series]) -> list[dict]:
         labs = here if labs is None else {k: v for k, v in labs.items() if k in here}
     if labs:
         long_ = max(labs, key=lambda k: labs[k])
-        cols.append({"head": (f"{long_} prompt", "generation, tok/s"), "unit": "tok/s", "better": "higher",
+        cols.append({"head": (f"{long_} prompt", "generation, tok/s ↑"), "unit": "tok/s", "better": "higher",
                      "get": (lambda s, lab=long_: _ctx_metric(s, lab, "decode_tps"))})
-        cols.append({"head": (f"{long_} prompt", "first token, s"), "unit": "s", "better": "lower",
+        cols.append({"head": (f"{long_} prompt", "first token, s ↓"), "unit": "s", "better": "lower",
                      "get": (lambda s, lab=long_: _ctx_metric(s, lab, "ttft_s"))})
     return cols
 
@@ -3783,7 +3815,7 @@ def delta_panel(series: list[Series]) -> dict | None:
     refs = list(dict.fromkeys(b["ref"].label for b in blocks))
     title = f"Against {refs[0]}" if len(refs) == 1 else "Against matched references"
     return {"kind": "delta", "title": title, "cols": cols, "blocks": blocks,
-            "caption": (f"change against the outlined row; blue better, red worse; "
+            "caption": (f"change against the outlined row; amber better, steel worse; "
                         f"level within {LEVEL_TOLERANCE:.0%} or across runs")}
 
 
@@ -3802,7 +3834,27 @@ def delta_alpha(cell: dict) -> float:
     """Fill opacity of a cell: 0 when level, else growing with the change up to DELTA_CAP."""
     if cell["d"] is None or cell["level"]:
         return 0.0
-    return 0.12 + 0.68 * min(abs(cell["d"]) / DELTA_CAP, 1.0)
+    return 0.14 + 0.72 * min(abs(cell["d"]) / DELTA_CAP, 1.0)
+
+
+def _contrast_fg(fill_hex: str, bg_hex: str, alpha: float, light_fg: str, dark_fg: str) -> str:
+    """Return whichever of light_fg or dark_fg has higher WCAG contrast over fill blended onto bg."""
+    def rgb(h: str) -> tuple[float, float, float]:
+        return int(h[1:3], 16) / 255.0, int(h[3:5], 16) / 255.0, int(h[5:7], 16) / 255.0
+
+    def lum(c: tuple[float, float, float]) -> float:
+        r, g, b = (x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+    fg, bg = rgb(fill_hex), rgb(bg_hex)
+    blended = (fg[0] * alpha + bg[0] * (1 - alpha),
+               fg[1] * alpha + bg[1] * (1 - alpha),
+               fg[2] * alpha + bg[2] * (1 - alpha))
+    lb = lum(blended)
+    ll, ld = lum(rgb(light_fg)), lum(rgb(dark_fg))
+    cr_light = (max(ll, lb) + 0.05) / (min(ll, lb) + 0.05)
+    cr_dark = (max(ld, lb) + 0.05) / (min(ld, lb) + 0.05)
+    return light_fg if cr_light >= cr_dark else dark_fg
 
 
 def delta_rows(pnl: dict) -> list[tuple]:
@@ -3988,13 +4040,14 @@ svg .lbl{fill:var(--text)}
 .board svg.mkr{vertical-align:-1px;margin-right:8px;overflow:visible}
 .delta td,.delta th{text-align:center;font-variant-numeric:tabular-nums}
 .delta th:first-child,.delta td:first-child{text-align:left}
-.delta td.up{background:color-mix(in srgb,#0369a1 var(--a),transparent);font-weight:700}
-.delta td.dn{background:color-mix(in srgb,#be123c var(--a),transparent);font-weight:700}
-.delta td.hi{color:#fff}
+.delta td.up{background:color-mix(in srgb,var(--good) var(--a),transparent);font-weight:700}
+.delta td.dn{background:color-mix(in srgb,var(--bad) var(--a),transparent);font-weight:700}
+.delta td.inv-l{color:#fff}
+@media screen{:root[data-theme="dark"] .delta td.inv-l{color:var(--text)}:root[data-theme="dark"] .delta td.inv-d{color:var(--bg)}}
 .delta td.lvl{color:var(--muted);outline:1px dashed var(--rule);outline-offset:-3px}
-.delta td.ref{font-weight:700;outline:2px solid var(--accent);outline-offset:-3px}
+.delta td.ref{font-weight:700;background:var(--surface);outline:2px solid var(--text);outline-offset:-3px}
 .delta td small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
-.delta td.hi small{color:#fde2e7}
+.delta td.up small,.delta td.dn small{color:color-mix(in srgb,currentColor 85%,transparent)}
 .delta tr.sep td{border-top:2px solid var(--rule)}
 .delta td.star{font-weight:700;color:var(--accent-text,var(--accent))}
 .delta svg.mkr{vertical-align:-1px;margin-right:8px;overflow:visible}
@@ -4222,9 +4275,9 @@ def mpl_scoreboard(ax, pnl: dict, T: dict, kind: str, w: float, h: float, text_p
                     color=T["bg"] if a > (0.72 if T["bg"] == THEMES["dark"]["bg"] else 0.55) else T["text"])
 
 
-def mpl_delta_panel(ax, pnl: dict, T: dict, kind: str) -> None:
+def mpl_delta_panel(ax, pnl: dict, T: dict, kind: str, theme: str = "light") -> None:
     """The change grid filling the summary: a label column, then a cell per column. Reference rows
-    are outlined and give their own values; the others give the change, blue better and red worse."""
+    are outlined and give their own values; the others give the change, amber better and steel worse."""
     from matplotlib.patches import Rectangle
     fig = ax.figure
     bbox = ax.get_position()
@@ -4233,7 +4286,8 @@ def mpl_delta_panel(ax, pnl: dict, T: dict, kind: str) -> None:
     ax.set_xlim(0, w)
     ax.set_ylim(h, 0)
     ax.axis("off")
-    good, bad = "#0369a1", "#be123c"
+    good, bad = T["good"], T["bad"]
+    is_dark = theme == "dark"
     rows = delta_rows(pnl)
     cols = pnl["cols"]
     base = 13 if kind == "wide" else 16
@@ -4252,11 +4306,17 @@ def mpl_delta_panel(ax, pnl: dict, T: dict, kind: str) -> None:
     rh = min(52 if kind == "wide" else 84, (h - hh) / len(rows))
     two = rh >= 30  # room for the value under the change
     csize = min(base + 1, rh / px_per_pt * (0.4 if two else 0.6))
+    hsize = base - 0.5
+    while hsize > 8 and max(est(c["head"][0], hsize, True) for c in cols) > cw - 12:
+        hsize -= 0.5
+    shsize = base - 2
+    while shsize > 7.5 and max(est(c["head"][1], shsize, False) for c in cols) > cw - 12:
+        shsize -= 0.5
     for j, c in enumerate(cols):
         cx = lw + (j + 0.5) * cw
-        ax.text(cx, hh - 8 - base * px_per_pt * 1.25, c["head"][0], ha="center", va="bottom", fontsize=base - 0.5,
+        ax.text(cx, hh - 8 - shsize * px_per_pt * 1.45, c["head"][0], ha="center", va="bottom", fontsize=hsize,
                 color=T["text"], fontweight="bold")
-        ax.text(cx, hh - 8, c["head"][1], ha="center", va="bottom", fontsize=base - 2, color=T["muted"])
+        ax.text(cx, hh - 8, c["head"][1], ha="center", va="bottom", fontsize=shsize, color=T["muted"])
     for r, (s, cells, refs, sep) in enumerate(rows):
         y = hh + r * rh
         i = s.idx % len(T["palette"])
@@ -4270,26 +4330,32 @@ def mpl_delta_panel(ax, pnl: dict, T: dict, kind: str) -> None:
             x = lw + j * cw
             cx, cy = x + cw / 2, y + rh / 2
             if cells is None:
-                ax.add_patch(Rectangle((x + 3, y + 3), cw - 6, rh - 6, facecolor="none", edgecolor=T["accent"],
+                ax.add_patch(Rectangle((x + 3, y + 3), cw - 6, rh - 6, facecolor=T["surface"], edgecolor=T["text"],
                                        linewidth=1.6))
                 v = refs[j]
-                main, sub, color = (fmt(v, c["unit"]) if v is not None else "–"), c["unit"], T["text"]
+                main, sub, color, sub_color = (fmt(v, c["unit"]) if v is not None else "–"), c["unit"], T["text"], T["muted"]
             else:
                 cell = cells[j]
                 a = delta_alpha(cell)
+                fill = good if cell["good"] else bad
                 if cell["level"]:
                     ax.add_patch(Rectangle((x + 3, y + 3), cw - 6, rh - 6, facecolor="none", edgecolor=T["rule"],
                                            linewidth=1, linestyle=(0, (3, 3))))
                 elif a:
-                    ax.add_patch(Rectangle((x + 3, y + 3), cw - 6, rh - 6, facecolor=good if cell["good"] else bad,
+                    ax.add_patch(Rectangle((x + 3, y + 3), cw - 6, rh - 6, facecolor=fill,
                                            alpha=a, edgecolor="none"))
                 main = delta_text(cell)
                 sub = fmt(cell["v"], c["unit"]) if cell["v"] is not None else ""
-                color = "#ffffff" if a > 0.55 else (T["muted"] if cell["level"] else T["text"])
+                if cell["level"] or not a:
+                    color, sub_color = T["muted"], T["muted"]
+                else:
+                    color = _contrast_fg(fill, T["bg"], a, "#ffffff" if not is_dark else T["text"],
+                                         T["text"] if not is_dark else T["bg"])
+                    sub_color = color
             if two and sub:
                 ax.text(cx, cy - rh * 0.11, main, ha="center", va="center", fontsize=csize, fontweight="bold", color=color)
                 ax.text(cx, cy + rh * 0.25, sub, ha="center", va="center", fontsize=csize * 0.7,
-                        color=color if color == "#ffffff" else T["muted"])
+                        color=sub_color, alpha=0.84 if cells is not None and sub_color == color and color != T["muted"] else 1.0)
             else:
                 ax.text(cx, cy, main, ha="center", va="center", fontsize=csize, fontweight="bold", color=color)
 
@@ -4416,11 +4482,11 @@ def summary_png(plt, series: list[Series], panels: list[dict], text: dict, path:
         t.remove()
         return w
 
-    def wrap_px(s: str, size: float) -> list[str]:
+    def wrap_px(s: str, size: float, weight: str = "bold") -> list[str]:
         out, cur = [], ""
         for word in s.split():
             cand = f"{cur} {word}".strip()
-            if cur and text_px(cand, size) > wpx - 2 * pad:
+            if cur and text_px(cand, size, weight) > wpx - 2 * pad:
                 out.append(cur)
                 cur = word
             else:
@@ -4435,8 +4501,15 @@ def summary_png(plt, series: list[Series], panels: list[dict], text: dict, path:
         fig.text(fx(pad), fy(y), ln, fontsize=tsize, fontweight="bold", color=T["text"], va="top")
         y += tsize * 1.45
     y += 4
-    fig.text(fx(pad), fy(y), text["subtitle"], fontsize=13.5 if kind == "wide" else 15, color=T["muted"], va="top")
-    y += 30 if kind == "wide" else 34
+    ssize = 13.5 if kind == "wide" else 15.0
+    sub_lines = wrap_px(text["subtitle"], ssize, weight="normal")
+    while len(sub_lines) > 1 and ssize > (11.0 if kind == "wide" else 12.0):
+        ssize -= 0.5
+        sub_lines = wrap_px(text["subtitle"], ssize, weight="normal")
+    for sln in sub_lines:
+        fig.text(fx(pad), fy(y), sln, fontsize=ssize, color=T["muted"], va="top")
+        y += ssize * 1.45
+    y += 12 if kind == "wide" else 14
     # A field of models has no legend: the scoreboard's rows carry the colors; so do a grid's.
     many = bool(panels) and panels[0]["kind"] == "scoreboard"
     rowed = many or (bool(panels) and panels[0]["kind"] == "delta")
@@ -4455,7 +4528,7 @@ def summary_png(plt, series: list[Series], panels: list[dict], text: dict, path:
         fig.patches.append(Rectangle((fx(lx), fy(y + 15)), fx(14), 14 / hpx, color=pal[i],
                                      transform=fig.transFigure, figure=fig))
         lx += 22 + width_px + 28
-    y += 14 if rowed else 58
+    y += 24 if rowed else 58
     fsize = 10.5 if kind == "wide" else 12
     foot = textwrap.wrap(text["footnote"], 100 if kind == "wide" else 78)
     # room for every line of the footnote (and, when tall, the URL under it)
@@ -4484,7 +4557,7 @@ def summary_png(plt, series: list[Series], panels: list[dict], text: dict, path:
             mpl_bars(ax, pnl, series, T, fig, big)
             sub = f"{pnl['unit']}, {panel_better(pnl)}"
         elif pnl["kind"] == "delta":
-            mpl_delta_panel(ax, pnl, T, kind)
+            mpl_delta_panel(ax, pnl, T, kind, theme)
             sub = pnl["caption"]
         else:
             mpl_line_panel(ax, pnl["spec"], T, kind)
@@ -4751,8 +4824,10 @@ def decision_chart_specs(series: list[Series]) -> list[dict]:
                     if pts:
                         lines.append({"series": s, "name": s.label + suffix, "dash": dash, "points": pts})
             if lines:
+                xlog = concurrency_xlog(pt[0] for ln in lines for pt in ln["points"])
                 specs.append({"id": f"concurrency-{sid}", "section": "concurrency", "metric": sid, "title": title,
-                              "unit": unit, "better": better, "xlog": False, "xlabel": "Concurrent streams",
+                              "unit": unit, "better": better, "xlog": xlog,
+                              "xlabel": "Concurrent streams (log scale)" if xlog else "Concurrent streams",
                               "lines": lines})
     return specs + reliability_specs(series)
 
@@ -5519,7 +5594,12 @@ def delta_html(pnl: dict) -> str:
                 tds.append(f'<td class="{"lvl" if cell["level"] else ""}">{delta_text(cell)}{raw}</td>')
                 continue
             a = delta_alpha(cell)
-            cls = ("up" if cell["good"] else "dn") + (" hi" if a > 0.55 else "")
+            lt, dk = THEMES["light"], THEMES["dark"]
+            fill_l = lt["good"] if cell["good"] else lt["bad"]
+            fill_d = dk["good"] if cell["good"] else dk["bad"]
+            inv_l = _contrast_fg(fill_l, lt["surface"], a, "#ffffff", lt["text"]) == "#ffffff"
+            inv_d = _contrast_fg(fill_d, dk["surface"], a, dk["text"], dk["bg"]) == dk["bg"]
+            cls = ("up" if cell["good"] else "dn") + (" inv-l" if inv_l else "") + (" inv-d" if inv_d else "")
             tds.append(f'<td class="{cls}" style="--a:{a * 100:.0f}%">{delta_text(cell)}{raw}</td>')
         body.append(f'<tr class="{"sep" if sep else ""}">{label_td(s)}{"".join(tds)}</tr>')
     return (f'<div class="tablewrap"><table class="delta"><thead><tr><th></th>{head}</tr></thead>'
