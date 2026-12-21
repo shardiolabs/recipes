@@ -1,0 +1,56 @@
+# Muse-Glimmer-1.5-30B INT4-Q4_K + mmproj vision + DFlash-2 on llama.cpp 1.2.0-dev (7e99755),
+# native engine: llamacpp, 8 streams x 64k context (524,288 total KV), full F16 KV, vision ON.
+#
+# Measured on 1x NVIDIA RTX PRO 6000 Blackwell 96 GB (2026-12-20, fits 32-48 GiB GPUs):
+#   - 27.67 GiB idle (28,337 MiB) / 27.82 GiB peak VRAM, 7 s start
+#   - 169 / 159 / 127 / 137 / 144 / 136 tok/s across 0.5k / 2k / 8k / 16k / 30k / 60k context
+#   - 2,667-4,257 tok/s prefill (7.10 s TTFT at 30k, 14.7 s at 60k)
+#   - 161 tok/s C1 / 224 tok/s C2 / 187 tok/s C4 / 283 tok/s C8 aggregate
+#
+# Prerequisites:
+#   1. Download the pinned DFlash-2 GGUF drafter:
+#        hf download meta-models/Muse-Glimmer-1.5-30B-GGUF dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf \
+#          --revision 916bf4e6737f6e99751310a7d4c569f21da516aa --local-dir /home/me/drafters
+#   2. Register llama-server (1.2.0-dev+7e99755 or newer):
+#        keystone engine add /path/to/llama-server --name llamacpp \
+#          --approve-option=--spec-draft-model --approve-path /home/me/drafters
+#   3. Deploy (replace /home/me/drafters below with your local drafter path):
+#        keystone deploy model --file llamacpp/muse-glimmer-1.5-30b-q4k-48gib/deployment.yaml --activate --wait
+schema_version: 1
+kind: deployment
+name: muse-glimmer-15-30b-llamacpp-48gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: meta-models/Muse-Glimmer-1.5-30B-GGUF
+    revision: 916bf4e6737f6e99751310a7d4c569f21da516aa
+    files:
+      - Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf
+      - mmproj-Muse-Glimmer-1.5-30B-INT4.gguf
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 30GiB, ram: 8GiB}
+timeouts: {initialize: 600s}
+engine_config:
+  context_length: 65536
+  max_concurrent_requests: 8
+  llamacpp:
+    gguf_file: Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf
+    mmproj_file: mmproj-Muse-Glimmer-1.5-30B-INT4.gguf
+    n_gpu_layers: 999
+  accept_extra_args: true
+  extra_args:
+    - --spec-type
+    - draft-dflash
+    - --spec-draft-model
+    - /home/me/drafters/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf
+    - --spec-draft-n-max
+    - "15"
+    - --spec-draft-ngl
+    - "999"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto

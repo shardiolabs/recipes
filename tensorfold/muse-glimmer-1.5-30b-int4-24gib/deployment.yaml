@@ -1,0 +1,38 @@
+# Muse-Glimmer-1.5-30B INT4 (fractional_q4) + DFlash-2 on TensorFold PR #10942 (commit 69cef4eb28),
+# sized for 24-32 GiB discrete GPUs: 65k context, C1 interactive (lowest VRAM of all 4 engines).
+# For multi-stream C8 serving (406 tok/s, 22.0 GiB), use deployment-c8-nodraft.yaml.
+#
+# Measured on 1x NVIDIA RTX PRO 6000 Blackwell 96 GB (2026-12-20, projected 24 GiB fit):
+#   - 17.36 GiB idle (17,775 MiB) / 17.37 GiB peak VRAM, 48 s start
+#   - 202 / 155 / 141 / 128 / 103 / 78.1 tok/s across 0.5k / 2k / 8k / 16k / 30k / 60k context
+#   - 227 tok/s C1 median (306 tok/s peak, 68 ms TTFT p50, 32.0% draft acceptance)
+#   - 4/6 chat contract (thinking, tool_call, long_context PASS; json_schema unsupported; 99.7% / 9.26x prefix cache)
+#
+# Prerequisites:
+#   1. Build TensorFold PR #10942 (ashhart/TensorFold feat/muse-glimmer-cuda-int4-dflash2 @ 69cef4eb28):
+#        zig build -Doptimize=ReleaseFast -Dsm=120
+#   2. Download the INT4 DFlash-2 drafter:
+#        hf download meta-models/Muse-Glimmer-1.5-30B-INT4-assistant \
+#          --revision 1966a87abdb368b106ae19d1382667ecf6d0b928 \
+#          --local-dir /home/me/drafters/Muse-Glimmer-1.5-30B-INT4-assistant
+#   3. Register TensorFold with --drafter approved:
+#        keystone engine add /path/to/tensorfold --name tensorfold \
+#          --approve-option=--drafter --approve-path /home/me/drafters
+#   4. Deploy:
+#        keystone deploy model --file tensorfold/muse-glimmer-1.5-30b-int4-24gib/deployment.yaml --activate --wait
+schema_version: 1
+kind: deployment
+name: muse-glimmer-15-30b-tensorfold-int4-24gib
+engine: tensorfold
+model: {hf: meta-models/Muse-Glimmer-1.5-30B-INT4@a40eef960bfbb0afd41ced4ba1fc168f46d968bf}
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 20GiB, ram: 8GiB}
+timeouts: {initialize: 600s}
+engine_config:
+  context_length: 65536
+  max_concurrent_requests: 1
+  accept_extra_args: true
+  extra_args:
+    - --drafter
+    - /home/me/drafters/Muse-Glimmer-1.5-30B-INT4-assistant
