@@ -11,6 +11,7 @@ import io
 import json
 import math
 import random
+import re
 import shlex
 import statistics
 import sys
@@ -468,6 +469,36 @@ class RunAndReportTest(unittest.TestCase):
         blocks = cb.delta_panel(rows)["blocks"]
         self.assertEqual([(b["ref"].file_label, [r["s"].file_label for r in b["above"] + b["below"]]) for b in blocks],
                          [("nv", ["ours", "noisy"]), ("other", ["slow"])])
+        self.assertIn("green better, red worse", panels[0]["caption"])
+        html_tbl = cb.delta_html(panels[0])
+        self.assertIn('class="up', html_tbl)
+        self.assertIn('class="dn', html_tbl)
+        self.assertNotIn("#0369a1", cb.SUMMARY_CSS)
+        self.assertNotIn("#be123c", cb.SUMMARY_CSS)
+        self.assertEqual(cb.THEMES["light"]["good"], "#0c6a48")
+        self.assertEqual(cb.THEMES["light"]["bad"], "#ac282f")
+        self.assertEqual(cb.THEMES["dark"]["good"], "#3fd08f")
+        self.assertEqual(cb.THEMES["dark"]["bad"], "#ff6c71")
+
+    def test_concurrency_xlog_geometric_vs_uniform(self):
+        self.assertTrue(cb.concurrency_xlog([1, 2, 4, 8]))
+        self.assertTrue(cb.concurrency_xlog([1, 2, 4]))
+        self.assertTrue(cb.concurrency_xlog([1, 4, 8]))
+        self.assertFalse(cb.concurrency_xlog([1, 2, 3]))
+        self.assertFalse(cb.concurrency_xlog([1, 2]))
+        levels = [{"concurrency": c, "summary": {"aggregate_tps": {"median": c * 100.0, "n": 1}},
+                   "rounds": [{"aggregate_tps": c * 100.0}]} for c in (1, 2, 4, 8)]
+        s = cb.Series(0, Path("s.json"), {"label": "s", "concurrency": {"levels": levels}}, "s")
+        spec = next(sp for sp in cb.chart_specs([s]) if sp["id"] == "concurrency-aggregate_tps")
+        self.assertTrue(spec["xlog"])
+        svg = cb.svg_chart(spec)
+        # On log2 scale, 1, 2, 4, 8 are equally spaced and labelled as plain integers (not "1k").
+        xs = [float(m) for m in re.findall(r'<circle class="mk s0" cx="([0-9.]+)"', svg)]
+        self.assertEqual(len(xs), 4)
+        gaps = [xs[i + 1] - xs[i] for i in range(3)]
+        self.assertAlmostEqual(gaps[0], gaps[1], places=0)
+        self.assertAlmostEqual(gaps[1], gaps[2], places=0)
+        self.assertIn(">8</text>", svg)
 
     def test_bar_labels_fit_their_slot(self):
         # Three series with long change labels: each label is shrunk to its bar's slot, so
