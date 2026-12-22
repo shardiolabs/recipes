@@ -2,10 +2,11 @@
 # sized for 32 GiB Blackwell GPUs serving C16-C32 concurrent streams.
 #
 # Measured on 1x NVIDIA GeForce RTX 5090 32 GB (2026-12-22, vLLM 0.36.0rc1.dev627+gcc0e064c8):
-#   - 26.70 GiB idle VRAM (27,340 MiB), 130 s cached start, +4.5 GiB extra KV cache vs DFlash-2
+#   - 26.70 GiB idle VRAM (27,340 MiB), ~130 s cached start, 12.06 GiB KV cache (1,674,581 tokens = 25.55x @ 65,536)
 #   - C1: 83.5 tok/s | C8: 679.4 tok/s | C16: 1,345.5 tok/s | C32: 2,567.3 tok/s (82.0 tok/s/stream, 134 ms TTFT)
-#   - Beats DFlash-2 by +19% at C16 (1,345.5 vs 1,132.9) and +90% at C32 (2,567.3 vs 1,350.7)
-#   - For C1-C8 interactive latency (244.9 C1 / 674.5 code-edit decode / 984.3 C8), use deployment.yaml (DFlash-2).
+#   - Beats DFlash-2 (same build @ C32/64k) by +19% at C16 (1,345.5 vs 1,132.9) and +90% at C32 (2,567.3 vs 1,350.7)
+#   - Note: 32 concurrent full-65k streams exceed 25.55x KV capacity and will queue; realistic mixed lengths run unqueued.
+#   - Raw artifacts: bench/companion-multiuser-c32-conc.json, bench/companion-dflash-c32-conc.json
 schema_version: 1
 kind: deployment
 name: muse-glimmer-15-30b-vllm-32gib-multiuser

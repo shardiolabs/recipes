@@ -1,13 +1,13 @@
 # Muse-Glimmer-1.5-30B GSQ-RCO IQ3_S + DFlash-2 + Chained N-Gram on llama.cpp (16 GiB GPU, All-GPU)
 #
-# All 52 layers + GPU-resident DFlash-2 + 2x32k Q8_0 KV fit inside 13.44 GiB idle VRAM
-# (no CPU layer offload), delivering 3.9x faster decode and 7x faster C2 than CPU-offloaded Q4_K.
+# All 52 layers + GPU-resident DFlash-2 + 2x32k Q8_0 KV run in 13.44 GiB idle / 13.95 GiB peak VRAM
+# (no CPU layer offload), delivering 3.7-3.9x faster decode than CPU-offloaded Q4_K on 16 GiB cards.
 #
 # Measured on 1x NVIDIA GeForce RTX 5090 (2026-12-22, llama.cpp 1.2.0-dev e251ff1, projected 16 GiB fit):
-#   - 13.44 GiB idle VRAM (13,764 MiB), 9 s start
+#   - 13.44 GiB idle / 13.95 GiB peak VRAM (13,764 / 14,280 MiB), ~9 s start
 #   - 137.2 / 104.7 / 110.6 tok/s across 0.5k / 8k / 30k context (7.38 s 30k TTFT)
-#   - 186.1 tok/s C1 / 207.8 med (247.5 peak) C2 Chat+Code; 451.3 agg / 546.0 decode / 604.7 peak Code Edits
-#   - Tools-30: 30/30 (100%), GSM8K-100: 96/100 (96.0%), 5/5 extended tool probes, 99.73% prefix cache (7.43x)
+#   - 186.1 tok/s C1 / 207.8 med (247.5 peak) C2 workloads; 451.3 agg / 546.0 decode / 604.7 peak Code Edits (2 prompts)
+#   - Tools-30: 30/30 (100%), GSM8K-100: 96/100 (96.0%), contract: 5/6 core PASS / 5/7 probes PASS (99.73% prefix cache, 7.43x)
 #
 # Prerequisites:
 #   1. Download the pinned DFlash-2 GGUF drafter:
@@ -31,7 +31,7 @@ model:
       - Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_S.gguf
 residency: restart_only
 devices: [{id: gpu0}]
-resources: {gpu: 15GiB, ram: 8GiB}
+resources: {gpu: 14.5GiB, ram: 8GiB}
 timeouts: {initialize: 600s}
 engine_config:
   context_length: 32768

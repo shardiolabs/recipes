@@ -1,13 +1,17 @@
 # Muse-Glimmer-1.5-30B GSQ-RCO IQ2_XS + DFlash-2 + Chained N-Gram on llama.cpp (12 GiB GPU, All-GPU)
 #
-# All 52 layers + GPU-resident DFlash-2 + 1x32k Q8_0 KV fit inside 10.84 GiB idle VRAM
+# All 52 layers + GPU-resident DFlash-2 + 1x32k Q8_0 KV run in 10.84 GiB idle / 11.34 GiB peak VRAM
 # (no CPU layer offload), delivering 7.3-7.9x faster decode than CPU-offloaded Q4_K on 12 GiB cards.
 #
 # Measured on 1x NVIDIA GeForce RTX 5090 (2026-12-22, llama.cpp 1.2.0-dev e251ff1, projected 12 GiB fit):
-#   - 10.84 GiB idle VRAM (11,100 MiB), 8 s start
+#   - 10.84 GiB idle / 11.34 GiB peak VRAM (11,100 / 11,614 MiB), ~8 s start
 #   - 112.9 / 96.5 / 114.1 tok/s across 0.5k / 8k / 30k context (7.38 s 30k TTFT)
-#   - 137.0-141.4 tok/s C1 Chat+Code (168.2 peak); 371.2 agg / 427.2 decode / 457.9 peak Code Edits
-#   - Tools-30: 30/30 (100%), GSM8K-100: 96/100 (96.0%), 5/5 extended tool probes, 99.73% prefix cache (7.02x)
+#   - 137.0-141.4 tok/s C1 workloads (168.2 peak); 371.2 agg / 427.2 decode / 457.9 peak Code Edits (2 prompts)
+#   - Tools-30: 30/30 (100%), GSM8K-100: 96/100 (96.0%), contract: 5/6 core PASS / 5/7 probes PASS (99.73% prefix cache, 7.02x)
+#
+# Note on 12 GiB Keystone reserve:
+#   Keystone's default 8% GPU free_reserve leaves 11.04 GiB on a 12 GiB card, below this recipe's 11.34 GiB peak.
+#   On a 12 GiB host, either lower host `free_reserve` to 5% (leaving 11.40 GiB) or trim `context_length: 16384`.
 #
 # Prerequisites:
 #   1. Download the pinned DFlash-2 GGUF drafter:
@@ -31,7 +35,7 @@ model:
       - Muse-Glimmer-1.5-30B-GSQ-RCO-IQ2_XS.gguf
 residency: restart_only
 devices: [{id: gpu0}]
-resources: {gpu: 12GiB, ram: 8GiB}
+resources: {gpu: 11648MiB, ram: 8GiB}
 timeouts: {initialize: 600s}
 engine_config:
   context_length: 32768

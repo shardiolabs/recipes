@@ -1533,6 +1533,16 @@ class SpeculativeUpgradesTest(unittest.TestCase):
             srv.shutdown()
             srv.server_close()
 
+    def test_prompts_code_edits_fixture_loads(self):
+        prompts_file = HERE.parent / "prompts-code-edits.json"
+        prompts = cb.load_prompts(prompts_file)
+        self.assertEqual(len(prompts), 4)
+        self.assertTrue(all(p["category"] == "code-edit" for p in prompts))
+        self.assertEqual(
+            [p["id"] for p in prompts],
+            ["edit-python-lru", "edit-rust-ringbuf", "edit-ts-ratelimiter", "edit-json-config"],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

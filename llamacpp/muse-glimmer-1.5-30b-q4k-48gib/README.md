@@ -60,9 +60,9 @@ See [comparisons/muse-glimmer-1.5-30b-4engines-rtxpro6000](../../comparisons/mus
 
 ## Companion: Chained N-Gram + DFlash-2 (`deployment-chained-spec.yaml`)
 
-On `llama.cpp 1.2.0-dev` (`e251ff1`+), [deployment-chained-spec.yaml](deployment-chained-spec.yaml) chains `--spec-type ngram-mod,draft-dflash` (`--spec-ngram-mod-n-match 12 --spec-ngram-mod-n-min 16 --spec-ngram-mod-n-max 64`) at **zero extra VRAM**. Measured A/B on 1× RTX 5090 (`2026-12-22`, `Q4_K` + Vision + F16 KV):
+On `llama.cpp 1.2.0-dev` (`e251ff1`+), [deployment-chained-spec.yaml](deployment-chained-spec.yaml) chains `--spec-type ngram-mod,draft-dflash` (`--spec-ngram-mod-n-match 12 --spec-ngram-mod-n-min 16 --spec-ngram-mod-n-max 64`) at **zero extra VRAM**. Measured A/B on 1× RTX 5090 (`2026-12-22`, `Q4_K` + Vision + `4×16k` F16 KV; the companion YAML ships `8×64k` matching `deployment.yaml`). Raw artifacts live in [`bench/ab-plain-*.json`](bench/), [`bench/ab-dflash-*.json`](bench/), and [`bench/ab-chained-*.json`](bench/):
 
-| Speculator | Chat & Code `C1` (agg / decode) | Code Edits `C1` (agg / decode / peak) | Idle VRAM |
+| Speculator | Workloads `C1` (agg / decode) | Code Edits `C1` (2 prompts, agg / decode / peak) | Idle VRAM (`4×16k`) |
 |---|---:|---:|---:|
 | Plain (no draft) | `87.7 / 89.5` | `85.7 / 88.8 / 88.9` | `18.88 GiB` |
 | `draft-dflash` (`k=15`) | `201.8 / 214.0` | `396.8 / 477.7 / 507.9` | `21.35 GiB` |
