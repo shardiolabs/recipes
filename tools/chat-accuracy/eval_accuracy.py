@@ -24,7 +24,20 @@ HERE = Path(__file__).resolve().parent
 ASSETS = HERE / "assets"
 GSM8K_SHA256 = "687da67051177239f32b9e9fe602a753edd241824a627d59008c879b7e0bed80"
 TOOLS_SHA256 = "f28cb41662cc3b68be694b61afcdd28ac4acf23cf3df988ad562311fdf1d8bfd"
-MARKUP = ("<tool_call>", "</tool_call>", "<function=", "<think>", "</think>")
+MARKUP = (
+    "<tool_call>",
+    "</tool_call>",
+    "<function=",
+    "<think>",
+    "</think>",
+    "<atem:",
+    "</atem:",
+    "<|start|>",
+    "<|message|>",
+    "<|eom|>",
+    "<|eot|>",
+    "to=self",
+)
 NUMBER = re.compile(r"-?\$?\d[\d,]*(?:\.\d+)?")
 
 

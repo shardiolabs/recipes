@@ -1,0 +1,870 @@
+{
+  "label": "before_muse_glimmer",
+  "model": "muse-glimmer",
+  "temperature": 0.0,
+  "top_p": null,
+  "top_k": null,
+  "reasoning_effort": "low",
+  "summary": {
+    "passed": 22,
+    "total": 24,
+    "pass_rate": 0.9167,
+    "by_category": {
+      "string_json_coercion": {
+        "passed": 4,
+        "total": 4
+      },
+      "stream_parallel": {
+        "passed": 4,
+        "total": 4
+      },
+      "commentary_and_telemetry": {
+        "passed": 4,
+        "total": 4
+      },
+      "bare_coding_tools": {
+        "passed": 3,
+        "total": 4
+      },
+      "edge_and_multiturn": {
+        "passed": 3,
+        "total": 4
+      },
+      "complex_code_and_schema": {
+        "passed": 4,
+        "total": 4
+      }
+    },
+    "avg_elapsed_s": 0.23
+  },
+  "records": [
+    {
+      "id": "str_json_package",
+      "category": "string_json_coercion",
+      "stream": false,
+      "pass": true,
+      "note": "content={'name': 'demo-app', 'port': 8080, 'private': True}",
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "elapsed_s": 0.29,
+      "ttft_s": null,
+      "content": "Creating your `package.json` with the demo-app config.",
+      "reasoning_len": 122,
+      "tool_calls": [
+        {
+          "id": "call_ce1160800be24975a163ad19",
+          "type": "function",
+          "function": {
+            "name": "write_file",
+            "arguments": "{\"path\": \"package.json\", \"content\": \"{\\\"name\\\": \\\"demo-app\\\", \\\"port\\\": 8080, \\\"private\\\": true}\"}"
+          }
+        }
+      ],
+      "split_tool_names": [],
+      "usage": {
+        "prompt_tokens": 791,
+        "total_tokens": 927,
+        "completion_tokens": 136,
+        "completion_tokens_details": {
+          "reasoning_tokens": 34
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "str_json_tsconfig_stream",
+      "category": "string_json_coercion",
+      "stream": true,
+      "pass": true,
+      "note": "args={'path': 'tsconfig.json', 'content': '{\"compilerOptions\": {\"strict\": true, \"target\": \"ES2022\"}}'}",
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "elapsed_s": 0.197,
+      "ttft_s": 0.079,
+      "content": "Writing your tsconfig.json with strict ES2022 settings.",
+      "reasoning_len": 36,
+      "tool_calls": [
+        {
+          "index": 0,
+          "id": "call_349ede183dd948059304515c",
+          "type": "function",
+          "function": {
+            "name": "write_file",
+            "arguments": "{\"path\": \"tsconfig.json\", \"content\": \"{\\\"compilerOptions\\\": {\\\"strict\\\": true, \\\"target\\\": \\\"ES2022\\\"}}\"}"
+          }
+        }
+      ],
+      "split_tool_names": [],
+      "usage": {
+        "prompt_tokens": 791,
+        "total_tokens": 900,
+        "completion_tokens": 109,
+        "completion_tokens_details": {
+          "reasoning_tokens": 7
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "str_numeric_zip",
+      "category": "string_json_coercion",
+      "stream": false,
+      "pass": true,
+      "note": "args={'postal_code': '90210', 'country': 'US'}",
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "elapsed_s": 0.203,
+      "ttft_s": null,
+      "content": "Looking up postal code 90210 in the US.",
+      "reasoning_len": 86,
+      "tool_calls": [
+        {
+          "id": "call_3ad070800e204fa78f3c6293",
+          "type": "function",
+          "function": {
+            "name": "lookup_postal_code",
+            "arguments": "{\"postal_code\": \"90210\", \"country\": \"US\"}"
+          }
+        }
+      ],
+      "split_tool_names": [],
+      "usage": {
+        "prompt_tokens": 707,
+        "total_tokens": 819,
+        "completion_tokens": 112,
+        "completion_tokens_details": {
+          "reasoning_tokens": 23
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "str_bool_env",
+      "category": "string_json_coercion",
+      "stream": false,
+      "pass": true,
+      "note": "args={'key': 'FEATURE_FLAG', 'value': 'true'}",
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "elapsed_s": 0.203,
+      "ttft_s": null,
+      "content": "Setting FEATURE_FLAG to \"true\".",
+      "reasoning_len": 82,
+      "tool_calls": [
+        {
+          "id": "call_5129713328b14efbbb49b940",
+          "type": "function",
+          "function": {
+            "name": "set_env_var",
+            "arguments": "{\"key\": \"FEATURE_FLAG\", \"value\": \"true\"}"
+          }
+        }
+      ],
+      "split_tool_names": [],
+      "usage": {
+        "prompt_tokens": 696,
+        "total_tokens": 798,
+        "completion_tokens": 102,
+        "completion_tokens_details": {
+          "reasoning_tokens": 21
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "par_stream_weather_2",
+      "category": "stream_parallel",
+      "stream": true,
+      "pass": true,
+      "note": "cities=['lisbon', 'tokyo']",
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "elapsed_s": 0.221,
+      "ttft_s": 0.058,
+      "content": "Checking Lisbon and Tokyo in Celsius in parallel.",
+      "reasoning_len": 48,
+      "tool_calls": [
+        {
+          "index": 0,
+          "id": "call_1e5497d8374a4065a3945e2f",
+          "type": "function",
+          "function": {
+            "name": "get_weather",
+            "arguments": "{\"city\": \"Lisbon\", \"unit\": \"celsius\"}"
+          }
+        },
+        {
+          "index": 1,
+          "id": "call_28c74b779ae5463a984537a8",
+          "type": "function",
+          "function": {
+            "name": "get_weather",
+            "arguments": "{\"city\": \"Tokyo\", \"unit\": \"celsius\"}"
+          }
+        }
+      ],
+      "split_tool_names": [],
+      "usage": {
+        "prompt_tokens": 697,
+        "total_tokens": 847,
+        "completion_tokens": 150,
+        "completion_tokens_details": {
+          "reasoning_tokens": 8
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "par_stream_read_2",
+      "category": "stream_parallel",
+      "stream": true,
+      "pass": true,
+      "note": "paths=['Cargo.toml', 'README.md']",
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "elapsed_s": 0.246,
+      "ttft_s": 0.113,
+      "content": "Reading both files in parallel.",
+      "reasoning_len": 62,
+      "tool_calls": [
+        {
+          "index": 0,
+          "id": "call_a5d8cfb800534eaea3747da2",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\": \"Cargo.toml\"}"
+          }
+        },
+        {
+          "index": 1,
+          "id": "call_b136c98d87cb4f5d90a265e1",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\": \"README.md\"}"
+          }
+        }
+      ],
+      "split_tool_names": [],
+      "usage": {
+        "prompt_tokens": 812,
+        "total_tokens": 933,
+        "completion_tokens": 121,
+        "completion_tokens_details": {
+          "reasoning_tokens": 13
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "par_stream_read_3",
+      "category": "stream_parallel",
+      "stream": true,
+      "pass": true,
+      "note": "paths=['src/main.py', 'src/config.py', 'tests/test_app.py']",
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "elapsed_s": 0.259,
+      "ttft_s": 0.082,
+      "content": "Reading all three files in parallel.",
+      "reasoning_len": 26,
+      "tool_calls": [
+        {
+          "index": 0,
+          "id": "call_8a0bf4d21ef54f1785cc307f",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\": \"src/main.py\"}"
+          }
+        },
+        {
+          "index": 1,
+          "id": "call_7ca9b75f38b345e1a4f5c6a4",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\": \"src/config.py\"}"
+          }
+        },
+        {
+          "index": 2,
+          "id": "call_260b766175ba468db535c42f",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\": \"tests/test_app.py\"}"
+          }
+        }
+      ],
+      "split_tool_names": [],
+      "usage": {
+        "prompt_tokens": 755,
+        "total_tokens": 918,
+        "completion_tokens": 163,
+        "completion_tokens_details": {
+          "reasoning_tokens": 5
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "par_stream_read_grep",
+      "category": "stream_parallel",
+      "stream": true,
+      "pass": true,
+      "note": "names=['grep', 'read']",
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "elapsed_s": 0.198,
+      "ttft_s": 0.05,
+      "content": "Reading pyproject.toml and searching for ToolParser in parallel.",
+      "reasoning_len": 48,
+      "tool_calls": [
+        {
+          "index": 0,
+          "id": "call_1531d97b02614148a429c346",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\": \"pyproject.toml\"}"
+          }
+        },
+        {
+          "index": 1,
+          "id": "call_bfc465e222084ddb9bf610ea",
+          "type": "function",
+          "function": {
+            "name": "grep",
+            "arguments": "{\"pattern\": \"ToolParser\"}"
+          }
+        }
+      ],
+      "split_tool_names": [],
+      "usage": {
+        "prompt_tokens": 818,
+        "total_tokens": 942,
+        "completion_tokens": 124,
+        "completion_tokens_details": {
+          "reasoning_tokens": 9
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "commentary_nonstream_read",
+      "category": "commentary_and_telemetry",
+      "stream": false,
+      "pass": true,
+      "note": "commentary_len=46,reasoning_tokens=21",
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "elapsed_s": 0.23,
+      "ttft_s": null,
+      "content": "I'll inspect `src/app.py` to see its contents.",
+      "reasoning_len": 99,
+      "tool_calls": [
+        {
+          "id": "call_ef540d99a180475aa097a3af",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\": \"src/app.py\"}"
+          }
+        }
+      ],
+      "split_tool_names": [],
+      "usage": {
+        "prompt_tokens": 757,
+        "total_tokens": 848,
+        "completion_tokens": 91,
+        "completion_tokens_details": {
+          "reasoning_tokens": 21
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "commentary_stream_bash",
+      "category": "commentary_and_telemetry",
+      "stream": true,
+      "pass": true,
+      "note": "commentary_len=43,reasoning_tokens=48",
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "elapsed_s": 0.328,
+      "ttft_s": 0.062,
+      "content": "Running pytest now to check the test suite.",
+      "reasoning_len": 251,
+      "tool_calls": [
+        {
+          "index": 0,
+          "id": "call_22b0ee95bd72491ebe2c91ea",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\": \"pytest -q 2>&1 | head -n 100\"}"
+          }
+        }
+      ],
+      "split_tool_names": [],
+      "usage": {
+        "prompt_tokens": 753,
+        "total_tokens": 878,
+        "completion_tokens": 125,
+        "completion_tokens_details": {
+          "reasoning_tokens": 48
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "commentary_stream_grep",
+      "category": "commentary_and_telemetry",
+      "stream": true,
+      "pass": true,
+      "note": "commentary_len=29,reasoning_tokens=33",
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "elapsed_s": 0.301,
+      "ttft_s": 0.05,
+      "content": "Searching src/ for TODOs now.",
+      "reasoning_len": 156,
+      "tool_calls": [
+        {
+          "index": 0,
+          "id": "call_acf278346ea741c1bc2eef40",
+          "type": "function",
+          "function": {
+            "name": "grep",
+            "arguments": "{\"pattern\": \"TODO\", \"path\": \"src/\"}"
+          }
+        }
+      ],
+      "split_tool_names": [],
+      "usage": {
+        "prompt_tokens": 817,
+        "total_tokens": 928,
+        "completion_tokens": 111,
+        "completion_tokens_details": {
+          "reasoning_tokens": 33
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "commentary_nonstream_weather",
+      "category": "commentary_and_telemetry",
+      "stream": false,
+      "pass": true,
+      "note": "commentary_len=37,reasoning_tokens=35",
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "elapsed_s": 0.266,
+      "ttft_s": null,
+      "content": "Checking the forecast for Lisbon now.",
+      "reasoning_len": 191,
+      "tool_calls": [
+        {
+          "id": "call_1accaddd4b2649a0871b424f",
+          "type": "function",
+          "function": {
+            "name": "get_weather",
+            "arguments": "{\"city\": \"Lisbon\", \"unit\": \"celsius\"}"
+          }
+        }
+      ],
+      "split_tool_names": [],
+      "usage": {
+        "prompt_tokens": 700,
+        "total_tokens": 815,
+        "completion_tokens": 115,
+        "completion_tokens_details": {
+          "reasoning_tokens": 35
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "bare_turn1_read",
+      "category": "bare_coding_tools",
+      "stream": false,
+      "pass": true,
+      "note": "fn=read,args={'path': 'Makefile', 'offset': 1, 'limit': 50}",
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "elapsed_s": 0.181,
+      "ttft_s": null,
+      "content": "Reading the first 50 lines of the Makefile.",
+      "reasoning_len": 27,
+      "tool_calls": [
+        {
+          "id": "call_2ea7aa43a5cd44d383d66e85",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\": \"Makefile\", \"offset\": 1, \"limit\": 50}"
+          }
+        }
+      ],
+      "split_tool_names": [],
+      "usage": {
+        "prompt_tokens": 891,
+        "total_tokens": 992,
+        "completion_tokens": 101,
+        "completion_tokens_details": {
+          "reasoning_tokens": 7
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "bare_turn1_bash",
+      "category": "bare_coding_tools",
+      "stream": false,
+      "pass": true,
+      "note": "fn=bash,args={'command': 'git log -n 5 --oneline'}",
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "elapsed_s": 0.161,
+      "ttft_s": null,
+      "content": "Running `git log -n 5 --oneline` for you.",
+      "reasoning_len": 26,
+      "tool_calls": [
+        {
+          "id": "call_62e1f5ac0fea417a8aff26ae",
+          "type": "function",
+          "function": {
+            "name": "bash",
+            "arguments": "{\"command\": \"git log -n 5 --oneline\"}"
+          }
+        }
+      ],
+      "split_tool_names": [],
+      "usage": {
+        "prompt_tokens": 897,
+        "total_tokens": 986,
+        "completion_tokens": 89,
+        "completion_tokens_details": {
+          "reasoning_tokens": 10
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "bare_turn1_grep",
+      "category": "bare_coding_tools",
+      "stream": true,
+      "pass": true,
+      "note": "fn=grep,args={'pattern': 'MuseParser'}",
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "elapsed_s": 0.158,
+      "ttft_s": 0.054,
+      "content": "Searching the codebase for every “MuseParser” occurrence.",
+      "reasoning_len": 21,
+      "tool_calls": [
+        {
+          "index": 0,
+          "id": "call_9ea91c4e21ab4784a8c2597a",
+          "type": "function",
+          "function": {
+            "name": "grep",
+            "arguments": "{\"pattern\": \"MuseParser\"}"
+          }
+        }
+      ],
+      "split_tool_names": [],
+      "usage": {
+        "prompt_tokens": 894,
+        "total_tokens": 968,
+        "completion_tokens": 74,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "bare_turn1_edit",
+      "category": "bare_coding_tools",
+      "stream": false,
+      "pass": false,
+      "note": "name_mismatch:read",
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "elapsed_s": 0.146,
+      "ttft_s": null,
+      "content": "Setting DEBUG to False — updating src/settings.py now.",
+      "reasoning_len": 10,
+      "tool_calls": [
+        {
+          "id": "call_65927bf8b75d4c9ab926e0b7",
+          "type": "function",
+          "function": {
+            "name": "read",
+            "arguments": "{\"path\": \"src/settings.py\"}"
+          }
+        }
+      ],
+      "split_tool_names": [],
+      "usage": {
+        "prompt_tokens": 901,
+        "total_tokens": 973,
+        "completion_tokens": 72,
+        "completion_tokens_details": {
+          "reasoning_tokens": 3
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "edge_zero_arg_git_status",
+      "category": "edge_and_multiturn",
+      "stream": false,
+      "pass": true,
+      "note": "args={}",
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "elapsed_s": 0.146,
+      "ttft_s": null,
+      "content": "Checking git status now.",
+      "reasoning_len": 27,
+      "tool_calls": [
+        {
+          "id": "call_1ac69f494159427191d7486b",
+          "type": "function",
+          "function": {
+            "name": "git_status",
+            "arguments": "{}"
+          }
+        }
+      ],
+      "split_tool_names": [],
+      "usage": {
+        "prompt_tokens": 729,
+        "total_tokens": 784,
+        "completion_tokens": 55,
+        "completion_tokens_details": {
+          "reasoning_tokens": 6
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "edge_multiturn_roundtrip",
+      "category": "edge_and_multiturn",
+      "stream": false,
+      "pass": true,
+      "note": "fr=stop,content=The current temperature in Lisbon is **22°C** and sunny.",
+      "http_status": 200,
+      "finish_reason": "stop",
+      "elapsed_s": 0.124,
+      "ttft_s": null,
+      "content": "The current temperature in Lisbon is **22°C** and sunny.",
+      "reasoning_len": 15,
+      "tool_calls": [],
+      "split_tool_names": [],
+      "usage": {
+        "prompt_tokens": 793,
+        "total_tokens": 820,
+        "completion_tokens": 27,
+        "completion_tokens_details": {
+          "reasoning_tokens": 4
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "edge_special_token_code_edit",
+      "category": "edge_and_multiturn",
+      "stream": false,
+      "pass": false,
+      "note": "old='TAGS = (\"< |thought|>\", \"< image>\")',new='TAGS = (\"< |thought|>\", \"< image>\", \"< |channel|>\")'",
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "elapsed_s": 0.343,
+      "ttft_s": null,
+      "content": "Adding `< |channel|>` to the TAGS tuple in checker.py.",
+      "reasoning_len": 121,
+      "tool_calls": [
+        {
+          "id": "call_6f712396144043a6b00b8e12",
+          "type": "function",
+          "function": {
+            "name": "edit_file",
+            "arguments": "{\"path\": \"checker.py\", \"old_string\": \"TAGS = (\\\"< |thought|>\\\", \\\"< image>\\\")\", \"new_string\": \"TAGS = (\\\"< |thought|>\\\", \\\"< image>\\\", \\\"< |channel|>\\\")\"}"
+          }
+        }
+      ],
+      "split_tool_names": [],
+      "usage": {
+        "prompt_tokens": 848,
+        "total_tokens": 1012,
+        "completion_tokens": 164,
+        "completion_tokens_details": {
+          "reasoning_tokens": 34
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "edge_tool_choice_none",
+      "category": "edge_and_multiturn",
+      "stream": false,
+      "pass": true,
+      "note": "fr=stop,tcs=0",
+      "http_status": 200,
+      "finish_reason": "stop",
+      "elapsed_s": 0.127,
+      "ttft_s": null,
+      "content": "Hello!",
+      "reasoning_len": 91,
+      "tool_calls": [],
+      "split_tool_names": [],
+      "usage": {
+        "prompt_tokens": 755,
+        "total_tokens": 786,
+        "completion_tokens": 31,
+        "completion_tokens_details": {
+          "reasoning_tokens": 19
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "complex_multiline_python",
+      "category": "complex_code_and_schema",
+      "stream": false,
+      "pass": true,
+      "note": "len=83",
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "elapsed_s": 0.363,
+      "ttft_s": null,
+      "content": "Writing `escape.py` with the requested `quote` function.",
+      "reasoning_len": 334,
+      "tool_calls": [
+        {
+          "id": "call_601e6078153b40cab6728134",
+          "type": "function",
+          "function": {
+            "name": "write_file",
+            "arguments": "{\"path\": \"escape.py\", \"content\": \"def quote(s: str) -> str:\\n    return s.replace(\\\"\\\\\\\\\\\", \\\"\\\\\\\\\\\\\\\\\\\").replace(\\\"\\\\\\\"\\\", \\\"\\\\\\\\\\\\\\\"\\\")\\n\"}"
+          }
+        }
+      ],
+      "split_tool_names": [],
+      "usage": {
+        "prompt_tokens": 734,
+        "total_tokens": 925,
+        "completion_tokens": 191,
+        "completion_tokens_details": {
+          "reasoning_tokens": 82
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "complex_nested_typed_schema",
+      "category": "complex_code_and_schema",
+      "stream": false,
+      "pass": true,
+      "note": "args={'service': 'api-gateway', 'replicas': 3, 'enabled': True, 'rollback_target': None, 'ports': [8080, 8443], 'limits': {'cpu': '2000m', 'memory_gib': 4.5}}",
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "elapsed_s": 0.32,
+      "ttft_s": null,
+      "content": "Applying your api-gateway config — 3 replicas on 8080/8443.",
+      "reasoning_len": 29,
+      "tool_calls": [
+        {
+          "id": "call_e8d003c1cf06489aa1c72916",
+          "type": "function",
+          "function": {
+            "name": "apply_service_config",
+            "arguments": "{\"service\": \"api-gateway\", \"replicas\": 3, \"enabled\": true, \"rollback_target\": null, \"ports\": [8080, 8443], \"limits\": {\"cpu\": \"2000m\", \"memory_gib\": 4.5}}"
+          }
+        }
+      ],
+      "split_tool_names": [],
+      "usage": {
+        "prompt_tokens": 825,
+        "total_tokens": 1003,
+        "completion_tokens": 178,
+        "completion_tokens_details": {
+          "reasoning_tokens": 5
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "complex_regex_backslash",
+      "category": "complex_code_and_schema",
+      "stream": true,
+      "pass": true,
+      "note": "pat='port\\\\s*=\\\\s*\\\\d+'",
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "elapsed_s": 0.292,
+      "ttft_s": 0.101,
+      "content": "Searching `src/` for port assignments matching your pattern.",
+      "reasoning_len": 80,
+      "tool_calls": [
+        {
+          "index": 0,
+          "id": "call_bad5a922fe1d453388cd9d06",
+          "type": "function",
+          "function": {
+            "name": "grep",
+            "arguments": "{\"pattern\": \"port\\\\s*=\\\\s*\\\\d+\", \"path\": \"src/\"}"
+          }
+        }
+      ],
+      "split_tool_names": [],
+      "usage": {
+        "prompt_tokens": 757,
+        "total_tokens": 869,
+        "completion_tokens": 112,
+        "completion_tokens_details": {
+          "reasoning_tokens": 25
+        }
+      },
+      "error": null
+    },
+    {
+      "id": "complex_json_array_in_str",
+      "category": "complex_code_and_schema",
+      "stream": false,
+      "pass": true,
+      "note": "args={'key': 'ALLOWED_ORIGINS', 'value': '[\"https://a.example\", \"https://b.example\"]'}",
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "elapsed_s": 0.207,
+      "ttft_s": null,
+      "content": "Setting ALLOWED_ORIGINS to the two example origins.",
+      "reasoning_len": 125,
+      "tool_calls": [
+        {
+          "id": "call_fc7bd757de20442b900602ce",
+          "type": "function",
+          "function": {
+            "name": "set_env_var",
+            "arguments": "{\"key\": \"ALLOWED_ORIGINS\", \"value\": \"[\\\"https://a.example\\\", \\\"https://b.example\\\"]\"}"
+          }
+        }
+      ],
+      "split_tool_names": [],
+      "usage": {
+        "prompt_tokens": 706,
+        "total_tokens": 835,
+        "completion_tokens": 129,
+        "completion_tokens_details": {
+          "reasoning_tokens": 32
+        }
+      },
+      "error": null
+    }
+  ]
+}

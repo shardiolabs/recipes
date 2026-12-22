@@ -19,7 +19,10 @@ class MockEndpoint:
     def __init__(self, *, reject_json_schema=False, reject_tools=False,
                  omit_cached_tokens=False, cache_ttft_speedup=False,
                  corrupt_cache_needle=False, leak_stop=False,
-                 reject_extra_key=None):
+                 reject_extra_key=None, coerce_string_json=False,
+                 drop_parallel_second=False, split_stream_tool_name=False,
+                 swallow_zero_arg=False, fail_tool_choice_none=False,
+                 leak_atem_in_tool=False):
         self.reject_json_schema = reject_json_schema
         self.reject_tools = reject_tools
         self.omit_cached_tokens = omit_cached_tokens
@@ -27,6 +30,12 @@ class MockEndpoint:
         self.corrupt_cache_needle = corrupt_cache_needle
         self.leak_stop = leak_stop
         self.reject_extra_key = reject_extra_key
+        self.coerce_string_json = coerce_string_json
+        self.drop_parallel_second = drop_parallel_second
+        self.split_stream_tool_name = split_stream_tool_name
+        self.swallow_zero_arg = swallow_zero_arg
+        self.fail_tool_choice_none = fail_tool_choice_none
+        self.leak_atem_in_tool = leak_atem_in_tool
         self.prefix_turns = 0
         self._server = None
         self._thread = None
@@ -78,13 +87,87 @@ class MockEndpoint:
                 think_off = bool((body.get("chat_template_kwargs") or {}).get("enable_thinking") is False)
                 stream = bool(body.get("stream"))
 
-                # Tool call
+                # Tool calls (core + extended coding-agent tool probes)
                 if body.get("tools"):
+                    tool_names = [t["function"]["name"] for t in body["tools"]]
+                    if body.get("tool_choice") == "none":
+                        if cfg.fail_tool_choice_none:
+                            return self.send_json(500, {"error": {"message": "unparsed peg-native output"}})
+                        return self.send_json(200, {
+                            "choices": [{"finish_reason": "stop", "message": {"content": "Hello there!"}}],
+                        })
+                    if any(m.get("role") == "tool" for m in msgs):
+                        return self.send_json(200, {
+                            "choices": [{"finish_reason": "stop", "message": {"content": "It is 22 degrees celsius in Lisbon."}}],
+                        })
+                    if "write_file" in tool_names:
+                        content_val = {"port": 8080, "ok": True} if cfg.coerce_string_json else '{"port": 8080, "ok": true}'
+                        return self.send_json(200, {
+                            "choices": [{
+                                "finish_reason": "tool_calls",
+                                "message": {
+                                    "content": None,
+                                    "tool_calls": [{
+                                        "id": "call_wf_1",
+                                        "type": "function",
+                                        "function": {
+                                            "name": "write_file",
+                                            "arguments": json.dumps({"path": "package.json", "content": content_val}),
+                                        },
+                                    }],
+                                },
+                            }],
+                        })
+                    if "get_current_time" in tool_names:
+                        if cfg.swallow_zero_arg:
+                            return self.send_json(200, {
+                                "choices": [{
+                                    "finish_reason": "stop",
+                                    "message": {
+                                        "reasoning_content": 'Need time. to=get_current_time<|message|><atem:function_calls><atem:invoke name="get_current_time"></atem:invoke></atem:function_calls>',
+                                        "content": "",
+                                        "tool_calls": [],
+                                    },
+                                }],
+                            })
+                        return self.send_json(200, {
+                            "choices": [{
+                                "finish_reason": "tool_calls",
+                                "message": {
+                                    "content": None,
+                                    "tool_calls": [{
+                                        "id": "call_time_1",
+                                        "type": "function",
+                                        "function": {"name": "get_current_time", "arguments": "{}"},
+                                    }],
+                                },
+                            }],
+                        })
+                    if stream and body.get("parallel_tool_calls"):
+                        chunks = [
+                            {"choices": [{"delta": {"reasoning_content": "Checking both cities."}}]},
+                            {"choices": [{"delta": {"content": "Checking Lisbon and Tokyo."}}]},
+                        ]
+                        if cfg.split_stream_tool_name:
+                            chunks.extend([
+                                {"choices": [{"delta": {"tool_calls": [{"index": 0, "id": "call_p1", "type": "function", "function": {"name": "get_", "arguments": ""}}]}}]},
+                                {"choices": [{"delta": {"tool_calls": [{"index": 0, "function": {"name": "weather", "arguments": '{"city":"Lisbon","unit":"celsius"}'}}]}}]},
+                            ])
+                        else:
+                            chunks.append({
+                                "choices": [{"delta": {"tool_calls": [{"index": 0, "id": "call_p1", "type": "function", "function": {"name": "get_weather", "arguments": '{"city":"Lisbon","unit":"celsius"}'}}]}}],
+                            })
+                        if not cfg.drop_parallel_second:
+                            chunks.append({
+                                "choices": [{"delta": {"tool_calls": [{"index": 1, "id": "call_p2", "type": "function", "function": {"name": "get_weather", "arguments": '{"city":"Tokyo","unit":"celsius"}'}}]}}],
+                            })
+                        chunks.append({"choices": [{"delta": {}, "finish_reason": "tool_calls"}], "usage": {"completion_tokens": 30, "completion_tokens_details": {"reasoning_tokens": 12}}})
+                        return self.send_sse(chunks)
                     return self.send_json(200, {
                         "choices": [{
                             "finish_reason": "tool_calls",
                             "message": {
-                                "content": None,
+                                "content": "<atem:function_calls>" if cfg.leak_atem_in_tool else None,
                                 "tool_calls": [{
                                     "id": "call_1",
                                     "type": "function",
@@ -284,6 +367,76 @@ class VerifyChatContractTest(unittest.TestCase):
             self.assertFalse(sc["pass"])
             self.assertTrue(sc["nonstream"]["leaked_stop"])
             self.assertTrue(sc["stream"]["leaked_stop"])
+
+    def test_tool_probes_pass(self):
+        with MockEndpoint() as ep, tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "tool-probes.json"
+            rc = vc.main([
+                "--base-url", ep.base_url,
+                "--api-key", "test-key",
+                "--model", "muse-demo",
+                "--prefix-cache-tokens", "600",
+                "--retrieval-tokens", "600",
+                "--skip-probes",
+                "--tool-probes",
+                "--out", str(out),
+            ])
+            self.assertEqual(rc, 0)
+            data = json.loads(out.read_text())
+            self.assertEqual(data["summary"]["probes_total"], 5)
+            self.assertEqual(data["summary"]["probes_passed"], 5)
+            self.assertTrue(data["probes"]["tool_string_json_preservation"]["content_is_str"])
+            self.assertTrue(data["probes"]["tool_string_json_preservation"]["content_json_ok"])
+            sp = data["probes"]["tool_stream_parallel"]
+            self.assertEqual(sp["tool_call_count"], 2)
+            self.assertTrue(sp["distinct_ids"])
+            self.assertEqual(sp["reasoning_tokens"], 12)
+            self.assertEqual(sp["commentary_content"], "Checking Lisbon and Tokyo.")
+            self.assertTrue(data["probes"]["tool_zero_arg"]["pass"])
+            self.assertTrue(data["probes"]["tool_multiturn_roundtrip"]["pass"])
+            self.assertTrue(data["probes"]["tool_choice_none"]["pass"])
+
+    def test_tool_probes_catch_muse_parser_regressions(self):
+        with MockEndpoint(
+            coerce_string_json=True,
+            drop_parallel_second=True,
+            split_stream_tool_name=True,
+            swallow_zero_arg=True,
+            fail_tool_choice_none=True,
+            leak_atem_in_tool=True,
+        ) as ep, tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "tool-regressions.json"
+            vc.main([
+                "--base-url", ep.base_url,
+                "--api-key", "test-key",
+                "--model", "muse-buggy",
+                "--prefix-cache-tokens", "600",
+                "--retrieval-tokens", "600",
+                "--skip-probes",
+                "--tool-probes",
+                "--out", str(out),
+            ])
+            data = json.loads(out.read_text())
+            # Core tool_call catches leaked <atem: markup
+            self.assertFalse(data["checks"]["tool_call"]["pass"])
+            self.assertEqual(data["checks"]["tool_call"]["tag_leak"], "<atem:")
+            # String JSON coercion caught
+            sj = data["probes"]["tool_string_json_preservation"]
+            self.assertFalse(sj["pass"])
+            self.assertFalse(sj["content_is_str"])
+            # Parallel drop + split tool name caught
+            sp = data["probes"]["tool_stream_parallel"]
+            self.assertFalse(sp["pass"])
+            self.assertEqual(sp["tool_call_count"], 1)
+            self.assertEqual(sp["split_tool_names"], [0])
+            # Swallowed 0-arg call caught
+            za = data["probes"]["tool_zero_arg"]
+            self.assertFalse(za["pass"])
+            self.assertTrue(za["swallowed_in_reasoning"])
+            # tool_choice=none HTTP 500 caught
+            tcn = data["probes"]["tool_choice_none"]
+            self.assertFalse(tcn["pass"])
+            self.assertEqual(tcn["http_status"], 500)
 
 
 if __name__ == "__main__":

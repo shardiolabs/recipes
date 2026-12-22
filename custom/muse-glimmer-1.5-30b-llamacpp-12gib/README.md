@@ -18,6 +18,8 @@ Keeping `28/52` target layers + the `1.75 GiB` DFlash-2 drafter + `2 × 32k` hyb
 
 > [!TIP]
 > **CPU thread pinning (`-t`):** On this 28-vCPU container running on a 224-thread host, pinning `-t 24` improved 12 GiB decode throughput by **`2.9×`** (from `3.7–6.5 tok/s` at default `112` threads to **`13.2–15.5 tok/s`**) and cut `30k` TTFT from `67.4 s` to `27.6 s`. Set `-t` in [manifest.yaml](manifest.yaml) to match your host's physical cores.
+>
+> **Tool-calling parser fix (`llama.cpp` PR `#35283`):** At `b4db4ebf8`, `common/chat.cpp` routes Muse-Glimmer 1.5 (`to=commentary`) to `muse-spark.cpp`, causing HTTP 500 `unparsed peg-native output` failures on multi-turn tool histories (`#35250`, `#35402`). Cherry-pick `5e6424ef90` (PR `#35283`) onto the `b4db4ebf8` + `#35154` build for reliable tool calling; if corrupted placeholder arguments appear under DFlash-2 (`#35393`), A/B test `--spec-draft-n-max 6` or without `--model-draft`.
 
 ## Quickstart
 

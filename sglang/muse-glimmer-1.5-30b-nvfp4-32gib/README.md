@@ -21,6 +21,7 @@ Unlike vLLM (whose video encoder warmup OOMs `31.84 GiB`), SGLang fits the full 
 > 1. **BF16 KV cache:** On SM120, `--kv-cache-dtype nvfp4` hits a FlashInfer prefill bug in `SWAKVPool`; `bfloat16` KV runs cleanly with `107,705` tokens (`> 98,304` declared context, zero truncation warning).
 > 2. **First-boot FlashInfer JIT:** The first boot on an empty FlashInfer cache compiles SM120 `cub_topk.cu` (~8.5 min on 8 parallel jobs); subsequent boots reuse the cache and start in `~60 s`.
 > 3. **Measurement path note:** On the containerized benchmark host, Keystone `0.5.0`'s native SGLang GPU-placement probe returned `placement_observation_failed`, so SGLang measurements were captured directly against the same loopback `sglang serve` process (`127.0.0.1:8105`, authenticated API key) with identical flags to [deployment.yaml](deployment.yaml).
+> 4. **Tool-calling hardening (`fcc3f24381`):** Set `SGLANG_FORWARD_UNKNOWN_TOOLS=1` (included in the Quickstart below) so doubled/suffixed bare tool names (`read.read`, `bash.command`) return structured tool errors instead of being silently dropped as empty `finish_reason: "stop"` turns. Upstream `MuseGlimmerDetector` at `fcc3f24381` also runs unconditional `json.loads()` on `"type": "string"` parameters (coercing JSON-formatted file contents into dicts/primitives) and can swallow zero-argument calls into `reasoning_content` when `<|eom|>` is omitted; validate coding-agent tool behavior with `tools/chat-contract/verify_chat_contract.py --tool-probes` and use Meta's recommended sampling (`temperature: 1.0`, `top_p: 0.95`, `top_k: 64`, `repetition_penalty: 1.0`).
 
 ## Quickstart
 
@@ -33,7 +34,8 @@ hf download meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant \
 # 2. Install SGLang PR #59492 non-editable and register with Keystone
 keystone engine add /path/to/sglang-muse --name sglang --deep-park disabled \
   --approve-option=--speculative-draft-model-path --approve-path /home/me/drafters \
-  --env MAX_JOBS=8 --env FLASHINFER_NVCC_THREADS=1
+  --env MAX_JOBS=8 --env FLASHINFER_NVCC_THREADS=1 \
+  --env SGLANG_FORWARD_UNKNOWN_TOOLS=1
 
 # 3. Deploy (update the drafter path in deployment.yaml first)
 keystone deploy model \

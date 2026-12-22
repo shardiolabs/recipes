@@ -15,9 +15,10 @@ import eval_accuracy as ea  # noqa: E402
 
 
 class MockAccuracyServer:
-    def __init__(self, *, reject_tools=False, truncate_gsm=False):
+    def __init__(self, *, reject_tools=False, truncate_gsm=False, tool_content=""):
         self.reject_tools = reject_tools
         self.truncate_gsm = truncate_gsm
+        self.tool_content = tool_content
         self._server = None
         self._thread = None
 
@@ -54,7 +55,7 @@ class MockAccuracyServer:
                         "choices": [{
                             "finish_reason": "tool_calls",
                             "message": {
-                                "content": "",
+                                "content": cfg.tool_content,
                                 "tool_calls": [{
                                     "id": "call_1",
                                     "type": "function",
@@ -144,6 +145,25 @@ class EvalAccuracyTest(unittest.TestCase):
             self.assertEqual(tools_res["summary"]["pass"], 0)
             self.assertEqual(tools_res["summary"]["errors"], 2)
             self.assertIn("structural_tag", tools_res["records"][0]["error_body"])
+
+    def test_muse_atem_markup_leak_detected(self):
+        leaked = "<|start|>assistant to=self<|message|>plan<|eom|><atem:function_calls>"
+        with MockAccuracyServer(tool_content=leaked) as srv, tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "acc-leak"
+            rc = ea.main([
+                "--endpoint", srv.url,
+                "--api-key", "test-key",
+                "--model", "muse-demo",
+                "--tasks", "tools",
+                "--limit", "1",
+                "--concurrency", "1",
+                "--out", str(out),
+            ])
+            self.assertEqual(rc, 0)
+            tools_res = json.loads((out / "tools.json").read_text())
+            self.assertEqual(tools_res["summary"]["markup_leaks"], 1)
+            leaks = set(tools_res["records"][0]["markup_in_content"])
+            self.assertTrue({"<atem:", "<|start|>", "<|message|>", "<|eom|>", "to=self"}.issubset(leaks))
 
 
 if __name__ == "__main__":
