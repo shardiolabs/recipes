@@ -1,0 +1,33 @@
+=== 1. CONTRACT + TOOL PROBES (RUN 4: muse + hardened template) ===
+CONTRACT_DONE
+=== 2. CODING AGENT 24-CASE SUITE (RUN 4: muse + hardened template) ===
+[PASS] str_json_package (string_json_coercion): content={'name': 'demo-app', 'port': 8080, 'private': True} [0.288s]
+[PASS] str_json_tsconfig_stream (string_json_coercion): args={'path': 'tsconfig.json', 'content': '{"compilerOptions": {"strict": true, "target": "ES2022"}}'} [0.223s]
+[PASS] str_numeric_zip (string_json_coercion): args={'postal_code': '90210', 'country': 'US'} [0.243s]
+[PASS] str_bool_env (string_json_coercion): args={'key': 'FEATURE_FLAG', 'value': 'true'} [0.198s]
+[PASS] par_stream_weather_2 (stream_parallel): cities=['lisbon', 'tokyo'] [0.242s]
+[PASS] par_stream_read_2 (stream_parallel): paths=['Cargo.toml', 'README.md'] [0.234s]
+[PASS] par_stream_read_3 (stream_parallel): paths=['src/main.py', 'src/config.py', 'tests/test_app.py'] [0.26s]
+[PASS] par_stream_read_grep (stream_parallel): names=['grep', 'read'] [0.194s]
+[PASS] commentary_nonstream_read (commentary_and_telemetry): commentary_len=46,reasoning_tokens=21 [0.228s]
+[PASS] commentary_stream_bash (commentary_and_telemetry): commentary_len=78,reasoning_tokens=14 [0.25s]
+[PASS] commentary_stream_grep (commentary_and_telemetry): commentary_len=29,reasoning_tokens=24 [0.253s]
+[PASS] commentary_nonstream_weather (commentary_and_telemetry): commentary_len=37,reasoning_tokens=21 [0.159s]
+[PASS] bare_turn1_read (bare_coding_tools): fn=read,args={'path': 'Makefile', 'offset': 1, 'limit': 50} [0.179s]
+[PASS] bare_turn1_bash (bare_coding_tools): fn=bash,args={'command': 'git log -n 5 --oneline'} [0.155s]
+[PASS] bare_turn1_grep (bare_coding_tools): fn=grep,args={'pattern': 'MuseParser'} [0.169s]
+[FAIL] bare_turn1_edit (bare_coding_tools): name_mismatch:read [0.14s]
+[PASS] edge_zero_arg_git_status (edge_and_multiturn): args={} [0.158s]
+[PASS] edge_multiturn_roundtrip (edge_and_multiturn): fr=stop,content=The current temperature in Lisbon is **22°C** (sunny). [0.091s]
+[PASS] edge_special_token_code_edit (edge_and_multiturn): old='TAGS = ("<|thought|>", "<image>")',new='TAGS = ("<|thought|>", "<image>", "<|channel|>")' [0.253s]
+[PASS] edge_tool_choice_none (edge_and_multiturn): fr=stop,tcs=0 [0.148s]
+[PASS] complex_multiline_python (complex_code_and_schema): len=83 [0.382s]
+[PASS] complex_nested_typed_schema (complex_code_and_schema): args={'service': 'api-gateway', 'replicas': 3, 'enabled': True, 'rollback_target': None, 'ports': [8080, 8443], 'limits': {'cpu': '2000m', 'memory_gib': 4.5}} [0.345s]
+[PASS] complex_regex_backslash (complex_code_and_schema): pat='port\\s*=\\s*\\d+' [0.305s]
+[PASS] complex_json_array_in_str (complex_code_and_schema): args={'key': 'ALLOWED_ORIGINS', 'value': '["https://a.example", "https://b.example"]'} [0.205s]
+{"label": "run4_muse_hardened_tpl", "passed": 23, "total": 24, "pass_rate": 0.9583, "by_category": {"string_json_coercion": {"passed": 4, "total": 4}, "stream_parallel": {"passed": 4, "total": 4}, "commentary_and_telemetry": {"passed": 4, "total": 4}, "bare_coding_tools": {"passed": 3, "total": 4}, "edge_and_multiturn": {"passed": 4, "total": 4}, "complex_code_and_schema": {"passed": 4, "total": 4}}, "avg_elapsed_s": 0.221}
+CODING_TOOLS_DONE
+=== 3. CANONICAL TOOLS-30 (RUN 4: muse + hardened template) ===
+{"task": "tools", "n": 30, "pass": 30, "pass_rate": 1.0, "valid_json": 30, "right_function": 30, "required_present": 30, "truncated": 0, "errors": 0, "markup_leaks": 0}
+=== 4. EXTRA CHECK: reasoning_effort=none ===
+RUN4_ALL_DONE

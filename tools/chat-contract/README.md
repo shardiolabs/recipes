@@ -28,6 +28,16 @@ Run by default alongside the core checks (skip with `--skip-probes`):
 | `stop_clipping` | A stop sequence inside a generated block clips cleanly in both non-streaming and streaming responses without leaking trailing tokens, and respects a tight `max_tokens: 2` cap |
 | `prestream_error_survival` | Invalid streaming requests (`temperature: -5.0`, plus any repeatable `--negative-control JSON`) fail with HTTP 4xx before streaming starts, and an immediate follow-up valid request succeeds uncorrupted |
 
+Pass `--tool-probes` to also run five coding-agent tool-calling probes in `results["probes"]`:
+
+| Probe (`--tool-probes`) | Catches |
+|---|---|
+| `tool_string_json_preservation` | Parsers that run unconditional `json.loads()` on `"type": "string"` arguments (turning JSON file contents like `package.json` into objects instead of strings) |
+| `tool_stream_parallel` | Streaming parallel tool call drops, duplicate/missing call IDs, split function-name deltas, missing `to=commentary` / `reasoning_tokens`, or leaked ATEM/Muse channel markup |
+| `tool_zero_arg` | Zero-argument tool calls swallowed into `reasoning_content` when `<\|eom\|>` is omitted |
+| `tool_multiturn_roundtrip` | Chat-template crashes on OpenAI JSON-string `tool_calls[].function.arguments` or broken `role: "tool"` round-trips |
+| `tool_choice_none` | HTTP 500 or unwanted tool calls when `tools` are supplied alongside `tool_choice: "none"` |
+
 ## Usage
 
 ```bash

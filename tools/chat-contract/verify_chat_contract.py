@@ -14,6 +14,13 @@ Additional speculative/robustness probes (results["probes"]):
     trailing tokens (both non-streaming and streaming) and respects tight max_tokens
   - prestream_error_survival: invalid/unsupported streaming request fails cleanly before
     streaming (4xx) and a subsequent valid request succeeds uncorrupted
+
+Optional coding-agent tool probes (--tool-probes, recorded in results["probes"]):
+  - tool_string_json_preservation: JSON text inside a type="string" parameter stays a string
+  - tool_stream_parallel: streaming SSE parallel tool calls reconstruct cleanly with distinct IDs
+  - tool_zero_arg: 0-argument tool call is parsed rather than swallowed into reasoning
+  - tool_multiturn_roundtrip: assistant tool_calls (string arguments) + tool result yields final answer
+  - tool_choice_none: tools declared with tool_choice="none" returns plain text without HTTP 500
 """
 import argparse
 import json
@@ -126,6 +133,8 @@ def post_chat_stream_ttft(base_url, api_key, payload, timeout=300):
     finish_reason = None
     content_parts = []
     reasoning_parts = []
+    tool_calls_by_index = {}
+    split_tool_names = []
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         content_type = resp.headers.get_content_type()
         for raw_line in resp:
@@ -148,13 +157,53 @@ def post_chat_stream_ttft(base_url, api_key, payload, timeout=300):
                 delta = ch0.get("delta") or {}
                 c = delta.get("content") or ""
                 r = delta.get("reasoning_content") or delta.get("reasoning") or ""
-                if (c or r) and ttft is None:
+                tcs = delta.get("tool_calls") or []
+                if (c or r or tcs) and ttft is None:
                     ttft = time.perf_counter() - t0
                 if c:
                     content_parts.append(c)
                 if r:
                     reasoning_parts.append(r)
+                for tc in tcs:
+                    idx = tc.get("index")
+                    if idx is None:
+                        idx = len(tool_calls_by_index)
+                    slot = tool_calls_by_index.setdefault(
+                        idx,
+                        {
+                            "index": idx,
+                            "id": None,
+                            "type": tc.get("type") or "function",
+                            "function": {"name": "", "arguments": ""},
+                            "_name_chunks": [],
+                        },
+                    )
+                    if tc.get("id"):
+                        slot["id"] = tc["id"]
+                    if tc.get("type"):
+                        slot["type"] = tc["type"]
+                    fn = tc.get("function") or {}
+                    name_piece = fn.get("name")
+                    if name_piece:
+                        if slot["_name_chunks"] and name_piece != slot["_name_chunks"][-1]:
+                            split_tool_names.append(idx)
+                            slot["function"]["name"] += name_piece
+                        elif not slot["_name_chunks"]:
+                            slot["function"]["name"] = name_piece
+                        slot["_name_chunks"].append(name_piece)
+                    arg_piece = fn.get("arguments")
+                    if arg_piece:
+                        slot["function"]["arguments"] += arg_piece
     total = time.perf_counter() - t0
+    assembled_tool_calls = []
+    for idx in sorted(tool_calls_by_index):
+        slot = tool_calls_by_index[idx]
+        assembled_tool_calls.append({
+            "index": slot["index"],
+            "id": slot["id"],
+            "type": slot["type"],
+            "function": slot["function"],
+        })
     return {
         "ttft_s": ttft,
         "total_s": total,
@@ -164,6 +213,8 @@ def post_chat_stream_ttft(base_url, api_key, payload, timeout=300):
         "content_type": content_type,
         "content": "".join(content_parts),
         "reasoning": "".join(reasoning_parts),
+        "tool_calls": assembled_tool_calls,
+        "split_tool_names": sorted(set(split_tool_names)),
     }
 
 
@@ -185,8 +236,24 @@ def make_haystack(approx_tokens, needle, position=0.5):
     return "\n".join(lines)
 
 
+TAG_LEAK_MARKERS = (
+    "<think>",
+    "</think>",
+    "<|thought|>",
+    "<|/thought|>",
+    "<|channel|>",
+    "<atem:",
+    "</atem:",
+    "<|start|>",
+    "<|message|>",
+    "<|eom|>",
+    "<|eot|>",
+    "to=self",
+)
+
+
 def check_tag_leak(text):
-    for tag in ("<think>", "</think>", "<|thought|>", "<|/thought|>", "<|channel|>"):
+    for tag in TAG_LEAK_MARKERS:
         if tag in (text or ""):
             return tag
     return None
@@ -424,6 +491,314 @@ def run_prestream_error_survival_probe(base_url, api_key, model, thinking_off_mo
     }
 
 
+def _parse_tool_call_args(tool_call):
+    fn = tool_call.get("function") or {}
+    raw = fn.get("arguments")
+    if isinstance(raw, dict):
+        return raw, True
+    if not isinstance(raw, str):
+        return None, False
+    try:
+        parsed = json.loads(raw or "{}")
+    except Exception:
+        return None, False
+    return parsed, isinstance(parsed, dict)
+
+
+def run_tool_string_json_probe(base_url, api_key, model):
+    """Verify JSON text inside a string-typed tool argument is NOT type-coerced into an object."""
+    payload = {
+        "model": model,
+        "messages": [{
+            "role": "user",
+            "content": (
+                'Call write_file to create "package.json" with the exact string content '
+                '{"port": 8080, "ok": true}.'
+            ),
+        }],
+        "tools": [{
+            "type": "function",
+            "function": {
+                "name": "write_file",
+                "description": "Write raw text content to a file path.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "path": {"type": "string"},
+                        "content": {"type": "string"},
+                    },
+                    "required": ["path", "content"],
+                },
+            },
+        }],
+        "max_tokens": 1024,
+        "temperature": 0,
+    }
+    body, dt = post_chat(base_url, api_key, payload)
+    ch = body["choices"][0]
+    msg = ch["message"]
+    content = msg.get("content") or ""
+    leak = check_tag_leak(content)
+    tcs = msg.get("tool_calls") or []
+    parsed_args = None
+    content_is_str = False
+    content_json_ok = False
+    passed = False
+    if ch.get("finish_reason") == "tool_calls" and len(tcs) >= 1 and leak is None:
+        fn = tcs[0].get("function") or {}
+        if fn.get("name") == "write_file":
+            parsed_args, valid = _parse_tool_call_args(tcs[0])
+            if valid and parsed_args.get("path") == "package.json":
+                raw_content = parsed_args.get("content")
+                content_is_str = isinstance(raw_content, str)
+                if content_is_str:
+                    try:
+                        decoded = json.loads(raw_content)
+                        content_json_ok = decoded == {"port": 8080, "ok": True}
+                    except Exception:
+                        content_json_ok = False
+                passed = content_is_str and content_json_ok
+    return {
+        "pass": passed,
+        "http_status": 200,
+        "finish_reason": ch.get("finish_reason"),
+        "tool_calls": tcs,
+        "parsed_args": parsed_args,
+        "content_is_str": content_is_str,
+        "content_json_ok": content_json_ok,
+        "tag_leak": leak,
+        "elapsed_s": round(dt, 3),
+    }
+
+
+def run_tool_stream_parallel_probe(base_url, api_key, model):
+    """Verify streaming SSE reconstructs two parallel tool calls cleanly with distinct IDs."""
+    payload = {
+        "model": model,
+        "messages": [{
+            "role": "user",
+            "content": (
+                "Check the weather in Lisbon and in Tokyo in celsius. "
+                "Call get_weather for both cities in parallel in this turn."
+            ),
+        }],
+        "tools": [{
+            "type": "function",
+            "function": {
+                "name": "get_weather",
+                "description": "Get current weather for a city.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "city": {"type": "string"},
+                        "unit": {"type": "string", "enum": ["celsius", "fahrenheit"]},
+                    },
+                    "required": ["city", "unit"],
+                },
+            },
+        }],
+        "parallel_tool_calls": True,
+        "max_tokens": 1024,
+        "temperature": 0,
+    }
+    res = post_chat_stream_ttft(base_url, api_key, payload)
+    tcs = res["tool_calls"]
+    leak = check_tag_leak(res["content"])
+    parsed_cities = []
+    valid_calls = 0
+    ids = []
+    for tc in tcs:
+        if tc.get("id"):
+            ids.append(tc["id"])
+        fn = tc.get("function") or {}
+        if fn.get("name") == "get_weather":
+            args, ok = _parse_tool_call_args(tc)
+            if ok and isinstance(args.get("city"), str) and args.get("unit") == "celsius":
+                valid_calls += 1
+                parsed_cities.append(args["city"].lower())
+    has_both_cities = any("lisbon" in c for c in parsed_cities) and any("tokyo" in c for c in parsed_cities)
+    distinct_ids = len(ids) == len(tcs) and len(set(ids)) == len(tcs)
+    passed = bool(
+        res["finish_reason"] == "tool_calls"
+        and len(tcs) == 2
+        and valid_calls == 2
+        and has_both_cities
+        and distinct_ids
+        and not res["split_tool_names"]
+        and leak is None
+    )
+    usage = res.get("usage") or {}
+    reasoning_tokens = (usage.get("completion_tokens_details") or {}).get("reasoning_tokens")
+    return {
+        "pass": passed,
+        "http_status": 200,
+        "finish_reason": res["finish_reason"],
+        "tool_call_count": len(tcs),
+        "tool_calls": tcs,
+        "distinct_ids": distinct_ids,
+        "split_tool_names": res["split_tool_names"],
+        "commentary_content": (res["content"] or "")[:200],
+        "reasoning_len": len(res["reasoning"] or ""),
+        "reasoning_tokens": reasoning_tokens,
+        "tag_leak": leak,
+        "total_s": round(res["total_s"], 3),
+    }
+
+
+def run_tool_zero_arg_probe(base_url, api_key, model):
+    """Verify a zero-argument tool call is extracted instead of swallowed into reasoning."""
+    payload = {
+        "model": model,
+        "messages": [{"role": "user", "content": "Call get_current_time to check the current UTC time."}],
+        "tools": [{
+            "type": "function",
+            "function": {
+                "name": "get_current_time",
+                "description": "Return the current UTC timestamp. Takes no arguments.",
+                "parameters": {"type": "object", "properties": {}, "required": []},
+            },
+        }],
+        "max_tokens": 1024,
+        "temperature": 0,
+    }
+    body, dt = post_chat(base_url, api_key, payload)
+    ch = body["choices"][0]
+    msg = ch["message"]
+    content = msg.get("content") or ""
+    reasoning = msg.get("reasoning_content") or msg.get("reasoning") or ""
+    leak = check_tag_leak(content)
+    tcs = msg.get("tool_calls") or []
+    parsed_args = None
+    passed = False
+    if ch.get("finish_reason") == "tool_calls" and len(tcs) == 1 and leak is None:
+        fn = tcs[0].get("function") or {}
+        if fn.get("name") == "get_current_time":
+            parsed_args, ok = _parse_tool_call_args(tcs[0])
+            passed = bool(ok and parsed_args == {})
+    swallowed_in_reasoning = ("<atem:" in reasoning or "get_current_time" in reasoning) and len(tcs) == 0
+    return {
+        "pass": passed,
+        "http_status": 200,
+        "finish_reason": ch.get("finish_reason"),
+        "tool_calls": tcs,
+        "parsed_args": parsed_args,
+        "swallowed_in_reasoning": swallowed_in_reasoning,
+        "tag_leak": leak,
+        "elapsed_s": round(dt, 3),
+    }
+
+
+def run_tool_multiturn_roundtrip_probe(base_url, api_key, model):
+    """Verify replaying an assistant tool_call (JSON string args) + tool result yields a clean final answer."""
+    tools = [{
+        "type": "function",
+        "function": {
+            "name": "get_weather",
+            "description": "Get current weather for a city.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "city": {"type": "string"},
+                    "unit": {"type": "string", "enum": ["celsius", "fahrenheit"]},
+                },
+                "required": ["city", "unit"],
+            },
+        },
+    }]
+    payload = {
+        "model": model,
+        "tools": tools,
+        "messages": [
+            {"role": "user", "content": "What is the temperature in Lisbon in celsius?"},
+            {
+                "role": "assistant",
+                "content": None,
+                "tool_calls": [{
+                    "id": "call_weather_1",
+                    "type": "function",
+                    "function": {
+                        "name": "get_weather",
+                        "arguments": '{"city": "Lisbon", "unit": "celsius"}',
+                    },
+                }],
+            },
+            {
+                "role": "tool",
+                "tool_call_id": "call_weather_1",
+                "name": "get_weather",
+                "content": '{"city": "Lisbon", "temperature_c": 22, "condition": "sunny"}',
+            },
+        ],
+        "max_tokens": 512,
+        "temperature": 0,
+    }
+    body, dt = post_chat(base_url, api_key, payload)
+    ch = body["choices"][0]
+    msg = ch["message"]
+    content = (msg.get("content") or "").strip()
+    tcs = msg.get("tool_calls") or []
+    leak = check_tag_leak(content)
+    passed = bool(
+        ch.get("finish_reason") == "stop"
+        and len(tcs) == 0
+        and "22" in content
+        and leak is None
+    )
+    return {
+        "pass": passed,
+        "http_status": 200,
+        "finish_reason": ch.get("finish_reason"),
+        "content": content[:200],
+        "repeated_tool_calls": len(tcs),
+        "tag_leak": leak,
+        "elapsed_s": round(dt, 3),
+    }
+
+
+def run_tool_choice_none_probe(base_url, api_key, model):
+    """Verify tools + tool_choice='none' returns plain text without tool calls or HTTP 500."""
+    payload = {
+        "model": model,
+        "messages": [{"role": "user", "content": "Say hello in one short sentence without calling any tools."}],
+        "tools": [{
+            "type": "function",
+            "function": {
+                "name": "get_weather",
+                "description": "Get current weather for a city.",
+                "parameters": {
+                    "type": "object",
+                    "properties": {"city": {"type": "string"}},
+                    "required": ["city"],
+                },
+            },
+        }],
+        "tool_choice": "none",
+        "max_tokens": 256,
+        "temperature": 0,
+    }
+    body, dt = post_chat(base_url, api_key, payload)
+    ch = body["choices"][0]
+    msg = ch["message"]
+    content = (msg.get("content") or "").strip()
+    tcs = msg.get("tool_calls") or []
+    leak = check_tag_leak(content)
+    passed = bool(
+        ch.get("finish_reason") == "stop"
+        and len(tcs) == 0
+        and len(content) > 0
+        and leak is None
+    )
+    return {
+        "pass": passed,
+        "http_status": 200,
+        "finish_reason": ch.get("finish_reason"),
+        "content": content[:200],
+        "tool_calls": tcs,
+        "tag_leak": leak,
+        "elapsed_s": round(dt, 3),
+    }
+
+
 def summarize_results(results):
     checks = results.get("checks") or {}
     probes = results.get("probes") or {}
@@ -531,15 +906,22 @@ def run_contract(args):
         }
         body_tool, dt_tool = post_chat(args.base_url, api_key, payload_tool)
         ch_tool = body_tool["choices"][0]
-        tcs = ch_tool["message"].get("tool_calls") or []
+        msg_tool = ch_tool["message"]
+        tcs = msg_tool.get("tool_calls") or []
+        leak = check_tag_leak(msg_tool.get("content") or "")
         tool_pass = False
         parsed_args = None
-        if ch_tool.get("finish_reason") == "tool_calls" and len(tcs) >= 1:
+        if ch_tool.get("finish_reason") == "tool_calls" and len(tcs) >= 1 and leak is None:
             fn = tcs[0].get("function") or {}
             if fn.get("name") == "get_weather":
                 try:
                     parsed_args = json.loads(fn.get("arguments") or "{}")
-                    if "lisbon" in str(parsed_args.get("city", "")).lower() and parsed_args.get("unit") == "celsius":
+                    if (
+                        isinstance(parsed_args, dict)
+                        and isinstance(parsed_args.get("city"), str)
+                        and "lisbon" in parsed_args["city"].lower()
+                        and parsed_args.get("unit") == "celsius"
+                    ):
                         tool_pass = True
                 except Exception:
                     pass
@@ -549,6 +931,7 @@ def run_contract(args):
             "finish_reason": ch_tool.get("finish_reason"),
             "tool_calls": tcs,
             "parsed_args": parsed_args,
+            "tag_leak": leak,
             "elapsed_s": round(dt_tool, 3),
         }
 
@@ -699,6 +1082,23 @@ def run_contract(args):
             )
         )
 
+    if args.tool_probes:
+        results["probes"]["tool_string_json_preservation"] = run_safe(
+            lambda: run_tool_string_json_probe(args.base_url, api_key, args.model)
+        )
+        results["probes"]["tool_stream_parallel"] = run_safe(
+            lambda: run_tool_stream_parallel_probe(args.base_url, api_key, args.model)
+        )
+        results["probes"]["tool_zero_arg"] = run_safe(
+            lambda: run_tool_zero_arg_probe(args.base_url, api_key, args.model)
+        )
+        results["probes"]["tool_multiturn_roundtrip"] = run_safe(
+            lambda: run_tool_multiturn_roundtrip_probe(args.base_url, api_key, args.model)
+        )
+        results["probes"]["tool_choice_none"] = run_safe(
+            lambda: run_tool_choice_none_probe(args.base_url, api_key, args.model)
+        )
+
     results["summary"] = summarize_results(results)
     return results
 
@@ -734,6 +1134,11 @@ def build_parser():
         "--skip-probes",
         action="store_true",
         help="Skip extra speculative/robustness probes (stop_clipping, prestream_error_survival)",
+    )
+    ap.add_argument(
+        "--tool-probes",
+        action="store_true",
+        help="Run extended coding-agent tool-calling probes (string-JSON preservation, streaming parallel, 0-arg, multi-turn, tool_choice=none)",
     )
     ap.add_argument(
         "--negative-control",

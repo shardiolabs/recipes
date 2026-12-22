@@ -18,6 +18,8 @@ On a single NVIDIA RTX 5090 `32 GB`, weights load in `16.84 GiB` (`language_mode
 
 > [!NOTE]
 > **Why `language_model_only: true`:** With multimodal enabled, vLLM allocates a `76,800`-token video encoder cache during profiling and OOMs `31.84 GiB` during warmup. If you need vision in 32 GiB, use [`sglang/muse-glimmer-1.5-30b-nvfp4-32gib`](../../sglang/muse-glimmer-1.5-30b-nvfp4-32gib/) or [`custom/muse-glimmer-1.5-30b-llamacpp-32gib`](../../custom/muse-glimmer-1.5-30b-llamacpp-32gib/).
+>
+> **Tool-calling parser (`muse` vs `muse_glimmer`):** [deployment.yaml](deployment.yaml) selects vLLM's unified state-machine parser (`reasoning_parser: muse`, `tool_call_parser: muse`, built into `1bd35fc70` via `vllm/parser/muse.py`) rather than the legacy `muse_glimmer` compatibility wrapper used during the `2026-12-19` benchmark capture. On `1bd35fc70`, `muse_glimmer` drops `to=commentary` updates, coerces `"type": "string"` arguments containing valid JSON/numbers/booleans into non-strings (`_preserve_string_parameters = False`), can drop the first of two streamed parallel calls inside a multi-token DFlash-2 delta, and reports `reasoning_tokens: 0`. The unified `muse` parser preserves string parameter types via `ParameterTypesCache`, routes `to=commentary` to `content`, normalizes doubled bare tool names (`read.read` → `read`), matches framing by special-token IDs, and counts `reasoning_tokens`. Verify multi-turn/streaming tool calling after deployment with `tools/chat-contract/verify_chat_contract.py --tool-probes`, and serve coding agents with Meta's recommended sampling (`temperature: 1.0`, `top_p: 0.95`, `top_k: 64`, `repetition_penalty: 1.0`).
 
 ## Quickstart
 

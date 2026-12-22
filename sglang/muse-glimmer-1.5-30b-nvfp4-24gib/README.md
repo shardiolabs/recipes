@@ -21,6 +21,7 @@ Passing `--language-model-only` drops the ViT-G/14 vision encoder (`17.39 GB →
 > 1. On SM120 (RTX 5090), `--kv-cache-dtype nvfp4` fails during FlashInfer prefill (`AttributeError: 'SWAKVPool' object has no attribute 'get_flashinfer_dequant_workspace_kv_buffer'`). Unquantized `bf16` KV avoids this bug cleanly and preserves full attention precision.
 > 2. SGLang PR `#59492` selects `marlin` (`W4A16` dequant) as the FP4 GEMM runner on SM120 rather than native FP4 Tensor Cores, so prefill (`~4,000 tok/s`) trails vLLM (`~9,000 tok/s`) on RTX 5090 while maintaining RadixAttention's ultra-low cached TTFT.
 > 3. **Measurement path note:** On the containerized benchmark host, Keystone `0.5.0`'s native SGLang GPU-placement probe returned `placement_observation_failed`, so SGLang measurements were captured directly against the same loopback `sglang serve` process (`127.0.0.1:8105`, authenticated API key) with identical flags to [deployment.yaml](deployment.yaml). On a physical 24 GiB GPU, `--mem-fraction-static 0.85` (or `memory: {request: 20GiB}`) maps to the same static pool size.
+> 4. **Tool-calling hardening (`fcc3f24381`):** Set `SGLANG_FORWARD_UNKNOWN_TOOLS=1` (included in the Quickstart below) so doubled/suffixed bare tool names (`read.read`, `bash.command`) return structured tool errors instead of being silently dropped as empty `finish_reason: "stop"` turns. Upstream `MuseGlimmerDetector` at `fcc3f24381` also runs unconditional `json.loads()` on `"type": "string"` parameters (coercing JSON-formatted file contents into dicts/primitives) and can swallow zero-argument calls into `reasoning_content` when `<|eom|>` is omitted; validate coding-agent tool behavior with `tools/chat-contract/verify_chat_contract.py --tool-probes` and use Meta's recommended sampling (`temperature: 1.0`, `top_p: 0.95`, `top_k: 64`, `repetition_penalty: 1.0`).
 
 ## Quickstart
 
@@ -33,7 +34,8 @@ hf download meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant \
 # 2. Install SGLang PR #59492 non-editable and register with Keystone
 keystone engine add /path/to/sglang-muse --name sglang --deep-park disabled \
   --approve-option=--speculative-draft-model-path --approve-path /home/me/drafters \
-  --env MAX_JOBS=8 --env FLASHINFER_NVCC_THREADS=1
+  --env MAX_JOBS=8 --env FLASHINFER_NVCC_THREADS=1 \
+  --env SGLANG_FORWARD_UNKNOWN_TOOLS=1
 
 # 3. Deploy (update the drafter path in deployment.yaml first)
 keystone deploy model \

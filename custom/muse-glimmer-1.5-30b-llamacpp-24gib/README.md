@@ -15,6 +15,9 @@ All `52/52` target layers (`14.61 GiB`), the `1.75 GiB` DFlash-2 drafter, the `1
 | Offload & KV | `-ngl 999 -ngld 999`, `4 × 32,768` (`131,072` total KV, `--no-kv-unified`, `-ctk q4_1 -ctv q4_1 --cache-type-k-swa f16 --cache-type-v-swa f16`, `--flash-attn on`) |
 | Measured | `2026-12-18` |
 
+> [!IMPORTANT]
+> **Tool-calling parser fix (`llama.cpp` PR `#35283`):** At `b4db4ebf8`, `common/chat.cpp` routes templates containing `to=commentary` (added in Muse-Glimmer 1.5) to `muse-spark.cpp`, causing HTTP 500 `unparsed peg-native output` failures on multi-turn tool histories and consecutive tool calls (`llama.cpp` `#35250`, `#35402`). Cherry-pick commit `5e6424ef90` (PR `#35283`, unified token-aware `common/parsers/muse.cpp`) onto the `b4db4ebf8` + `#35154` build for reliable tool calling. If you observe corrupted placeholder tool arguments under multi-turn coding sessions (`llama.cpp` `#35393`), test lowering `--spec-draft-n-max` (e.g. `6`) or A/B testing without `--model-draft`, and validate with `tools/chat-contract/verify_chat_contract.py --tool-probes`.
+
 ## Quickstart
 
 ```bash

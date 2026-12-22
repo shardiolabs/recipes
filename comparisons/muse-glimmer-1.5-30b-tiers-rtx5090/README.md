@@ -85,6 +85,18 @@ Full summary table: [bench/32gib-engines/summary.md](bench/32gib-engines/summary
 3. **Why `llama.cpp` 32 GiB remains compelling for local & low-overhead deployments:**
    It fits full `Q4_K` + ViT-G/14 vision + DFlash-2 + **`8 × 32k` unquantized `F16` KV** in just **`24.36 GiB` peak VRAM**, starts in **`8 s`** (zero JIT/CUDA graph compile), and delivers `184–153 tok/s` single-stream decode (`301 tok/s` at `C8`).
 
+## 4. Tool-Calling Hardening Across Engines
+
+All nine benchmarked recipes passed the baseline single-call `get_weather` contract check, but multi-turn coding-agent workloads expose engine-specific Muse-Glimmer 1.5 parser defects (driven by the new `to=commentary` channel, consecutive-message parallel tool calls, and string-typed JSON payloads):
+
+| Engine | Pinned Parser Issue | Recommended Hardening |
+|---|---|---|
+| **vLLM** (`1bd35fc70` + `#75696`) | Legacy `muse_glimmer` drops `to=commentary`, coerces `"type": "string"` JSON/numeric args (`_preserve_string_parameters = False`), can drop the first streamed parallel call across DFlash-2 deltas, and reports `reasoning_tokens: 0`. | Updated both vLLM recipes to vLLM's built-in unified `muse` parser (`reasoning_parser: muse`, `tool_call_parser: muse` in `vllm/parser/muse.py`), which fixes all four defects on `1bd35fc70`. |
+| **`llama.cpp`** (`b4db4ebf8` + `#35154`) | `common/chat.cpp` routes 1.5 templates (`to=commentary`) to `muse-spark.cpp`, causing HTTP 500 `unparsed peg-native output` on multi-turn/parallel histories (`#35250`, `#35402`). | Cherry-pick commit `5e6424ef90` (PR `#35283`, unified token-aware `common/parsers/muse.cpp`) onto the pinned tree. If DFlash-2 rollback corruption appears (`#35393`), test `--spec-draft-n-max 6` or disable `--model-draft`. |
+| **SGLang** (`fcc3f24381`, PR `#59492`) | `MuseGlimmerDetector` silently drops unregistered/doubled bare tool names (`read.read`), runs unconditional `json.loads()` on string parameters, and can swallow 0-arg calls into `reasoning_content` if `<\|eom\|>` is omitted. | Set `SGLANG_FORWARD_UNKNOWN_TOOLS=1` immediately (now in both SGLang Quickstarts); patch `muse_glimmer_detector.py` / `reasoning_parser.py` for schema-aware string preservation, head-prefix normalization, and header-terminated reasoning. |
+
+**Sampling & verification:** Serve coding agents with Meta's recommended sampling (`temperature: 1.0`, `top_p: 0.95`, `top_k: 64`, `repetition_penalty: 1.0`; never `repetition_penalty > 1.0` because Muse copies drafted code verbatim from `to=self`) and verify real tool-calling behavior with `tools/chat-contract/verify_chat_contract.py --tool-probes`.
+
 ## Reproduction & Artifacts
 
 - Per-tier raw `results.json`, `contract.json`, `data.csv`, `report.html`, and charts live under each recipe's `bench/` directory.

@@ -18,6 +18,8 @@ Because **39 of 52 layers use a 2,048-token sliding window** and GQA is `32Q / 2
 
 > [!TIP]
 > **CPU thread count (`-t`) matters on partially offloaded tiers.** `manifest.yaml` sets `-t 24` for the 28-vCPU benchmark host. On containers or multi-socket hosts where `llama-server` sees more host threads than its cgroup CPU quota, leaving `-t` unset causes severe thread contention (up to `3×` slower decode). Set `-t` to your physical CPU core count (or cgroup vCPU quota).
+>
+> **Tool-calling parser fix (`llama.cpp` PR `#35283`):** At `b4db4ebf8`, `common/chat.cpp` routes Muse-Glimmer 1.5 (`to=commentary`) to `muse-spark.cpp`, causing HTTP 500 `unparsed peg-native output` failures on multi-turn tool histories (`#35250`, `#35402`). Cherry-pick `5e6424ef90` (PR `#35283`) onto the `b4db4ebf8` + `#35154` build for reliable tool calling; if corrupted placeholder arguments appear under DFlash-2 (`#35393`), A/B test `--spec-draft-n-max 6` or without `--model-draft`.
 
 ## Quickstart
 
