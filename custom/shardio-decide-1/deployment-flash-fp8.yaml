@@ -1,0 +1,22 @@
+# Shardio Decide 1 Flash FP8 (9B FineGrainedFP8 128x128 E4M3) on shardio-decide 0.1.0 (custom engine),
+# 16 GiB GPU class.
+# Non-generative System One decision model (POST /v1/systemone) returning calibrated float64
+# probabilities across noul, choice and score questions in a single forward pass.
+#
+# Prerequisites:
+#   keystone engine add --custom ~/shardio-decide-venv/bin/shardio-decide \
+#     --name shardio-decide \
+#     --manifest custom/shardio-decide-1/manifest.yaml --yes
+#   keystone deploy model --file custom/shardio-decide-1/deployment-flash-fp8.yaml
+#   keystone start deployment shardio-decide-1-flash-fp8 --wait
+schema_version: 1
+kind: deployment
+name: shardio-decide-1-flash-fp8
+engine: shardio-decide
+model: {hf: shardiolabs/shardio-decide-1-flash-FP8@b945b3e0b1d4571f69e94cdea92a64647807b314}
+api: decisions
+residency: restart_only
+devices: [{id: gpu0}]
+# 9.2 GB FineGrainedFP8 weights plus activations and static CUDA graph capture buffers.
+resources: {gpu: 12GiB, ram: 6GiB}
+timeouts: {initialize: 600s}
