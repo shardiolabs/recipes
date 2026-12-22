@@ -221,6 +221,7 @@ class Job:
         self.error: Optional[Dict[str, str]] = None
         self.output_path = workdir / "output.mp4"
         self.proc: Optional[subprocess.Popen] = None
+        self.prep_proc: Optional[subprocess.Popen] = None
         self.tracked_pids: Dict[int, int] = {}
         self.thread: Optional[threading.Thread] = None
         self.cancelled = False
@@ -269,10 +270,12 @@ class EngineState:
         token = header_value[7:].strip()
         return hmac.compare_digest(token.encode("utf-8"), self.api_key.encode("utf-8"))
 
-    def run_bounded_helper(self, cmd: List[str], timeout: float) -> Tuple[int, str, str]:
+    def run_bounded_helper(
+        self, cmd: List[str], timeout: float, job: Optional[Job] = None
+    ) -> Tuple[int, str, str]:
         """Run an ffmpeg/ffprobe helper tracked by shutdown_all with bounded stdout/stderr."""
         with self.lock:
-            if self.shutting_down:
+            if self.shutting_down or (job is not None and job.cancelled):
                 raise RuntimeError("engine is shutting down")
             proc = subprocess.Popen(
                 cmd,
@@ -281,6 +284,8 @@ class EngineState:
                 stderr=subprocess.PIPE,
             )
             self.prep_procs.add(proc)
+            if job is not None:
+                job.prep_proc = proc
         out_buf: List[bytes] = []
         err_buf: List[bytes] = []
         t_out = threading.Thread(
@@ -305,6 +310,8 @@ class EngineState:
         finally:
             with self.lock:
                 self.prep_procs.discard(proc)
+                if job is not None and job.prep_proc is proc:
+                    job.prep_proc = None
         t_out.join(timeout=2.0)
         t_err.join(timeout=2.0)
         stdout = (out_buf[0] if out_buf else b"").decode("utf-8", errors="replace")
@@ -355,19 +362,26 @@ class EngineState:
                 if job.status in ("queued", "in_progress"):
                     job.status = "cancelling"
 
+        failed_prep: Set[subprocess.Popen] = set()
         for p in prep:
-            _terminate_tree(p, timeout=2.0)
+            if not _terminate_tree(p, timeout=2.0):
+                failed_prep.add(p)
 
         cleaned_ids: List[str] = []
         cleaned_dirs: List[Path] = []
-        all_clean = True
+        all_clean = len(failed_prep) == 0
         for job in jobs:
+            prep_ok = True
+            with self.lock:
+                jp = job.prep_proc
+            if jp is not None and (jp in failed_prep or not _terminate_tree(jp, timeout=2.0)):
+                prep_ok = False
             tree_ok = self.verify_cancel_job(job, timeout=3.0)
             thread_ok = True
             if job.thread is not None and job.thread.is_alive():
                 job.thread.join(timeout=8.0)
                 thread_ok = not job.thread.is_alive()
-            if tree_ok and thread_ok:
+            if prep_ok and tree_ok and thread_ok:
                 cleaned_ids.append(job.id)
                 cleaned_dirs.append(job.workdir)
             else:
@@ -440,7 +454,7 @@ def parse_requested_duration(fields: Dict[str, Any]) -> Optional[float]:
     return val
 
 
-def _probe_audio(state: EngineState, path: Path) -> Tuple[str, Optional[float]]:
+def _probe_audio(state: EngineState, path: Path, job: Optional[Job] = None) -> Tuple[str, Optional[float]]:
     try:
         rc, stdout, _stderr = state.run_bounded_helper(
             [
@@ -456,6 +470,7 @@ def _probe_audio(state: EngineState, path: Path) -> Tuple[str, Optional[float]]:
                 str(path),
             ],
             timeout=10.0,
+            job=job,
         )
         if rc != 0:
             raise ValueError("could not inspect audio input")
@@ -471,8 +486,6 @@ def _probe_audio(state: EngineState, path: Path) -> Tuple[str, Optional[float]]:
         return fmt_name, dur
     except subprocess.TimeoutExpired as exc:
         raise ValueError("timed out probing audio input") from exc
-    except ValueError:
-        raise
     except Exception as exc:
         raise ValueError("could not inspect audio input") from exc
 
@@ -482,9 +495,10 @@ def _prepare_audio_wav(
     raw_path: Path,
     out_wav: Path,
     requested_duration: Optional[float],
+    job: Optional[Job] = None,
 ) -> float:
     """Validate and normalize uploaded audio to 48 kHz mono 16-bit PCM WAV with verified sample count."""
-    fmt_name, probed = _probe_audio(state, raw_path)
+    fmt_name, probed = _probe_audio(state, raw_path, job=job)
     if fmt_name not in ALLOWED_AUDIO_FORMATS:
         raise ValueError("unsupported audio container format")
 
@@ -526,7 +540,7 @@ def _prepare_audio_wav(
         str(out_wav),
     ]
     try:
-        rc, _stdout, stderr = state.run_bounded_helper(cmd, timeout=30.0)
+        rc, _stdout, stderr = state.run_bounded_helper(cmd, timeout=30.0, job=job)
     except subprocess.TimeoutExpired as exc:
         raise ValueError("timed out decoding audio input") from exc
     if rc != 0 or not out_wav.is_file() or out_wav.stat().st_size == 0:
@@ -665,9 +679,25 @@ def run_job(
                 time.sleep(0.5)
             rc = proc.wait()
 
-        # If cancelled, NEVER release the slot or publish `cancelled` until
-        # descendant cleanup is verified via verify_cancel_job.
-        if job.cancelled or state.shutting_down:
+        # Decide cancellation vs completion atomically under state.lock so a
+        # concurrent DELETE cannot race with clearing job.proc.
+        needs_cancel_verify = False
+        with state.lock:
+            if job.cancelled or state.shutting_down:
+                needs_cancel_verify = True
+                job.status = "cancelling"
+            else:
+                job.proc = None
+                if rc == 0 and job.output_path.is_file() and job.output_path.stat().st_size > 0:
+                    job.status = "completed"
+                    job.progress = 100
+                    completed_ok = True
+                else:
+                    job.status = "failed"
+                    job.error = {"message": _extract_error_summary(log_path, rc)}
+                evicted_dirs = state.prune_retained_locked()
+
+        if needs_cancel_verify:
             verified = state.verify_cancel_job(job, timeout=3.0)
             with state.lock:
                 if verified:
@@ -677,17 +707,6 @@ def run_job(
                 else:
                     job.status = "cancelling"
             return
-
-        with state.lock:
-            job.proc = None
-            if rc == 0 and job.output_path.is_file() and job.output_path.stat().st_size > 0:
-                job.status = "completed"
-                job.progress = 100
-                completed_ok = True
-            else:
-                job.status = "failed"
-                job.error = {"message": _extract_error_summary(log_path, rc)}
-            evicted_dirs = state.prune_retained_locked()
     except Exception as exc:
         sys.stderr.write(f"[vidu-s3] unexpected render error for {job.id}: {exc}\n")
         sys.stderr.flush()
@@ -899,7 +918,9 @@ def make_handler(state: EngineState):
             try:
                 img_path.write_bytes(img_bytes)
                 raw_aud_path.write_bytes(aud_bytes)
-                duration = _prepare_audio_wav(state, raw_aud_path, aud_path, requested_duration)
+                duration = _prepare_audio_wav(
+                    state, raw_aud_path, aud_path, requested_duration, job=job
+                )
                 raw_aud_path.unlink(missing_ok=True)
             except ValueError as exc:
                 with state.lock:
