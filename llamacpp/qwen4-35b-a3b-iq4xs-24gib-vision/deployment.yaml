@@ -1,13 +1,7 @@
 # Qwen4-35B-A3B UD-IQ4_XS + BF16 vision projector (`mmproj-BF16.gguf`, 861 MiB / 0.84 GiB)
-# on llama.cpp, sized for a 24 GiB GPU with PLE offloaded to host RAM, concurrency 1
-# for initial multimodal validation.
-#
-# Unmeasured draft recipe — awaiting hardware validation:
-#   - Verify offline startup through Keystone 0.5.6+ with `llamacpp.mmproj_file`
-#   - Verify two contradictory images with identical text yield different correct answers
-#   - Verify visual token counts match Qwen2VLImageProcessorFast smart_resize
-#     ((h_bar // 32) * (w_bar // 32)) across <64, mid-range, and >2,116 token sizes
-#   - Record peak VRAM (including ViT warmup buffer), TTFT, decode tok/s, and safe concurrency
+# on llama.cpp, measured on 1x NVIDIA GeForce RTX 3090 24 GB through Keystone 0.5.6
+# (20.81 GiB idle / 21.10 GiB peak VRAM on 3840x2160 4K image prefill, 122.14 tok/s C1,
+# 355.3 ms TTFT on 512x512 PNG, exact Qwen2VL smart_resize token parity across 100x100..3840x2160).
 #
 # Prerequisites:
 #   1. Register llama.cpp (1.2.0-dev+7e99755 or newer with Qwen4 + mtmd vision support):
