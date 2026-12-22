@@ -1,23 +1,23 @@
-# Shardio Decide 1 & Decide 1 Flash on `shardio-decide` 0.1.0 (custom engine), 16–80 GiB GPUs
+# Shardio Decide 1 & Shardio Decide 1 Flash on `shardio-decide` 0.1.0 (custom engine), 16–80 GiB GPUs
 
 | | |
 |---|---|
-| Hardware | 16–80 GiB NVIDIA GPUs (27B BF16 & FP8 measured on `1× H200`; 9B Flash BF16 & FP8 measured on `1× H100 SXM`; 16–48 GiB discrete cards and DGX Spark not yet measured) |
+| Hardware | 16–80 GiB NVIDIA GPUs (Shardio Decide 1 measured on `1× H200`; Shardio Decide 1 Flash measured on `1× H100 SXM`; 16–48 GiB discrete cards and DGX Spark not yet measured) |
 | Engine | [`shardio-decide`](https://github.com/shardioai/decide) `0.1.0` in a Python 3.12 virtual environment, run as a Keystone custom engine (`api: decisions`, `POST /v1/systemone`) |
-| Models | [`shardiolabs/shardio-decide-1`](https://huggingface.co/shardiolabs/shardio-decide-1) (`97f83504da8f010a9e999bcca99562206136827f`, 27B BF16, 48.6 GiB backbone) · [`shardiolabs/shardio-decide-1-FP8`](https://huggingface.co/shardiolabs/shardio-decide-1-FP8) (`fc1953561e85db083996acf029d6ff9b2a9e04f6`, 27B FineGrainedFP8, 25.9 GiB backbone) · [`shardiolabs/shardio-decide-1-flash`](https://huggingface.co/shardiolabs/shardio-decide-1-flash) (`7329da111926af5d74da86e568835e1bd79dce10`, 9B BF16, 15.6 GiB backbone) · [`shardiolabs/shardio-decide-1-flash-FP8`](https://huggingface.co/shardiolabs/shardio-decide-1-flash-FP8) (`b945b3e0b1d4571f69e94cdea92a64647807b314`, 9B FineGrainedFP8, 9.2 GiB backbone) |
+| Models | [`shardiolabs/shardio-decide-1`](https://huggingface.co/shardiolabs/shardio-decide-1) (`97f83504da8f010a9e999bcca99562206136827f`, BF16, 48.6 GiB backbone) · [`shardiolabs/shardio-decide-1-FP8`](https://huggingface.co/shardiolabs/shardio-decide-1-FP8) (`fc1953561e85db083996acf029d6ff9b2a9e04f6`, FineGrainedFP8, 25.9 GiB backbone) · [`shardiolabs/shardio-decide-1-flash`](https://huggingface.co/shardiolabs/shardio-decide-1-flash) (`7329da111926af5d74da86e568835e1bd79dce10`, BF16, 15.6 GiB backbone) · [`shardiolabs/shardio-decide-1-flash-FP8`](https://huggingface.co/shardiolabs/shardio-decide-1-flash-FP8) (`b945b3e0b1d4571f69e94cdea92a64647807b314`, FineGrainedFP8, 9.2 GiB backbone) |
 | Keystone | `0.5.3` (`keystone start standalone`), ADR 0030 (`api: decisions`) + ADR 0031 (`custom_engine`) |
 | Verified | 2026-12-22 |
 
-Shardio Decide 1 (27B, `Qwen/Qwen3.8-27B` backbone) and Shardio Decide 1 Flash (9B, `Qwen/Qwen3.5-9B` backbone) are Apache-2.0 text decision models (`inputs: ["text"]`). Given a text `state` and typed `questions` (`noul`, `choice`, `score`), one HTTP request returns structured answers and probabilities with zero generated tokens (`output_tokens: 0`). For longer multi-question documents, the server caches the shared input prefix and scores each question against it (`passes > 1`).
+Shardio Decide 1 (`Qwen/Qwen3.8-27B` backbone) and Shardio Decide 1 Flash (`Qwen/Qwen3.5-9B` backbone) are Apache-2.0 text decision models (`inputs: ["text"]`). Given a text `state` and typed `questions` (`noul`, `choice`, `score`), one HTTP request returns structured answers and probabilities with zero generated tokens (`output_tokens: 0`). For longer multi-question documents, the server caches the shared input prefix and scores each question against it (`passes > 1`).
 
 Version 1 runs as a Keystone custom engine (`shardio-decide`, not built-in SGLang or llama.cpp). One manifest ([`manifest.yaml`](manifest.yaml)) serves all four BF16 and FineGrainedFP8 checkpoints with per-launch `SHARDIO_DECIDE_API_KEY` authentication, loopback enforcement, `/health` idle tracking (`in_flight`), static CUDA graphs (`--cuda-graphs`, 64–2,048 tokens), and Keystone's ADR 0030 readiness and wake-canary checks.
 
 | Manifest | Model | Format | Backbone weights | Target GPU tier | Reserved GPU / RAM |
 |---|---|---|---|---|---|
-| [deployment.yaml](deployment.yaml) | Shardio Decide 1 (27B) | BF16 | `48.6 GiB` | 80+ GiB | `56GiB` / `8GiB` |
-| [deployment-fp8.yaml](deployment-fp8.yaml) | Shardio Decide 1 FP8 (27B) | FineGrainedFP8 (`128×128` E4M3) | `25.9 GiB` | 32–48 GiB | `30GiB` / `8GiB` |
-| [deployment-flash.yaml](deployment-flash.yaml) | Shardio Decide 1 Flash (9B) | BF16 | `15.6 GiB` | 24 GiB | `20GiB` / `6GiB` |
-| [deployment-flash-fp8.yaml](deployment-flash-fp8.yaml) | Shardio Decide 1 Flash FP8 (9B) | FineGrainedFP8 (`128×128` E4M3) | `9.2 GiB` | 16 GiB | `12GiB` / `6GiB` |
+| [deployment.yaml](deployment.yaml) | Shardio Decide 1 | BF16 | `48.6 GiB` | 80+ GiB | `56GiB` / `8GiB` |
+| [deployment-fp8.yaml](deployment-fp8.yaml) | Shardio Decide 1 FP8 | FineGrainedFP8 (`128×128` E4M3) | `25.9 GiB` | 32–48 GiB | `30GiB` / `8GiB` |
+| [deployment-flash.yaml](deployment-flash.yaml) | Shardio Decide 1 Flash | BF16 | `15.6 GiB` | 24 GiB | `20GiB` / `6GiB` |
+| [deployment-flash-fp8.yaml](deployment-flash-fp8.yaml) | Shardio Decide 1 Flash FP8 | FineGrainedFP8 (`128×128` E4M3) | `9.2 GiB` | 16 GiB | `12GiB` / `6GiB` |
 
 ## Run it
 
@@ -107,14 +107,14 @@ HTTP 400
 
 ### Evaluation and warm-probe latency (measured directly on `shardio-decide --cuda-graphs`)
 
-Six-suite scores are self-evaluated on H200/H100 GPUs using Artificial Analysis Decision Index v2.1 weights (`aa_v21_proxy`, not an official AA submission). Paired 95% CIs use 5,000 item-weighted cluster draws (`seed=42`). Latencies below are 30-repeat warm HTTP probe p50 / p95 (`max_drift: 0.0` across repeats); longer requests take more (for example, `115.2` / `235.0 ms` BF16 and `126.9` / `245.6 ms` FP8 on 100-row single-question `When2Call`, and `150.6` / `283.9 ms` BF16 and `162.0` / `300.8 ms` FP8 on 120-request multi-question `Typed Decisions` on 27B). FP8 reduces backbone weight storage (`-46.6%` on 27B, `-41.2%` on 9B) and ran slower than BF16 under our current Triton W8A8 serving kernel.
+Six-suite scores are self-evaluated on H200/H100 GPUs using Artificial Analysis Decision Index v2.1 weights (`aa_v21_proxy`, not an official AA submission). Paired 95% CIs use 5,000 item-weighted cluster draws (`seed=42`). Latencies below are 30-repeat warm HTTP probe p50 / p95 (`max_drift: 0.0` across repeats); longer requests take more (for example, `115.2` / `235.0 ms` BF16 and `126.9` / `245.6 ms` FP8 on 100-row single-question `When2Call`, and `150.6` / `283.9 ms` BF16 and `162.0` / `300.8 ms` FP8 on 120-request multi-question `Typed Decisions` on Shardio Decide 1). FP8 reduces backbone weight storage (`-46.6%` on Shardio Decide 1, `-41.2%` on Shardio Decide 1 Flash) and ran slower than BF16 under our current Triton W8A8 serving kernel.
 
 | Model | Backbone weights | Measured GPU | Six-suite score | 95% CI vs `GLiDE-9B` | Warm-probe HTTP p50 / p95 | Question-level 5-fold CV ECE | When2Call Full (`n=3,652`) |
 |---|---:|---|---:|---|---:|---:|---|
-| **Shardio Decide 1 (27B BF16)** | `48.6 GiB` | `1× H200` | `81.78` | `+8.92 [+6.19, +11.42]` | `37.5 ms` / `40.5 ms` | `0.0113` | `92.03%` (`ECE 0.0166`) |
-| **Shardio Decide 1 FP8 (27B)** | `25.9 GiB` | `1× H200` | `81.62` | `+8.76 [+5.98, +11.29]` | `54.0 ms` / `56.3 ms` | `0.0120` | Not measured |
-| **Shardio Decide 1 Flash (9B BF16)** | `15.6 GiB` | `1× H100 SXM` | `76.55` | `+3.69 [+1.07, +6.26]` | `21.5 ms` / `22.9 ms` | `0.0161` | `89.84%` (`ECE 0.0118`) |
-| **Shardio Decide 1 Flash FP8 (9B)** | `9.2 GiB` | `1× H100 SXM` | `75.88` | `+3.02 [+0.29, +5.68]` | `26.5 ms` / `27.4 ms` | `0.0122` | Not measured |
+| **Shardio Decide 1** | `48.6 GiB` | `1× H200` | `81.78` | `+8.92 [+6.19, +11.42]` | `37.5 ms` / `40.5 ms` | `0.0113` | `92.03%` (`ECE 0.0166`) |
+| **Shardio Decide 1 FP8** | `25.9 GiB` | `1× H200` | `81.62` | `+8.76 [+5.98, +11.29]` | `54.0 ms` / `56.3 ms` | `0.0120` | Not measured |
+| **Shardio Decide 1 Flash** | `15.6 GiB` | `1× H100 SXM` | `76.55` | `+3.69 [+1.07, +6.26]` | `21.5 ms` / `22.9 ms` | `0.0161` | `89.84%` (`ECE 0.0118`) |
+| **Shardio Decide 1 Flash FP8** | `9.2 GiB` | `1× H100 SXM` | `75.88` | `+3.02 [+0.29, +5.68]` | `26.5 ms` / `27.4 ms` | `0.0122` | Not measured |
 
 ### Keystone integration verification
 
