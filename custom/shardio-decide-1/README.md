@@ -112,9 +112,11 @@ Six-suite scores are self-evaluated on H200/H100 GPUs using Artificial Analysis 
 | Model | Backbone weights | Measured GPU | Six-suite score | 95% CI vs `GLiDE-9B` | Warm-probe HTTP p50 / p95 | Question-level 5-fold CV ECE | When2Call Full (`n=3,652`) |
 |---|---:|---|---:|---|---:|---:|---|
 | **Shardio Decide 1** | `48.6 GiB` | `1× H200` | `81.78` | `+8.92 [+6.19, +11.42]` | `37.5 ms` / `40.5 ms` | `0.0113` | `92.03%` (`ECE 0.0166`) |
-| **Shardio Decide 1 FP8** | `25.9 GiB` | `1× H200` | `81.62` | `+8.76 [+5.98, +11.29]` | `54.0 ms` / `56.3 ms` | `0.0120` | Not measured |
+| **Shardio Decide 1 FP8** | `25.9 GiB` | `1× H200` | `81.62` | `+8.76 [+5.98, +11.29]` | `54.0 ms` / `56.3 ms` | `0.0120` | `92.00%` (`ECE 0.0175`)\* |
 | **Shardio Decide 1 Flash** | `15.6 GiB` | `1× H100 SXM` | `76.55` | `+3.69 [+1.07, +6.26]` | `21.5 ms` / `22.9 ms` | `0.0161` | `89.84%` (`ECE 0.0118`) |
-| **Shardio Decide 1 Flash FP8** | `9.2 GiB` | `1× H100 SXM` | `75.88` | `+3.02 [+0.29, +5.68]` | `26.5 ms` / `27.4 ms` | `0.0122` | Not measured |
+| **Shardio Decide 1 Flash FP8** | `9.2 GiB` | `1× H100 SXM` | `75.88` | `+3.02 [+0.29, +5.68]` | `26.5 ms` / `27.4 ms` | `0.0122` | `90.22%` (`ECE 0.0283`)\* |
+
+*\*FP8 When2Call Full (`n=3,652`) evaluated on `1× NVIDIA RTX PRO 6000 Blackwell`.*
 
 ### Keystone integration verification
 
