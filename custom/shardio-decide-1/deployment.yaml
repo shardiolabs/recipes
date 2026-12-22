@@ -1,0 +1,26 @@
+# Shardio Decide 1 (27B BF16) on shardio-decide 0.1.0 (custom engine), 80 GiB GPU class.
+# Non-generative System One decision model (POST /v1/systemone) returning calibrated float64
+# probabilities across noul, choice and score questions in a single forward pass.
+#
+# Prerequisites:
+#   1. Install shardio-decide in a Python 3.12 virtual environment (see README.md).
+#   2. Register the custom engine:
+#        keystone engine add --custom ~/shardio-decide-venv/bin/shardio-decide \
+#          --name shardio-decide \
+#          --manifest custom/shardio-decide-1/manifest.yaml --yes
+#   3. Deploy and start:
+#        keystone deploy model --file custom/shardio-decide-1/deployment.yaml
+#        keystone start deployment shardio-decide-1 --wait
+schema_version: 1
+kind: deployment
+name: shardio-decide-1
+engine: shardio-decide
+model: {hf: shardiolabs/shardio-decide-1@9092e92139205578989a946b8d2c2a2474c1422d}
+# Answers POST /v1/systemone; chat completions are refused with api_mismatch.
+api: decisions
+# Decision models start and stop; they do not park.
+residency: restart_only
+devices: [{id: gpu0}]
+# 48.6 GB BF16 weights plus activations and static CUDA graph capture buffers.
+resources: {gpu: 56GiB, ram: 8GiB}
+timeouts: {initialize: 600s}
