@@ -5,7 +5,7 @@ All-GPU `12 GiB` discrete GPU deployment of **Muse-Glimmer-1.5-30B** using **IST
 By fitting all `52/52` target layers, the DFlash-2 drafter, and `1 × 32k` `Q8_0` KV cache inside **`10.84 GiB` idle / `11.34 GiB` peak VRAM** (`11,100 / 11,614 MiB`, zero CPU offload), this recipe runs **`7.3×–7.9×` faster** than CPU-offloaded `Q4_K` on 12 GiB cards (`112.9 / 96.5 / 114.1 tok/s` across `0.5k / 8k / 30k` vs. `15.5 / 13.2 / 14.4 tok/s`), reaches **`427.2 tok/s` median decode (`457.9` peak)** on code edits, and scores **`30/30` (100%) on Tools-30** and **`96/100` (96.0%) on GSM8K-100**.
 
 > [!NOTE]
-> **12 GiB VRAM headroom & weight sharing:** Measured peak VRAM is **`11.34 GiB`**, which fits a physical 12 GiB GPU (`~11.99 GiB`) but exceeds Keystone's default `8%` `free_reserve` (`11.04 GiB`). On a 12 GiB host, either lower `free_reserve` to `5%` (`11.40 GiB` managed) or trim `context_length` to `16384` if keeping the default reserve. Note also that the `10.23 GiB` target GGUF + `1.53 GiB` drafter GGUF total `11.76 GiB` on disk, yet idle VRAM is only `10.84 GiB` because `llama.cpp`'s `draft-dflash` shares the target model's token embedding and LM-head tensors on GPU rather than loading duplicate copies.
+> **12 GiB VRAM headroom & memory footprint:** Measured peak VRAM is **`11.34 GiB`**, which fits a physical 12 GiB GPU (`~11.99 GiB`) but exceeds Keystone's default `8%` `free_reserve` (`11.04 GiB`). On a 12 GiB host, lower host `free_reserve` to `5%` (`11.40 GiB` managed) so `resources.gpu: 11648MiB` (`11.375 GiB`) is admitted. Note also that while the `10.23 GiB` target GGUF + `1.53 GiB` drafter GGUF total `11.76 GiB` on disk, measured idle VRAM is `10.84 GiB` (expected because `llama.cpp`'s `draft-dflash` shares the target's token embedding / LM-head weights rather than duplicating them on GPU; not separately broken out in the server log).
 
 ## Exact Pins & Hardware
 
@@ -44,7 +44,7 @@ Measured with `shardiolabs-bench` (`temperature=0.0`, `reasoning_effort=low`, `2
 
 | Workload (`C1`) | Aggregate (tok/s) | Decode (tok/s) | Peak Request (tok/s) | TTFT p50 |
 |---|---:|---:|---:|---:|
-| Mixed Workloads (`prompts-workloads.json`, 2 code prompts) | **137.0–141.4** | **141.8–146.6** | `168.2` | `132 ms` |
+| Mixed Workloads (`prompts-workloads.json`, 2 prompts: code & math) | **137.0–141.4** | **141.8–146.6** | `168.2` | `132 ms` |
 | Code Edits (`prompts-code-edits.json`, 2 recorded prompts, spread `397–458`) | **371.2** *(max 394.0)* | **427.2** | **`457.9`** | `297 ms` |
 
 - **Startup:** `~8 s` cold start (`10.84 GiB` idle / `11.34 GiB` peak VRAM).

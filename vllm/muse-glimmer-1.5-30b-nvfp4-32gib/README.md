@@ -83,7 +83,7 @@ Measured on 1× NVIDIA GeForce RTX 5090 `32 GB` with `vLLM 0.36.0rc1.dev627+gcc0
 | `DFlash-2` *(same build @ `C32`/`64k`)* | `dflash` (`k=15`) | **`244.9`** | **`618.0` / `674.5`** (`682.8` pk) | **`984.3`** *(1,185 pk)* | `1,132.9` | `1,350.7` |
 | [`deployment-multiuser.yaml`](deployment-multiuser.yaml) | Plain (no drafter) | `83.5` | — *(not run)* | `679.4` | **`1,345.5`** | **`2,567.3`** (`82/stream`) |
 | [`deployment-suffix.yaml`](deployment-suffix.yaml) | `suffix` (`k=16`, 0 draft VRAM) | `93.8` | `302.8` / `311.9` (`333.2` pk) | `500.6` | `900.9` | — |
-| `ngram` baseline *(0 draft VRAM)* | `ngram` (`k=16`) | `81.2` | `222.5` / `233.6` | `397.0` | `519.5` | — |
+| `ngram` baseline *(0 draft VRAM)* | `ngram` (`k=16`) | `81.2` | `222.5` / `229.5` | `397.0` | `519.5` | — |
 
 - Use [`deployment.yaml`](deployment.yaml) (`DFlash-2`) for **`C1–C8` interactive and coding workloads** (`244.9` C1, `674.5` code-edit decode, `984–1,185` C8 on `0.36.0rc1.dev627`).
 - Use [`deployment-multiuser.yaml`](deployment-multiuser.yaml) for **`C16–C32` multi-user serving** (`2,567.3 tok/s` at `C32`, **+90% faster** than DFlash-2 while keeping `82 tok/s/stream` and `134 ms` TTFT; note `12.06 GiB` KV holds `1.67M` tokens = `25.55×` at `65,536`, so 32 simultaneous full-65k prompts will queue).

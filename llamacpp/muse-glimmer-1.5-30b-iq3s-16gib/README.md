@@ -5,7 +5,7 @@ All-GPU `16 GiB` discrete GPU deployment of **Muse-Glimmer-1.5-30B** using **IST
 By fitting all `52/52` target layers, the DFlash-2 drafter, and `2 × 32k` (`65,536` total) `Q8_0` KV cache inside **`13.44 GiB` idle / `13.95 GiB` peak VRAM** (`13,764 / 14,280 MiB`, zero CPU offload — fitting comfortably inside Keystone's default `14.72 GiB` managed budget on 16 GiB cards), this recipe runs **`3.7×–3.9×` faster** than CPU-offloaded `Q4_K` on 16 GiB cards (`137.2 / 104.7 / 110.6 tok/s` across `0.5k / 8k / 30k` vs. `35.2 / 28.6 / 28.2 tok/s`), hits **`207.8 tok/s` median (`247.5` peak round) at `C2`** (`5.9×` higher median than `35.3 tok/s`, noting the `Q4_K` baseline used `prompts.json` at `256` tokens while this run used `prompts-workloads.json` at `512` tokens), reaches **`546.0 tok/s` decode (`604.7` peak)** on code edits, and scores **`30/30` (100%) on Tools-30** and **`96/100` (96.0%) on GSM8K-100**.
 
 > [!NOTE]
-> **Weight sharing:** The `12.52 GiB` target GGUF + `1.53 GiB` drafter GGUF total `14.05 GiB` on disk, yet idle VRAM is only `13.44 GiB` because `llama.cpp`'s `draft-dflash` shares the target model's token embedding and LM-head tensors on GPU rather than loading duplicate copies.
+> **Memory footprint:** While the `12.52 GiB` target GGUF + `1.53 GiB` drafter GGUF total `14.05 GiB` on disk, measured idle VRAM is `13.44 GiB` (expected because `llama.cpp`'s `draft-dflash` shares the target's token embedding / LM-head weights rather than duplicating them on GPU; not separately broken out in the server log).
 
 ## Exact Pins & Hardware
 
