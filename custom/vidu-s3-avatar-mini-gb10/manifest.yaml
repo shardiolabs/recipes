@@ -1,0 +1,22 @@
+kind: custom_engine
+schema_version: 1
+api: videos
+inputs: [text, image, audio]
+max_concurrent_jobs: 1
+version: "0.1.0"
+args: [--host, "{host}", --port, "{port}", --model-dir, "{model_dir}", --model, "{served_name}"]
+health: /health
+idle:
+  url: /idle
+  json: [busy, active_jobs]
+env:
+  # Per-launch API key injected by Keystone, kept out of argv.
+  VIDEO_API_KEY: "{api_key}"
+  # Edit these two paths to match your Vidu-S3 checkout and virtual environment (see README.md).
+  VIDU_REPO_DIR: /opt/vidu-s3/Vidu-S3
+  VIDU_PYTHON: /opt/vidu-s3/venv/bin/python
+  # GB10 (SM121) uses PyTorch SDPA; switch to flash_attn on GPUs with flash-attn installed.
+  VIDU_ATTENTION_BACKEND: sdpa
+  VIDU_VARIANT: mini
+  VIDU_RESOLUTION: "512"
+  VIDU_GEMM_BACKEND: int8
