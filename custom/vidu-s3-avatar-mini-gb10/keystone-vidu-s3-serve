@@ -177,6 +177,92 @@ def parse_request_body(
     raise ValueError(f"unsupported Content-Type: {content_type}")
 
 
+def _probe_audio_duration(path: Path) -> Optional[float]:
+    ffprobe = shutil.which("ffprobe")
+    if not ffprobe:
+        return None
+    try:
+        res = subprocess.run(
+            [
+                ffprobe,
+                "-v",
+                "error",
+                "-show_entries",
+                "format=duration",
+                "-of",
+                "default=noprint_wrappers=1:nokey=1",
+                str(path),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=True,
+        )
+        val = float(res.stdout.strip())
+        return val if val > 0 else None
+    except Exception:
+        return None
+
+
+def _prepare_audio_wav(raw_path: Path, out_wav: Path, requested_duration: Optional[float]) -> float:
+    """Normalize uploaded audio (mp3/wav/m4a/ogg) to 48 kHz PCM WAV and pad if shorter than duration."""
+    ffmpeg = shutil.which("ffmpeg")
+    probed = _probe_audio_duration(raw_path)
+    if requested_duration is not None:
+        duration = requested_duration
+    elif probed is not None:
+        # Default to the clip's duration (at least 2.0 s, capped at 60.0 s).
+        duration = min(60.0, max(2.0, round(probed, 2)))
+    else:
+        duration = 2.0
+
+    if not ffmpeg:
+        shutil.copyfile(raw_path, out_wav)
+        return duration
+
+    # Add a 0.15 s pad margin so round(48000 * duration) never exceeds sample count.
+    pad_dur = duration + 0.15
+    cmd = [
+        ffmpeg,
+        "-y",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-i",
+        str(raw_path),
+        "-ar",
+        "48000",
+        "-ac",
+        "1",
+        "-af",
+        f"apad=whole_dur={pad_dur:.3f}",
+        "-t",
+        f"{pad_dur:.3f}",
+        "-c:a",
+        "pcm_s16le",
+        str(out_wav),
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+    if res.returncode != 0 or not out_wav.is_file() or out_wav.stat().st_size == 0:
+        raise ValueError(f"could not decode audio input: {res.stderr.strip() or f'ffmpeg rc={res.returncode}'}")
+    return duration
+
+
+def _extract_error_summary(log_path: Path, rc: int) -> str:
+    try:
+        text = log_path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return f"vidu inference exited with rc={rc}"
+    # Prefer the rank0 Python exception over torchrun's boilerplate summary footer.
+    for line in reversed(text.splitlines()):
+        stripped = line.strip()
+        if stripped.startswith("[rank0]:") and any(
+            tok in stripped for tok in ("Error:", "Exception:", "AssertionError")
+        ):
+            return f"vidu inference failed (rc={rc}): {stripped}"
+    return f"vidu inference exited with rc={rc}: {text[-400:].strip()}"
+
+
 def run_job(
     state: EngineState,
     job: Job,
@@ -264,13 +350,8 @@ def run_job(
                 job.status = "completed"
                 job.progress = 100
             else:
-                tail = ""
-                try:
-                    tail = log_path.read_text(encoding="utf-8", errors="replace")[-400:]
-                except OSError:
-                    pass
                 job.status = "failed"
-                job.error = {"message": f"vidu inference exited with rc={rc}: {tail.strip()}"}
+                job.error = {"message": _extract_error_summary(log_path, rc)}
     except Exception as exc:
         with state.lock:
             job.proc = None
@@ -380,20 +461,31 @@ def make_handler(state: EngineState):
             prompt = str(fields.get("prompt") or "").strip()
             if not prompt:
                 prompt = os.environ.get("VIDU_DEFAULT_PROMPT", DEFAULT_PROMPT).strip() or DEFAULT_PROMPT
-            try:
-                duration = float(fields.get("seconds") or fields.get("duration") or 2.0)
-            except (TypeError, ValueError):
-                duration = 2.0
-            if duration <= 0 or duration > 60:
-                self.send_json(400, {"error": {"message": "duration must be between 0 and 60 seconds"}})
-                return
+            raw_dur = fields.get("seconds") or fields.get("duration")
+            requested_duration: Optional[float] = None
+            if raw_dur not in (None, ""):
+                try:
+                    requested_duration = float(raw_dur)
+                except (TypeError, ValueError):
+                    self.send_json(400, {"error": {"message": "seconds must be a positive number"}})
+                    return
+                if requested_duration <= 0 or requested_duration > 60:
+                    self.send_json(400, {"error": {"message": "duration must be between 0 and 60 seconds"}})
+                    return
 
             job_id = f"vidu_{uuid.uuid4().hex[:16]}"
             workdir = Path(tempfile.mkdtemp(prefix=f"{job_id}-"))
             img_path = workdir / "input_image.png"
+            raw_aud_path = workdir / "input_audio_raw"
             aud_path = workdir / "input_audio.wav"
             img_path.write_bytes(img_bytes)
-            aud_path.write_bytes(aud_bytes)
+            raw_aud_path.write_bytes(aud_bytes)
+            try:
+                duration = _prepare_audio_wav(raw_aud_path, aud_path, requested_duration)
+            except ValueError as exc:
+                shutil.rmtree(workdir, ignore_errors=True)
+                self.send_json(400, {"error": {"message": str(exc)}})
+                return
 
             job = Job(job_id, workdir)
             with state.lock:
