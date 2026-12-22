@@ -300,18 +300,21 @@ class EngineState:
         )
         t_out.start()
         t_err.start()
+        helper_cleaned = False
         try:
             rc = proc.wait(timeout=timeout)
+            helper_cleaned = True
         except subprocess.TimeoutExpired:
-            _terminate_tree(proc, timeout=1.0)
+            helper_cleaned = _terminate_tree(proc, timeout=1.0)
             t_out.join(timeout=1.0)
             t_err.join(timeout=1.0)
             raise
         finally:
-            with self.lock:
-                self.prep_procs.discard(proc)
-                if job is not None and job.prep_proc is proc:
-                    job.prep_proc = None
+            if helper_cleaned:
+                with self.lock:
+                    self.prep_procs.discard(proc)
+                    if job is not None and job.prep_proc is proc:
+                        job.prep_proc = None
         t_out.join(timeout=2.0)
         t_err.join(timeout=2.0)
         stdout = (out_buf[0] if out_buf else b"").decode("utf-8", errors="replace")
