@@ -107,7 +107,7 @@ HTTP 400
 
 ### Hopper evaluation and warm-probe latency (measured directly on `shardio-decide --cuda-graphs`)
 
-Local six-suite scores use Artificial Analysis Decision Index v2.1 weights (`aa_v21_proxy`; **Shardio has no official AA score**). Paired 95% CIs use 5,000 item-weighted cluster draws (`seed=42`). Latencies below are 30-repeat warm HTTP probe p50 / p95 (`max_drift: 0.0` across repeats); longer requests take more (for example, `115.2 ms` p50 / `235.0 ms` p95 on the 100-row `When2Call` HTTP panel for 27B BF16 on H200). FP8 reduces backbone weight storage (`-46.6%` on 27B, `-41.0%` on 9B) and ran slower than BF16 in our Hopper measurements.
+Local six-suite scores use Artificial Analysis Decision Index v2.1 weights (`aa_v21_proxy`; **Shardio has no official AA score**). Paired 95% CIs use 5,000 item-weighted cluster draws (`seed=42`). Latencies below are 30-repeat warm HTTP probe p50 / p95 (`max_drift: 0.0` across repeats); longer requests take more (for example, `115.2` / `235.0 ms` BF16 and `126.9` / `245.6 ms` FP8 on 100-row single-question `When2Call`, and `150.6` / `283.9 ms` BF16 and `162.0` / `300.8 ms` FP8 on 120-request multi-question `Typed Decisions` on 27B). FP8 reduces backbone weight storage (`-46.6%` on 27B, `-41.2%` on 9B) and ran slower than BF16 under our current Triton W8A8 serving kernel.
 
 | Model | Backbone weights | Measured GPU | Six-suite score | 95% CI vs `GLiDE-9B` | Warm-probe HTTP p50 / p95 | Question-level 5-fold CV ECE | When2Call Full (`n=3,652`) |
 |---|---:|---|---:|---|---:|---:|---|
