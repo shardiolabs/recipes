@@ -51,8 +51,9 @@ from typing import Any, BinaryIO, Dict, List, Optional, Set, Tuple
 DEFAULT_PROMPT = "A presenter speaking naturally to the camera with subtle head movement and studio lighting."
 DEFAULT_MAX_REQUEST_BYTES = 64 * 1024 * 1024
 MAX_RETAINED_TERMINAL_JOBS = 64
+MAX_RETAINED_COMPLETED_JOBS = 16
 MAX_DIAG_READ_BYTES = 65536
-MAX_CLIENT_ERROR_LEN = 200
+MAX_SUBPROCESS_CAPTURE_BYTES = 8192
 REQUEST_READ_TIMEOUT_SECS = 30.0
 ALLOWED_AUDIO_FORMATS: Set[str] = {
     "wav",
@@ -64,17 +65,7 @@ ALLOWED_AUDIO_FORMATS: Set[str] = {
     "mov,mp4,m4a,3gp,3g2,mj2",
     "matroska,webm",
 }
-_PATH_RE = re.compile(r"(?:/[A-Za-z0-9._-]+){2,}")
-
-
-def _sanitize_client_error(raw: str, fallback: str) -> str:
-    cleaned = _PATH_RE.sub("<path>", raw)
-    cleaned = " ".join(cleaned.split()).strip()
-    if not cleaned:
-        return fallback
-    if len(cleaned) > MAX_CLIENT_ERROR_LEN:
-        return cleaned[: MAX_CLIENT_ERROR_LEN - 3] + "..."
-    return cleaned
+_RANK0_EXC_RE = re.compile(r"^\[rank0\]:\s*([A-Za-z_][A-Za-z0-9_.]*(?:Error|Exception))\b")
 
 
 def _read_proc_stat(pid: int) -> Optional[Tuple[int, int]]:
@@ -131,19 +122,25 @@ def _collect_tree_identities(root_pid: int) -> Dict[int, int]:
     return result
 
 
-def _terminate_tree(proc: subprocess.Popen, timeout: float = 3.0) -> bool:
+def _terminate_tree(
+    proc: subprocess.Popen,
+    tracked: Optional[Dict[int, int]] = None,
+    timeout: float = 3.0,
+) -> bool:
     """Terminate launcher and identity-verified descendants; return True only when verified gone."""
-    tracked: Dict[int, int] = _collect_tree_identities(proc.pid)
-    if not tracked and proc.poll() is not None:
-        return True
+    identities: Dict[int, int] = tracked if tracked is not None else {}
 
     def _refresh() -> None:
         for pid, st in _collect_tree_identities(proc.pid).items():
-            tracked.setdefault(pid, st)
+            identities.setdefault(pid, st)
 
     def _alive_tracked() -> List[Tuple[int, int]]:
         _refresh()
-        return [(pid, st) for pid, st in tracked.items() if _is_pid_identity_alive(pid, st)]
+        return [(pid, st) for pid, st in identities.items() if _is_pid_identity_alive(pid, st)]
+
+    _refresh()
+    if not identities and proc.poll() is not None:
+        return True
 
     # Phase 1: SIGTERM every tracked identity-verified process.
     for pid, st in _alive_tracked():
@@ -194,6 +191,27 @@ def _cleanup_scratch_files(workdir: Path, keep_output: bool) -> None:
             pass
 
 
+def _read_bounded_stream(stream: Optional[BinaryIO], limit: int, out: List[bytes]) -> None:
+    if stream is None:
+        return
+    collected = bytearray()
+    try:
+        while True:
+            chunk = stream.read(4096)
+            if not chunk:
+                break
+            if len(collected) < limit:
+                collected.extend(chunk[: limit - len(collected)])
+    except OSError:
+        pass
+    finally:
+        try:
+            stream.close()
+        except OSError:
+            pass
+    out.append(bytes(collected))
+
+
 class Job:
     def __init__(self, job_id: str, workdir: Path) -> None:
         self.id = job_id
@@ -203,9 +221,12 @@ class Job:
         self.error: Optional[Dict[str, str]] = None
         self.output_path = workdir / "output.mp4"
         self.proc: Optional[subprocess.Popen] = None
+        self.tracked_pids: Dict[int, int] = {}
         self.thread: Optional[threading.Thread] = None
         self.cancelled = False
+        self.cleanup_verified = False
         self.launch_lock = threading.Lock()
+        self.cancel_lock = threading.Lock()
         self.done_event = threading.Event()
         self.created_at = time.monotonic()
 
@@ -232,6 +253,7 @@ class EngineState:
         self.max_request_bytes = max_request_bytes
         self.lock = threading.Lock()
         self.jobs: Dict[str, Job] = {}
+        self.prep_procs: Set[subprocess.Popen] = set()
         self.shutting_down = False
         self._shutdown_done = False
 
@@ -247,15 +269,79 @@ class EngineState:
         token = header_value[7:].strip()
         return hmac.compare_digest(token.encode("utf-8"), self.api_key.encode("utf-8"))
 
-    def prune_terminal_locked(self) -> None:
-        terminal = [
-            j for j in self.jobs.values() if j.status in ("failed", "cancelled")
-        ]
-        if len(terminal) <= MAX_RETAINED_TERMINAL_JOBS:
-            return
-        terminal.sort(key=lambda j: j.created_at)
-        for old in terminal[: len(terminal) - MAX_RETAINED_TERMINAL_JOBS]:
-            self.jobs.pop(old.id, None)
+    def run_bounded_helper(self, cmd: List[str], timeout: float) -> Tuple[int, str, str]:
+        """Run an ffmpeg/ffprobe helper tracked by shutdown_all with bounded stdout/stderr."""
+        with self.lock:
+            if self.shutting_down:
+                raise RuntimeError("engine is shutting down")
+            proc = subprocess.Popen(
+                cmd,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+            )
+            self.prep_procs.add(proc)
+        out_buf: List[bytes] = []
+        err_buf: List[bytes] = []
+        t_out = threading.Thread(
+            target=_read_bounded_stream,
+            args=(proc.stdout, MAX_SUBPROCESS_CAPTURE_BYTES, out_buf),
+            daemon=True,
+        )
+        t_err = threading.Thread(
+            target=_read_bounded_stream,
+            args=(proc.stderr, MAX_SUBPROCESS_CAPTURE_BYTES, err_buf),
+            daemon=True,
+        )
+        t_out.start()
+        t_err.start()
+        try:
+            rc = proc.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            _terminate_tree(proc, timeout=1.0)
+            t_out.join(timeout=1.0)
+            t_err.join(timeout=1.0)
+            raise
+        finally:
+            with self.lock:
+                self.prep_procs.discard(proc)
+        t_out.join(timeout=2.0)
+        t_err.join(timeout=2.0)
+        stdout = (out_buf[0] if out_buf else b"").decode("utf-8", errors="replace")
+        stderr = (err_buf[0] if err_buf else b"").decode("utf-8", errors="replace")
+        return rc, stdout, stderr
+
+    def prune_retained_locked(self) -> List[Path]:
+        """Cap retained failed/cancelled metadata and completed artifacts; return workdirs to unlink."""
+        to_remove: List[Path] = []
+        terminal = [j for j in self.jobs.values() if j.status in ("failed", "cancelled")]
+        if len(terminal) > MAX_RETAINED_TERMINAL_JOBS:
+            terminal.sort(key=lambda j: j.created_at)
+            for old in terminal[: len(terminal) - MAX_RETAINED_TERMINAL_JOBS]:
+                self.jobs.pop(old.id, None)
+                to_remove.append(old.workdir)
+
+        completed = [j for j in self.jobs.values() if j.status == "completed"]
+        if len(completed) > MAX_RETAINED_COMPLETED_JOBS:
+            completed.sort(key=lambda j: j.created_at)
+            for old in completed[: len(completed) - MAX_RETAINED_COMPLETED_JOBS]:
+                self.jobs.pop(old.id, None)
+                to_remove.append(old.workdir)
+        return to_remove
+
+    def verify_cancel_job(self, job: Job, timeout: float = 3.0) -> bool:
+        """Single owner for verifying process-tree termination of a cancelled job."""
+        with job.cancel_lock:
+            with job.launch_lock:
+                proc = job.proc
+                tracked = job.tracked_pids
+            if proc is None:
+                job.cleanup_verified = True
+                return True
+            cleaned = _terminate_tree(proc, tracked=tracked, timeout=timeout)
+            if cleaned:
+                job.cleanup_verified = True
+            return cleaned
 
     def shutdown_all(self) -> None:
         with self.lock:
@@ -263,22 +349,39 @@ class EngineState:
                 return
             self.shutting_down = True
             jobs = list(self.jobs.values())
+            prep = list(self.prep_procs)
             for job in jobs:
                 job.cancelled = True
                 if job.status in ("queued", "in_progress"):
                     job.status = "cancelling"
-        # Terminate processes and wait for workers outside state.lock.
+
+        for p in prep:
+            _terminate_tree(p, timeout=2.0)
+
+        cleaned_ids: List[str] = []
+        cleaned_dirs: List[Path] = []
+        all_clean = True
         for job in jobs:
-            with job.launch_lock:
-                proc = job.proc
-            if proc is not None:
-                _terminate_tree(proc, timeout=3.0)
+            tree_ok = self.verify_cancel_job(job, timeout=3.0)
+            thread_ok = True
             if job.thread is not None and job.thread.is_alive():
                 job.thread.join(timeout=8.0)
-            shutil.rmtree(job.workdir, ignore_errors=True)
+                thread_ok = not job.thread.is_alive()
+            if tree_ok and thread_ok:
+                cleaned_ids.append(job.id)
+                cleaned_dirs.append(job.workdir)
+            else:
+                all_clean = False
+                sys.stderr.write(f"[vidu-s3] shutdown could not verify cleanup for {job.id}\n")
+                sys.stderr.flush()
+
+        for d in cleaned_dirs:
+            shutil.rmtree(d, ignore_errors=True)
         with self.lock:
-            self.jobs.clear()
-            self._shutdown_done = True
+            for jid in cleaned_ids:
+                self.jobs.pop(jid, None)
+            if all_clean:
+                self._shutdown_done = True
 
 
 def decode_data_or_b64(val: str) -> bytes:
@@ -330,18 +433,18 @@ def parse_requested_duration(fields: Dict[str, Any]) -> Optional[float]:
         raise ValueError("seconds must be a finite number between 0 and 60")
     try:
         val = float(raw_dur)
-    except (TypeError, ValueError) as exc:
+    except (TypeError, ValueError, OverflowError) as exc:
         raise ValueError("seconds must be a finite number between 0 and 60") from exc
     if not math.isfinite(val) or val <= 0.0 or val > 60.0:
         raise ValueError("seconds must be a finite number between 0 and 60")
     return val
 
 
-def _probe_audio(ffprobe_exe: str, path: Path) -> Tuple[str, Optional[float]]:
+def _probe_audio(state: EngineState, path: Path) -> Tuple[str, Optional[float]]:
     try:
-        res = subprocess.run(
+        rc, stdout, _stderr = state.run_bounded_helper(
             [
-                ffprobe_exe,
+                state.ffprobe_exe,
                 "-v",
                 "error",
                 "-protocol_whitelist",
@@ -352,12 +455,11 @@ def _probe_audio(ffprobe_exe: str, path: Path) -> Tuple[str, Optional[float]]:
                 "json",
                 str(path),
             ],
-            capture_output=True,
-            text=True,
-            timeout=10,
-            check=True,
+            timeout=10.0,
         )
-        doc = json.loads(res.stdout)
+        if rc != 0:
+            raise ValueError("could not inspect audio input")
+        doc = json.loads(stdout)
         fmt_obj = doc.get("format") or {}
         fmt_name = str(fmt_obj.get("format_name") or "").strip().lower()
         dur_raw = fmt_obj.get("duration")
@@ -369,19 +471,20 @@ def _probe_audio(ffprobe_exe: str, path: Path) -> Tuple[str, Optional[float]]:
         return fmt_name, dur
     except subprocess.TimeoutExpired as exc:
         raise ValueError("timed out probing audio input") from exc
+    except ValueError:
+        raise
     except Exception as exc:
         raise ValueError("could not inspect audio input") from exc
 
 
 def _prepare_audio_wav(
-    ffmpeg_exe: str,
-    ffprobe_exe: str,
+    state: EngineState,
     raw_path: Path,
     out_wav: Path,
     requested_duration: Optional[float],
 ) -> float:
     """Validate and normalize uploaded audio to 48 kHz mono 16-bit PCM WAV with verified sample count."""
-    fmt_name, probed = _probe_audio(ffprobe_exe, raw_path)
+    fmt_name, probed = _probe_audio(state, raw_path)
     if fmt_name not in ALLOWED_AUDIO_FORMATS:
         raise ValueError("unsupported audio container format")
 
@@ -395,7 +498,7 @@ def _prepare_audio_wav(
     # Add a 0.15 s pad margin so round(48000 * duration) never exceeds sample count.
     pad_dur = duration + 0.15
     cmd = [
-        ffmpeg_exe,
+        state.ffmpeg_exe,
         "-nostdin",
         "-y",
         "-hide_banner",
@@ -423,17 +526,15 @@ def _prepare_audio_wav(
         str(out_wav),
     ]
     try:
-        res = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+        rc, _stdout, stderr = state.run_bounded_helper(cmd, timeout=30.0)
     except subprocess.TimeoutExpired as exc:
         raise ValueError("timed out decoding audio input") from exc
-    if res.returncode != 0 or not out_wav.is_file() or out_wav.stat().st_size == 0:
-        diag = res.stderr[:4096].strip()
-        if diag:
-            sys.stderr.write(f"[vidu-s3] ffmpeg decode error: {diag}\n")
+    if rc != 0 or not out_wav.is_file() or out_wav.stat().st_size == 0:
+        if stderr.strip():
+            sys.stderr.write(f"[vidu-s3] ffmpeg decode error: {stderr.strip()}\n")
             sys.stderr.flush()
-        raise ValueError(f"could not decode audio input (ffmpeg exit {res.returncode})")
+        raise ValueError(f"could not decode audio input (ffmpeg exit {rc})")
 
-    # Verify normalized WAV properties and sample count.
     try:
         with wave.open(str(out_wav), "rb") as wf:
             rate = wf.getframerate()
@@ -450,6 +551,7 @@ def _prepare_audio_wav(
 
 
 def _extract_error_summary(log_path: Path, rc: int) -> str:
+    """Log bounded details to private stderr and return only a safe closed summary to callers."""
     try:
         with open(log_path, "rb") as f:
             f.seek(0, os.SEEK_END)
@@ -457,22 +559,15 @@ def _extract_error_summary(log_path: Path, rc: int) -> str:
             f.seek(max(0, size - MAX_DIAG_READ_BYTES), os.SEEK_SET)
             text = f.read(MAX_DIAG_READ_BYTES).decode("utf-8", errors="replace")
     except OSError:
-        return f"vidu inference exited with rc={rc}"
-    # Log the tail privately to stderr for operator troubleshooting.
+        return f"vidu inference failed (rc={rc})"
     tail = text[-1000:].strip()
     if tail:
         sys.stderr.write(f"[vidu-s3] render failed (rc={rc}): {tail}\n")
         sys.stderr.flush()
-    # Return a sanitized, bounded error message to Keystone.
     for line in reversed(text.splitlines()):
-        stripped = line.strip()
-        if stripped.startswith("[rank0]:") and any(
-            tok in stripped for tok in ("Error:", "Exception:", "AssertionError")
-        ):
-            return _sanitize_client_error(
-                f"vidu inference failed (rc={rc}): {stripped}",
-                f"vidu inference failed (rc={rc})",
-            )
+        m = _RANK0_EXC_RE.match(line.strip())
+        if m:
+            return f"vidu inference failed (rc={rc}, {m.group(1)})"
     return f"vidu inference failed (rc={rc})"
 
 
@@ -485,9 +580,11 @@ def run_job(
     aud_path: Path,
 ) -> None:
     completed_ok = False
+    evicted_dirs: List[Path] = []
     try:
         with state.lock:
             if job.cancelled or state.shutting_down:
+                job.cleanup_verified = True
                 job.status = "cancelled"
                 return
             job.status = "in_progress"
@@ -538,6 +635,7 @@ def run_job(
             with job.launch_lock:
                 with state.lock:
                     if job.cancelled or state.shutting_down:
+                        job.cleanup_verified = True
                         job.status = "cancelled"
                         return
                 # Keep child inside Keystone's process group (never start_new_session).
@@ -550,12 +648,15 @@ def run_job(
                 )
                 with state.lock:
                     job.proc = proc
+                    job.tracked_pids.update(_collect_tree_identities(proc.pid))
                     cancelled_now = job.cancelled or state.shutting_down
+
             if cancelled_now:
-                _terminate_tree(proc, timeout=3.0)
+                state.verify_cancel_job(job, timeout=3.0)
 
             start = time.monotonic()
             while proc.poll() is None:
+                job.tracked_pids.update(_collect_tree_identities(proc.pid))
                 elapsed = time.monotonic() - start
                 est = min(95, 10 + int((elapsed / max(30.0, duration * 45.0)) * 85))
                 with state.lock:
@@ -564,33 +665,54 @@ def run_job(
                 time.sleep(0.5)
             rc = proc.wait()
 
+        # If cancelled, NEVER release the slot or publish `cancelled` until
+        # descendant cleanup is verified via verify_cancel_job.
+        if job.cancelled or state.shutting_down:
+            verified = state.verify_cancel_job(job, timeout=3.0)
+            with state.lock:
+                if verified:
+                    job.proc = None
+                    job.status = "cancelled"
+                    evicted_dirs = state.prune_retained_locked()
+                else:
+                    job.status = "cancelling"
+            return
+
         with state.lock:
             job.proc = None
-            if job.cancelled or state.shutting_down:
-                job.status = "cancelled"
-            elif rc == 0 and job.output_path.is_file() and job.output_path.stat().st_size > 0:
+            if rc == 0 and job.output_path.is_file() and job.output_path.stat().st_size > 0:
                 job.status = "completed"
                 job.progress = 100
                 completed_ok = True
             else:
                 job.status = "failed"
                 job.error = {"message": _extract_error_summary(log_path, rc)}
-            state.prune_terminal_locked()
+            evicted_dirs = state.prune_retained_locked()
     except Exception as exc:
         sys.stderr.write(f"[vidu-s3] unexpected render error for {job.id}: {exc}\n")
         sys.stderr.flush()
-        with state.lock:
-            job.proc = None
-            if job.cancelled or state.shutting_down:
-                job.status = "cancelled"
-            else:
+        if job.cancelled or state.shutting_down:
+            verified = state.verify_cancel_job(job, timeout=3.0)
+            with state.lock:
+                if verified:
+                    job.proc = None
+                    job.status = "cancelled"
+                    evicted_dirs = state.prune_retained_locked()
+                else:
+                    job.status = "cancelling"
+        else:
+            with state.lock:
+                job.proc = None
                 job.status = "failed"
-                job.error = {
-                    "message": _sanitize_client_error(str(exc), "video generation failed")
-                }
-            state.prune_terminal_locked()
+                job.error = {"message": f"video generation failed ({type(exc).__name__})"}
+                evicted_dirs = state.prune_retained_locked()
     finally:
-        _cleanup_scratch_files(job.workdir, keep_output=completed_ok)
+        # Keep workdir untouched only when cancellation cleanup failed so DELETE
+        # retains full ownership, or keep only output.mp4 when completed.
+        if job.status != "cancelling":
+            _cleanup_scratch_files(job.workdir, keep_output=completed_ok)
+        for evicted in evicted_dirs:
+            shutil.rmtree(evicted, ignore_errors=True)
         job.done_event.set()
 
 
@@ -729,11 +851,16 @@ def make_handler(state: EngineState):
             content_type = self.headers.get("Content-Type") or "application/json"
             try:
                 fields, img_bytes, aud_bytes = parse_request_body(content_type, body)
-            except Exception as exc:
-                self.send_json(
-                    400,
-                    {"error": {"message": _sanitize_client_error(str(exc), "invalid request body")}},
+            except ValueError as exc:
+                msg = (
+                    "unsupported Content-Type"
+                    if "Content-Type" in str(exc)
+                    else "invalid request body"
                 )
+                self.send_json(400, {"error": {"message": msg}})
+                return
+            except Exception:
+                self.send_json(400, {"error": {"message": "invalid request body"}})
                 return
 
             if not img_bytes or not aud_bytes:
@@ -772,9 +899,7 @@ def make_handler(state: EngineState):
             try:
                 img_path.write_bytes(img_bytes)
                 raw_aud_path.write_bytes(aud_bytes)
-                duration = _prepare_audio_wav(
-                    state.ffmpeg_exe, state.ffprobe_exe, raw_aud_path, aud_path, requested_duration
-                )
+                duration = _prepare_audio_wav(state, raw_aud_path, aud_path, requested_duration)
                 raw_aud_path.unlink(missing_ok=True)
             except ValueError as exc:
                 with state.lock:
@@ -803,7 +928,16 @@ def make_handler(state: EngineState):
                     daemon=True,
                 )
                 job.thread = thread
-            thread.start()
+            try:
+                thread.start()
+            except Exception as exc:
+                sys.stderr.write(f"[vidu-s3] failed to start worker thread for {job_id}: {exc}\n")
+                sys.stderr.flush()
+                with state.lock:
+                    state.jobs.pop(job_id, None)
+                shutil.rmtree(workdir, ignore_errors=True)
+                self.send_json(500, {"error": {"message": "failed to start video worker"}})
+                return
             self.send_json(202, {"id": job.id, "status": "queued", "progress": 0})
 
         def do_DELETE(self) -> None:
@@ -825,17 +959,18 @@ def make_handler(state: EngineState):
                 if was_active:
                     job.status = "cancelling"
 
-            # Keep job busy until launch synchronizes, descendants exit, and worker finishes.
-            cleaned = True
+            # Keep job in `cancelling` (busy) until process tree and worker thread
+            # are both verified gone. A repeated DELETE also re-verifies.
             if was_active:
-                with job.launch_lock:
-                    proc = job.proc
-                if proc is not None:
-                    cleaned = _terminate_tree(proc, timeout=3.0)
+                cleaned = state.verify_cancel_job(job, timeout=3.0)
                 if job.thread is not None:
                     done = job.done_event.wait(timeout=10.0)
                     cleaned = cleaned and done
+                if cleaned:
+                    cleaned = state.verify_cancel_job(job, timeout=1.0)
                 if not cleaned:
+                    with state.lock:
+                        job.status = "cancelling"
                     self.send_json(
                         500,
                         {"error": {"message": "could not verify video worker cleanup"}},
