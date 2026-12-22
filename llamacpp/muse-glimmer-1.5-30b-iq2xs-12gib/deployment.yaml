@@ -1,0 +1,63 @@
+# Muse-Glimmer-1.5-30B GSQ-RCO IQ2_XS + DFlash-2 + Chained N-Gram on llama.cpp (12 GiB GPU, All-GPU)
+#
+# All 52 layers + GPU-resident DFlash-2 + 1x32k Q8_0 KV fit inside 10.84 GiB idle VRAM
+# (no CPU layer offload), delivering 7.3-7.9x faster decode than CPU-offloaded Q4_K on 12 GiB cards.
+#
+# Measured on 1x NVIDIA GeForce RTX 5090 (2026-12-22, llama.cpp 1.2.0-dev e251ff1, projected 12 GiB fit):
+#   - 10.84 GiB idle VRAM (11,100 MiB), 8 s start
+#   - 112.9 / 96.5 / 114.1 tok/s across 0.5k / 8k / 30k context (7.38 s 30k TTFT)
+#   - 137.0-141.4 tok/s C1 Chat+Code (168.2 peak); 371.2 agg / 427.2 decode / 457.9 peak Code Edits
+#   - Tools-30: 30/30 (100%), GSM8K-100: 96/100 (96.0%), 5/5 extended tool probes, 99.73% prefix cache (7.02x)
+#
+# Prerequisites:
+#   1. Download the pinned DFlash-2 GGUF drafter:
+#        hf download ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF dflash-Muse-Glimmer-1.5-30B-Q4_K.gguf \
+#          --revision d332e319c585a31e6fc90b5631b93f625c5537e7 --local-dir /home/me/drafters
+#   2. Register llama-server (1.2.0-dev e251ff1 or newer):
+#        keystone engine add /path/to/llama-server --name llamacpp \
+#          --approve-option=--spec-draft-model --approve-path /home/me/drafters
+#   3. Deploy (replace /home/me/drafters below with your local drafter path):
+#        keystone deploy model --file llamacpp/muse-glimmer-1.5-30b-iq2xs-12gib/deployment.yaml --activate --wait
+schema_version: 1
+kind: deployment
+name: muse-glimmer-15-30b-iq2xs-12gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF
+    revision: d332e319c585a31e6fc90b5631b93f625c5537e7
+    files:
+      - Muse-Glimmer-1.5-30B-GSQ-RCO-IQ2_XS.gguf
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 12GiB, ram: 8GiB}
+timeouts: {initialize: 600s}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 1
+  kv_cache_dtype: q8_0
+  llamacpp:
+    gguf_file: Muse-Glimmer-1.5-30B-GSQ-RCO-IQ2_XS.gguf
+    n_gpu_layers: 999
+  accept_extra_args: true
+  extra_args:
+    - --spec-type
+    - ngram-mod,draft-dflash
+    - --spec-draft-model
+    - /home/me/drafters/dflash-Muse-Glimmer-1.5-30B-Q4_K.gguf
+    - --spec-draft-n-max
+    - "15"
+    - --spec-draft-ngl
+    - "999"
+    - --spec-ngram-mod-n-match
+    - "12"
+    - --spec-ngram-mod-n-min
+    - "16"
+    - --spec-ngram-mod-n-max
+    - "64"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto

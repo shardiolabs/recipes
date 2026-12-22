@@ -73,3 +73,17 @@ Measured through Keystone `0.5.0` with `shardiolabs-bench 0.3.1` (`temperature=0
 ![Concurrency aggregate throughput](bench/charts/concurrency-aggregate_tps.png)
 
 See [comparisons/muse-glimmer-1.5-30b-tiers-rtx5090](../../comparisons/muse-glimmer-1.5-30b-tiers-rtx5090/) for the full 32 GiB head-to-head against `llama.cpp` and SGLang.
+
+## Companions: High-Concurrency Multi-User (`C16–C32`) & Zero-Drafter Suffix Decoding
+
+Measured on 1× NVIDIA GeForce RTX 5090 `32 GB` with `vLLM 0.36.0rc1.dev627+gcc0e064c8` (`nvfp4_swa_fp8` KV, unified `muse` parser, `2026-12-22`):
+
+| Companion | Speculator | Chat+Code `C1` | Code Edits `C1` (agg / decode) | `C8` agg | `C16` agg | `C32` agg |
+|---|---|---:|---:|---:|---:|---:|
+| [`deployment.yaml`](deployment.yaml) *(at `max_num_seqs=32`)* | `dflash` (`k=15`) | **`244.9`** | **`618.0` / `674.5`** (`682.8` pk) | **`984.3`** *(1,185 pk)* | `1,132.9` | `1,350.7` |
+| [`deployment-multiuser.yaml`](deployment-multiuser.yaml) | Plain (no drafter) | `83.5` | `~83` | `679.4` | **`1,345.5`** | **`2,567.3`** (`82/stream`) |
+| [`deployment-suffix.yaml`](deployment-suffix.yaml) | `suffix` (`k=16`, 0 draft VRAM) | `93.8` | `302.8` / `311.9` (`333.2` pk) | `500.6` | `900.9` | — |
+
+- Use [`deployment.yaml`](deployment.yaml) (`DFlash-2`) for **`C1–C8` interactive and coding workloads** (`244.9` C1 chat, `674.5` code-edit decode, `984–1,185` C8).
+- Use [`deployment-multiuser.yaml`](deployment-multiuser.yaml) for **`C16–C32` multi-user serving** (`2,567.3 tok/s` at `C32`, **+90% faster** than DFlash-2 while keeping `82 tok/s/stream` and `134 ms` TTFT).
+- Use [`deployment-suffix.yaml`](deployment-suffix.yaml) when you want **zero draft-model VRAM** (`12.05 GiB` KV cache vs `7.57–10.15 GiB`) with `3.7×` code-edit acceleration.
