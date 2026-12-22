@@ -394,7 +394,7 @@ reference only. The output directory holds:
 | `--concurrency` | (`1,2,4,8` with `--decisions`) | Stream counts, `1-8` or `1,2,4,8`. |
 | `--rounds` | 5 | Chat: rounds per stream count. |
 | `--concurrency-max-tokens` | 512 | `max_tokens` of each concurrency request. |
-| `--prompts` | `prompts.json` | Prompt set for concurrency (`prompts.json` has 8 category-tagged prompts; `prompts-workloads.json` has 16 balanced prompts across `code`, `math`, `prose`, and `agentic`). Concurrency summaries include a `by_category` breakdown when prompts carry a `category`. |
+| `--prompts` | `prompts.json` | Prompt set for concurrency (`prompts.json` has 8 category-tagged prompts; `prompts-workloads.json` has 16 balanced prompts across `code`, `math`, `prose`, and `agentic`; `prompts-code-edits.json` has 4 high-overlap `code-edit` file-rewrite prompts for measuring n-gram/suffix speculative decoding). Concurrency summaries include a `by_category` breakdown when prompts carry a `category`. |
 | `--warmup` | 1 (5 with `--decisions`) | Unrecorded requests (sweep) or rounds (each stream count) first. With `--decisions`: requests before every latency point and the cache test, `max(streams, N)` before each throughput level. |
 | `--temperature` | 0 | Sampling temperature. |
 | `--extra-body` | | JSON object merged into every request body, for example `'{"ignore_eos": true}'` or `'{"chat_template_kwargs": {"enable_thinking": false}}'`. |

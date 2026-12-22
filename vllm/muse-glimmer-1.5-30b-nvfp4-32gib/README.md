@@ -73,3 +73,18 @@ Measured through Keystone `0.5.0` with `shardiolabs-bench 0.3.1` (`temperature=0
 ![Concurrency aggregate throughput](bench/charts/concurrency-aggregate_tps.png)
 
 See [comparisons/muse-glimmer-1.5-30b-tiers-rtx5090](../../comparisons/muse-glimmer-1.5-30b-tiers-rtx5090/) for the full 32 GiB head-to-head against `llama.cpp` and SGLang.
+
+## Companions: High-Concurrency Multi-User (`C16–C32`) & Zero-Drafter Suffix Decoding
+
+Measured on 1× NVIDIA GeForce RTX 5090 `32 GB` with `vLLM 0.36.0rc1.dev627+gcc0e064c8` (`65,536` context, `max_num_seqs=32`, `nvfp4_swa_fp8` KV, unified `muse` parser, `2026-12-22` — newer build and different context/batch cap than the `2026-12-19` `deployment.yaml` C8/131k baseline above). Raw artifacts live in [`bench/companion-*.json`](bench/):
+
+| Config (`0.36.0rc1.dev627`, `64k`, `C32`) | Speculator | Workloads `C1` | Code Edits `C1` (2 prompts, agg / decode) | `C8` agg | `C16` agg | `C32` agg |
+|---|---|---:|---:|---:|---:|---:|
+| `DFlash-2` *(same build @ `C32`/`64k`)* | `dflash` (`k=15`) | **`244.9`** | **`618.0` / `674.5`** (`682.8` pk) | **`984.3`** *(1,185 pk)* | `1,132.9` | `1,350.7` |
+| [`deployment-multiuser.yaml`](deployment-multiuser.yaml) | Plain (no drafter) | `83.5` | — *(not run)* | `679.4` | **`1,345.5`** | **`2,567.3`** (`82/stream`) |
+| [`deployment-suffix.yaml`](deployment-suffix.yaml) | `suffix` (`k=16`, 0 draft VRAM) | `93.8` | `302.8` / `311.9` (`333.2` pk) | `500.6` | `900.9` | — |
+| `ngram` baseline *(0 draft VRAM)* | `ngram` (`k=16`) | `81.2` | `222.5` / `229.5` | `397.0` | `519.5` | — |
+
+- Use [`deployment.yaml`](deployment.yaml) (`DFlash-2`) for **`C1–C8` interactive and coding workloads** (`244.9` C1, `674.5` code-edit decode, `984–1,185` C8 on `0.36.0rc1.dev627`).
+- Use [`deployment-multiuser.yaml`](deployment-multiuser.yaml) for **`C16–C32` multi-user serving** (`2,567.3 tok/s` at `C32`, **+90% faster** than DFlash-2 while keeping `82 tok/s/stream` and `134 ms` TTFT; note `12.06 GiB` KV holds `1.67M` tokens = `25.55×` at `65,536`, so 32 simultaneous full-65k prompts will queue).
+- Use [`deployment-suffix.yaml`](deployment-suffix.yaml) (requires `--approve-option=--speculative-config`) when you want **zero draft-model VRAM** (`12.06 GiB` KV cache) with **`302.8` agg / `311.9` decode tok/s** on code edits (**+36%** aggregate over `ngram`'s `222.5`).
