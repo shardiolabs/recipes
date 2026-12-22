@@ -15,8 +15,6 @@ Environment (set in manifest.yaml `env`):
   VIDU_PYTHON             optional: Python interpreter inside the Vidu-S3 venv (default: sys.executable)
   VIDU_VARIANT            optional: avatar variant passed to --variant (default: mini)
   VIDU_ATTENTION_BACKEND  optional: attention backend (default: sdpa)
-  VIDU_RESOLUTION         optional: output resolution passed to --resolution (e.g. 512)
-  VIDU_GEMM_BACKEND       optional: GEMM backend for backbone and refiner (e.g. int8)
   VIDU_HF_HOME            optional: Hugging Face cache directory passed as HF_HOME
   VIDU_OFFLINE            optional: set "1" to set HF_HUB_OFFLINE=1 and TRANSFORMERS_OFFLINE=1
   VIDU_DEFAULT_PROMPT     optional: fallback prompt when the caller omits prompt
@@ -186,8 +184,6 @@ def run_job(
     duration: float,
     img_path: Path,
     aud_path: Path,
-    seed: Optional[int],
-    resolution: Optional[str],
 ) -> None:
     prompt_path = job.workdir / "prompt.json"
     prompt_doc = [{"time_range": [0.0, duration], "prompt": prompt}]
@@ -227,14 +223,6 @@ def run_job(
         "--output",
         str(job.output_path),
     ]
-    res = resolution or os.environ.get("VIDU_RESOLUTION", "").strip()
-    if res:
-        cmd += ["--resolution", res]
-    if seed is not None:
-        cmd += ["--seed", str(seed)]
-    gemm = os.environ.get("VIDU_GEMM_BACKEND", "").strip()
-    if gemm:
-        cmd += ["--backbone-gemm-backend", gemm, "--refiner-gemm-backend", gemm]
 
     log_path = job.workdir / "render.log"
     with state.lock:
@@ -400,18 +388,6 @@ def make_handler(state: EngineState):
                 self.send_json(400, {"error": {"message": "duration must be between 0 and 60 seconds"}})
                 return
 
-            seed: Optional[int] = None
-            if fields.get("seed") not in (None, ""):
-                try:
-                    seed = int(fields["seed"])
-                except (TypeError, ValueError):
-                    self.send_json(400, {"error": {"message": "seed must be an integer"}})
-                    return
-
-            resolution: Optional[str] = None
-            if fields.get("resolution"):
-                resolution = str(fields["resolution"]).strip()
-
             job_id = f"vidu_{uuid.uuid4().hex[:16]}"
             workdir = Path(tempfile.mkdtemp(prefix=f"{job_id}-"))
             img_path = workdir / "input_image.png"
@@ -425,7 +401,7 @@ def make_handler(state: EngineState):
 
             thread = threading.Thread(
                 target=run_job,
-                args=(state, job, prompt, duration, img_path, aud_path, seed, resolution),
+                args=(state, job, prompt, duration, img_path, aud_path),
                 daemon=True,
             )
             thread.start()
