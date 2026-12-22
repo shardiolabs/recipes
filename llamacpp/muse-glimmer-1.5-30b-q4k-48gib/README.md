@@ -57,3 +57,13 @@ Measured with `shardiolabs-bench 0.3.1` (`temperature=0.0`, `reasoning_effort=lo
 ![Concurrency aggregate throughput](bench/charts/concurrency-aggregate_tps.png)
 
 See [comparisons/muse-glimmer-1.5-30b-4engines-rtxpro6000](../../comparisons/muse-glimmer-1.5-30b-4engines-rtxpro6000/) for the full 4-engine (`vLLM`, `SGLang`, `llama.cpp`, `TensorFold`) quantized and BF16 head-to-head on RTX PRO 6000 Blackwell.
+
+## Companion: Chained N-Gram + DFlash-2 (`deployment-chained-spec.yaml`)
+
+On `llama.cpp 1.2.0-dev` (`e251ff1`+), [deployment-chained-spec.yaml](deployment-chained-spec.yaml) chains `--spec-type ngram-mod,draft-dflash` (`--spec-ngram-mod-n-match 12 --spec-ngram-mod-n-min 16 --spec-ngram-mod-n-max 64`) at **zero extra VRAM**. Measured A/B on 1× RTX 5090 (`2026-12-22`, `Q4_K` + Vision + `4×16k` F16 KV; the companion YAML ships `8×64k` matching `deployment.yaml`). Raw artifacts live in [`bench/ab-plain-*.json`](bench/), [`bench/ab-dflash-*.json`](bench/), and [`bench/ab-chained-*.json`](bench/):
+
+| Speculator | Workloads `C1` (agg / decode) | Code Edits `C1` (2 prompts, agg / decode / peak) | Idle VRAM (`4×16k`) |
+|---|---:|---:|---:|
+| Plain (no draft) | `87.7 / 89.5` | `85.7 / 88.8 / 88.9` | `18.88 GiB` |
+| `draft-dflash` (`k=15`) | `201.8 / 214.0` | `396.8 / 477.7 / 507.9` | `21.35 GiB` |
+| **`ngram-mod,draft-dflash`** *(tuned)* | **`197.8 / 209.6`** *(225.4 pk)* | **`462.1 / 575.8 / 615.0`** (**+20.5% decode**) | **`21.35 GiB`** |

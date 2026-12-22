@@ -69,3 +69,15 @@ Measured with `shardiolabs-bench 0.3.1` (`temperature=0.0`, `reasoning_effort=lo
 ![Concurrency aggregate throughput](bench/charts/concurrency-aggregate_tps.png)
 
 See [comparisons/muse-glimmer-1.5-30b-tiers-rtx5090](../../comparisons/muse-glimmer-1.5-30b-tiers-rtx5090/) for the full 32 GiB head-to-head against `llama.cpp` and vLLM.
+
+## Companion: Multi-User Multimodal (`deployment-multiuser.yaml`, Vision ON)
+
+Measured on 1× NVIDIA GeForce RTX 5090 `32 GB` (`SGLang` PR `#59492` / `a26effc94`, Vision ON, `BF16` KV, `2026-12-22`; raw artifacts live in [`bench/companion-*.json`](bench/)):
+
+| Config (`a26effc94`, Vision ON) | Speculator | Workloads `C1` | Code Edits `C1` (2 prompts, agg / decode) | `C8` agg | `C16` agg |
+|---|---|---:|---:|---:|---:|
+| [`deployment.yaml`](deployment.yaml) *(at `a26effc94`)* | `DFLASH` (`k=16`) | **`188.7`** | **`538.9` / `615.0`** (`635.4` pk) | `499.5` | `601.0` |
+| [`deployment-multiuser.yaml`](deployment-multiuser.yaml) | Plain (no drafter) | `80.5` | `79.4` / `81.0` | **`625.4`** (**+25%**) | **`1,204.7`** (**2.0×**, `77/stream`) |
+| `NGRAM` baseline *(0 draft VRAM)* | `NGRAM` (`k=16`) | `83.4` | `263.7` / `279.7` | `332.0` | `646.4` |
+
+For `C8–C16` multimodal serving, disabling DFlash-2 via [`deployment-multiuser.yaml`](deployment-multiuser.yaml) doubles `C16` throughput (`1,204.7` vs `601.0 tok/s`) with `127 ms` TTFT p50 (`29.01 GiB` idle VRAM at `--mem-fraction-static 0.86`; `memory.request: 28GiB` matches `deployment.yaml`).

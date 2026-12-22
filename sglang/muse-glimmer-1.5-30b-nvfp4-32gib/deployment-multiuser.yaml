@@ -1,0 +1,22 @@
+# Muse-Glimmer-1.5-30B NVFP4 + Vision Multi-User Companion (Plain, No Drafter) on SGLang (32 GiB Blackwell).
+# Disables DFlash-2 for C8-C16 multimodal serving where plain BF16-KV batching beats DFlash-2 by 1.25-2.0x.
+#
+# Measured on 1x NVIDIA GeForce RTX 5090 32 GB (2026-12-22, SGLang PR #59492 / a26effc94, Vision ON):
+#   - 29.01 GiB idle VRAM (29,711 MiB @ --mem-fraction-static 0.86; memory.request: 28GiB matches base recipe), ~78 s cached start
+#   - C1: 80.5 tok/s | C8: 625.4 tok/s (+25% vs DFlash-2) | C16: 1,204.7 tok/s (76.6/stream, 127 ms TTFT, 2.0x vs DFlash-2)
+#   - Raw artifacts: bench/companion-{dflash,multiuser,ngram}-{conc,edits}.json
+schema_version: 1
+kind: deployment
+name: muse-glimmer-15-30b-sglang-32gib-multiuser
+engine: sglang
+model: {hf: meta-models/Muse-Glimmer-1.5-30B-NVFP4@10be8b0abc62ea899ac715f7d9ad29517b203604}
+residency: restart_only
+timeouts: {initialize: 1800s}
+engine_config:
+  kv_cache_dtype: bfloat16
+  context_length: 65536
+  max_concurrent_requests: 16
+  memory: {request: 28GiB}
+  sglang:
+    reasoning_parser: muse
+    tool_call_parser: muse

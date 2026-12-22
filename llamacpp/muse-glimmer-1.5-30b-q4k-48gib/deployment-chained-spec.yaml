@@ -1,0 +1,63 @@
+# Muse-Glimmer-1.5-30B INT4-Q4_K + mmproj vision + Chained N-Gram + DFlash-2 on llama.cpp 1.2.0-dev (e251ff1+),
+# companion profile adding zero-VRAM ngram-mod lookup ahead of DFlash-2 for code edits.
+#
+# Measured A/B on 1x NVIDIA GeForce RTX 5090 (2026-12-22, llama.cpp 1.2.0-dev e251ff1, 4x16k F16 KV;
+# this deployment YAML ships 8x64k matching deployment.yaml, 27.82 GiB peak VRAM):
+#   - Identical VRAM to DFlash-2 alone (21.35 GiB @ 4x16k) and ~8 s start
+#   - Mixed workloads (C1): 197.8 agg / 209.6 decode (225.4 peak) vs 201.8 agg / 214.0 decode DFlash-2 alone
+#   - Code Edits (C1, 2 prompts): 462.1 agg / 575.8 decode (615.0 peak) vs 396.8 agg / 477.7 decode DFlash-2 alone (+20.5% decode)
+#   - Raw A/B artifacts: bench/ab-{plain,dflash,chained}-{chat,edits}.json
+#
+# Prerequisites:
+#   1. Download the pinned DFlash-2 GGUF drafter:
+#        hf download meta-models/Muse-Glimmer-1.5-30B-GGUF dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf \
+#          --revision 916bf4e6737f6e99751310a7d4c569f21da516aa --local-dir /home/me/drafters
+#   2. Register llama-server (1.2.0-dev e251ff1 or newer):
+#        keystone engine add /path/to/llama-server --name llamacpp \
+#          --approve-option=--spec-draft-model --approve-path /home/me/drafters
+#   3. Deploy (replace /home/me/drafters below with your local drafter path):
+#        keystone deploy model --file llamacpp/muse-glimmer-1.5-30b-q4k-48gib/deployment-chained-spec.yaml --activate --wait
+schema_version: 1
+kind: deployment
+name: muse-glimmer-15-30b-llamacpp-48gib-chained
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: meta-models/Muse-Glimmer-1.5-30B-GGUF
+    revision: 916bf4e6737f6e99751310a7d4c569f21da516aa
+    files:
+      - Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf
+      - mmproj-Muse-Glimmer-1.5-30B-INT4.gguf
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 30GiB, ram: 8GiB}
+timeouts: {initialize: 600s}
+engine_config:
+  context_length: 65536
+  max_concurrent_requests: 8
+  llamacpp:
+    gguf_file: Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf
+    mmproj_file: mmproj-Muse-Glimmer-1.5-30B-INT4.gguf
+    n_gpu_layers: 999
+  accept_extra_args: true
+  extra_args:
+    - --spec-type
+    - ngram-mod,draft-dflash
+    - --spec-draft-model
+    - /home/me/drafters/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf
+    - --spec-draft-n-max
+    - "15"
+    - --spec-draft-ngl
+    - "999"
+    - --spec-ngram-mod-n-match
+    - "12"
+    - --spec-ngram-mod-n-min
+    - "16"
+    - --spec-ngram-mod-n-max
+    - "64"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto
