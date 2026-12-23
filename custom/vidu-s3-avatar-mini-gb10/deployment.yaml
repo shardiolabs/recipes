@@ -1,0 +1,25 @@
+# Vidu-S3 Avatar Mini on 1x NVIDIA DGX Spark GB10 (128 GB unified memory):
+# asynchronous talking-avatar video generation (`POST /v1/videos`).
+# keystone deploy model --file deployment.yaml
+# Needs Keystone main (after PR #517 / 0.5.7+) for `required_inputs`, Web UI
+# video Playground, and `video_artifacts`/`video_callbacks` role settings
+# (or Keystone 0.5.0–0.5.6 when omitting `required_inputs` from manifest.yaml):
+#   keystone engine add --custom /path/to/keystone-vidu-s3-serve --name vidu-s3-mini --manifest manifest.yaml --yes
+schema_version: 1
+kind: deployment
+name: vidu-avatar-mini
+# Custom engine profile registered with `keystone engine add --custom --name vidu-s3-mini`.
+engine: vidu-s3-mini
+# Directory under your Keystone model store holding the Vidu-S3 Avatar Mini model root
+# (avatar-mini/backbone/quantized, refiner/avatar/quantized, and local/{text_encoder,video_vae,wav2vec}).
+model: Vidu-S3-Avatar-Mini
+# Serves POST /v1/videos, GET /v1/videos/{id}, GET /v1/videos/{id}/content, DELETE /v1/videos/{id}.
+api: videos
+# Video deployments start and stop; deep parking is unsupported for api: videos.
+residency: restart_only
+devices: [{id: gpu0}]
+# Measured peak on 1x GB10 (128 GB unified): 26.16 GiB PyTorch reserved during backbone diffusion
+# (25.02 GiB allocated) and 22.46 GiB during refiner decode. Reserve 32 GiB GPU + 16 GiB RAM.
+resources: {gpu: 32GiB, ram: 16GiB}
+request_deadline: 15m
+timeouts: {initialize: 5m}
