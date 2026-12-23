@@ -3,15 +3,16 @@
   "checks": {
     "thinking_on": {
       "pass": true,
+      "http_status": 200,
       "content": "391",
-      "reasoning_len": 61,
-      "reasoning_preview": "17 * 23 = 391.\n\nCheck: 17*23 = 17*20 + 17*3 = 340 + 51 = 391.",
+      "reasoning_len": 44,
+      "reasoning_preview": "17 * 23 = 17 * 20 + 17 * 3 = 340 + 51 = 391.",
       "tag_leak": null,
-      "elapsed_s": 10.342,
+      "elapsed_s": 1.583,
       "usage": {
-        "completion_tokens": 54,
+        "completion_tokens": 41,
         "prompt_tokens": 38,
-        "total_tokens": 92,
+        "total_tokens": 79,
         "prompt_tokens_details": {
           "cached_tokens": 13
         }
@@ -20,12 +21,13 @@
     "thinking_off": {
       "mode": "enable_thinking",
       "pass": true,
+      "http_status": 200,
       "answer_correct": false,
       "content": "401",
       "reasoning_len": 0,
       "reasoning_preview": "",
       "tag_leak": null,
-      "elapsed_s": 0.736,
+      "elapsed_s": 0.717,
       "usage": {
         "completion_tokens": 4,
         "prompt_tokens": 39,
@@ -37,6 +39,7 @@
     },
     "tool_call": {
       "pass": true,
+      "http_status": 200,
       "finish_reason": "tool_calls",
       "tool_calls": [
         {
@@ -44,7 +47,7 @@
             "arguments": "{\"city\":\"Lisbon\",\"unit\":\"celsius\"}",
             "name": "get_weather"
           },
-          "id": "dmgeIEvZJI15rFOe32y2Cm2o87wSEeCB",
+          "id": "IdqvIEClmBT2yZjMuCMuGgHXQZtdGzeA",
           "type": "function"
         }
       ],
@@ -52,10 +55,12 @@
         "city": "Lisbon",
         "unit": "celsius"
       },
-      "elapsed_s": 2.412
+      "tag_leak": null,
+      "elapsed_s": 2.042
     },
     "json_schema": {
       "pass": true,
+      "http_status": 200,
       "content": "{\n  \"name\": \"Capybara\",\n  \"score\": 95,\n  \"tags\": [\"fast\", \"calm\"]\n}",
       "parsed": {
         "name": "Capybara",
@@ -65,38 +70,44 @@
           "calm"
         ]
       },
-      "elapsed_s": 1.554
+      "elapsed_s": 1.049
     },
     "prefix_cache": {
       "pass": true,
+      "http_status": 200,
+      "target_prefix_tokens": 8192,
+      "verification_method": "cached_tokens",
+      "cache_verified_by_usage": true,
+      "timing_inference_only": false,
       "turn1_cold": {
-        "prompt_tokens": 2362,
+        "prompt_tokens": 8122,
         "cached_tokens": 0,
         "hit_rate": 0.0,
-        "ttft_s": 2.5702
+        "ttft_s": 9.5205
       },
       "turn2_cached": {
-        "prompt_tokens": 2387,
-        "cached_tokens": 2363,
-        "hit_rate": 0.9899,
-        "ttft_s": 0.429
+        "prompt_tokens": 8147,
+        "cached_tokens": 8123,
+        "hit_rate": 0.9971,
+        "ttft_s": 0.3518
       },
       "turn3_cached": {
-        "prompt_tokens": 2422,
-        "cached_tokens": 2402,
-        "hit_rate": 0.9917,
-        "ttft_s": 0.4783
+        "prompt_tokens": 8177,
+        "cached_tokens": 8157,
+        "hit_rate": 0.9976,
+        "ttft_s": 0.3246
       },
-      "best_hit_rate": 0.9917,
-      "ttft_speedup_t1_to_t2": 5.99,
+      "best_hit_rate": 0.9976,
+      "ttft_speedup_t1_to_t2": 27.06,
       "turn2_answer_has_needle": true
     },
     "long_context_retrieval": {
       "target_tokens": 13000,
       "pass": true,
+      "http_status": 200,
       "content": "ORBIT-9481-COBALT",
-      "ttft_s": 11.732,
-      "total_s": 13.475,
+      "ttft_s": 17.769,
+      "total_s": 17.986,
       "usage": {
         "completion_tokens": 11,
         "prompt_tokens": 12909,
@@ -107,5 +118,111 @@
       },
       "error": null
     }
+  },
+  "probes": {
+    "stop_clipping": {
+      "pass": true,
+      "stop_marker": "delta",
+      "expected_prefix": "alpha, beta, gamma, ",
+      "nonstream": {
+        "pass": true,
+        "finish_reason": "stop",
+        "content": "alpha, beta, gamma, ",
+        "leaked_stop": false
+      },
+      "stream": {
+        "pass": true,
+        "finish_reason": "stop",
+        "content": "alpha, beta, gamma, ",
+        "leaked_stop": false
+      },
+      "tight_limit": {
+        "pass": true,
+        "finish_reason": "length",
+        "completion_tokens": 2,
+        "content": "alpha,"
+      }
+    },
+    "prestream_error_survival": {
+      "pass": false,
+      "cases": [
+        {
+          "name": "invalid_temperature",
+          "rejected_prestream": false,
+          "http_status": 200,
+          "content_type": "text/event-stream",
+          "error": "unexpected HTTP 200 for negative-control request"
+        }
+      ],
+      "post_error_health": {
+        "pass": true,
+        "http_status": 200,
+        "content": "42",
+        "elapsed_s": 0.445
+      }
+    },
+    "branched_prefix_replay": {
+      "pass": true,
+      "http_status": 200,
+      "target_prefix_tokens": 8192,
+      "fresh_has_needle": true,
+      "replay_has_needle": true,
+      "exact_match": true,
+      "tag_leak": null,
+      "branch_a_cache": {
+        "prompt_tokens": 8134,
+        "cached_tokens": 8102,
+        "hit_rate": 0.9961,
+        "ttft_s": 0.2745
+      },
+      "replay_b_cache": {
+        "prompt_tokens": 8139,
+        "cached_tokens": 8102,
+        "hit_rate": 0.9955,
+        "ttft_s": 0.2756
+      },
+      "fresh_preview": "The verification code is DELTA-6193-QUARTZ, and the first three words of the final sentence are \"The regional logistics archive.\"",
+      "replay_preview": "The verification code is DELTA-6193-QUARTZ, and the first three words of the final sentence are \"The regional logistics archive.\""
+    },
+    "long_context_coherence": {
+      "pass": true,
+      "http_status": 200,
+      "target_tokens": 13000,
+      "has_needle": true,
+      "word_count": 167,
+      "unique_4gram_ratio": 1.0,
+      "tag_leak": null,
+      "ttft_s": 11.448,
+      "total_s": 14.077,
+      "usage": {
+        "completion_tokens": 219,
+        "prompt_tokens": 12936,
+        "total_tokens": 13155,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content_preview": "IMPORTANT VERIFICATION CODE: NOVA-3817-AMBER.\n\nThis archive is a regional logistics tracking system that records daily container movements across coastal rail spurs, warehouse bays, customs inspection booths, and refrigerated transfer docks"
+    }
+  },
+  "summary": {
+    "core_passed": 6,
+    "core_total": 6,
+    "contract_pass": true,
+    "passed_checks": [
+      "thinking_on",
+      "thinking_off",
+      "tool_call",
+      "json_schema",
+      "prefix_cache",
+      "long_context_retrieval"
+    ],
+    "failed_checks": [],
+    "unsupported_checks": [],
+    "probes_passed": 3,
+    "probes_total": 4,
+    "failed_probes": [
+      "prestream_error_survival"
+    ]
   }
 }

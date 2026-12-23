@@ -1543,6 +1543,27 @@ class SpeculativeUpgradesTest(unittest.TestCase):
             ["edit-python-lru", "edit-rust-ringbuf", "edit-ts-ratelimiter", "edit-json-config"],
         )
 
+    def test_mean_accept_len_from_extras_and_prometheus(self):
+        # llama.cpp timings: 307 predicted, 207 accepted drafts => 100 verify steps => tau = 3.07
+        reqs = [
+            {
+                "error": None,
+                "completion_tokens": 307,
+                "extras": {"timings": {"predicted_n": 307, "draft_n": 300, "draft_n_accepted": 207}},
+            }
+        ]
+        sm = cb.summarize_requests(reqs)
+        self.assertAlmostEqual(sm["draft_acceptance"], 207 / 300)
+        self.assertAlmostEqual(sm["draft_mean_accept_len"], 3.07)
+
+        # Fallback to Prometheus metrics_delta when SSE chunks omit draft counts
+        sm_prom = cb.summarize_requests(
+            [{"error": None, "completion_tokens": 128, "extras": {}}],
+            metrics_delta={"acceptance_rate": 0.75, "mean_accepted_per_round": 2.25},
+        )
+        self.assertAlmostEqual(sm_prom["draft_acceptance"], 0.75)
+        self.assertAlmostEqual(sm_prom["draft_mean_accept_len"], 3.25)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -147,6 +147,38 @@ def acceptance(requests) -> float | None:
     return accepted / drafted
 
 
+def mean_accept_len(requests, metrics_delta: dict | None = None) -> float | None:
+    """Mean committed tokens per target verification step (tau = 1 + accepted/step).
+
+    For llama.cpp / TensorFold request extras, each verification step commits one
+    target/bonus token plus any accepted draft tokens, so steps = predicted - accepted
+    and tau = predicted / (predicted - accepted). Falls back to Prometheus
+    `mean_accepted_per_round` (+ 1.0) when per-request counts are absent.
+    """
+    predicted = accepted = drafted = 0
+    seen = False
+    for r in requests:
+        extras = r.get("extras") or {}
+        counts = find_draft_counts(extras)
+        if not counts:
+            continue
+        d, a = counts
+        timings = extras.get("timings") if isinstance(extras.get("timings"), dict) else {}
+        pred = timings.get("predicted_n")
+        if not isinstance(pred, (int, float)) or isinstance(pred, bool):
+            pred = r.get("completion_tokens")
+        if isinstance(pred, (int, float)) and not isinstance(pred, bool) and pred > a >= 0 and d > 0:
+            seen = True
+            predicted += pred
+            accepted += a
+            drafted += d
+    if seen and drafted > 0 and predicted > accepted:
+        return round(predicted / (predicted - accepted), 4)
+    if metrics_delta and metrics_delta.get("mean_accepted_per_round") is not None:
+        return round(1.0 + float(metrics_delta["mean_accepted_per_round"]), 4)
+    return None
+
+
 REQUEST_METRICS = (
     "ttft_s", "total_s", "decode_tps", "tpot_ms", "prompt_tps",
     "output_bytes_per_s", "output_chars_per_s", "completion_tokens", "prompt_tokens",
@@ -170,6 +202,7 @@ def summarize_requests(requests, metrics_delta: dict | None = None) -> dict:
     if acc is None and metrics_delta and metrics_delta.get("acceptance_rate") is not None:
         acc = metrics_delta["acceptance_rate"]
     out["draft_acceptance"] = acc
+    out["draft_mean_accept_len"] = mean_accept_len(ok, metrics_delta=metrics_delta)
     if metrics_delta:
         out["metrics_spec"] = metrics_delta
     return out
@@ -2601,6 +2634,7 @@ CONCURRENCY_METRICS = [
     ("per_stream_tps", "Per-stream generation, median", "tok/s", "higher"),
     ("ttft", "Time to first token, p50 and p95", "s", "lower"),
     ("draft_acceptance", "Draft acceptance", "%", "higher"),
+    ("draft_mean_accept_len", "Mean accepted length", "tok/step", "higher"),
 ]
 
 
@@ -2763,6 +2797,9 @@ def cc_value(level: dict, key: str) -> dict:
     if key == "draft_acceptance":
         v = s.get("draft_acceptance")
         v = v * 100 if v is not None else None
+        return {"median": v, "min": v, "max": v, "n": 1 if v is not None else 0}
+    if key == "draft_mean_accept_len":
+        v = s.get("draft_mean_accept_len")
         return {"median": v, "min": v, "max": v, "n": 1 if v is not None else 0}
     if key in ("ttft_p50_s", "ttft_p95_s"):
         v = s.get(key)
@@ -3187,6 +3224,7 @@ CC_TABLE = [
     ("tpot_ms", "TPOT", "ms"),
     ("total_s", "Total", "s"),
     ("draft_acceptance", "Draft acceptance", "%"),
+    ("draft_mean_accept_len", "Mean accept len", "tok/step"),
     ("memory_peak_gib", "Peak memory", "GiB"),
 ]
 
@@ -3422,9 +3460,12 @@ def series_tables(s: Series) -> str:
         cols = [c for c in CTX_TABLE if c[0] != "memory_peak_gib" or
                 any(ctx_value(p, "memory_peak_gib")["median"] is not None for p in s.context_points)]
         accept = any(p["summary"].get("draft_acceptance") is not None for p in s.context_points)
+        tau = any(p["summary"].get("draft_mean_accept_len") is not None for p in s.context_points)
         head = "".join(f"<th>{esc(t)}<small>{esc(u)}</small></th>" for _, t, u in cols)
         if accept:
             head += "<th>Draft acceptance<small>%</small></th>"
+        if tau:
+            head += "<th>Mean accept len<small>tok/step</small></th>"
         rows = []
         for p in s.context_points:
             sm = p["summary"]
@@ -3432,6 +3473,9 @@ def series_tables(s: Series) -> str:
             if accept:
                 a = sm.get("draft_acceptance")
                 tds += f"<td>{fmt(a * 100 if a is not None else None, '%')}</td>"
+            if tau:
+                t_val = sm.get("draft_mean_accept_len")
+                tds += f"<td>{fmt(t_val, 'tok/step')}</td>"
             ok = sm["requests"] - sm["errors"]
             runs = f'<td class="err">{ok}/{sm["requests"]}</td>' if sm["errors"] else f"<td>{ok}/{sm['requests']}</td>"
             rows.append(f"<tr><td>{esc(p['label'])}</td>{tds}{runs}</tr>")

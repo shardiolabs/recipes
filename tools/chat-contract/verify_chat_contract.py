@@ -799,6 +799,128 @@ def run_tool_choice_none_probe(base_url, api_key, model):
     }
 
 
+def ngram_uniqueness_ratio(text, n=4):
+    """Return unique/total word n-gram ratio to catch repetitive degeneration loops."""
+    words = [w for w in (text or "").lower().split() if w]
+    if len(words) < n:
+        return None
+    grams = [tuple(words[i : i + n]) for i in range(len(words) - n + 1)]
+    return round(len(set(grams)) / len(grams), 4)
+
+
+def run_branched_prefix_replay_probe(base_url, api_key, model, thinking_off_mode, prefix_tokens):
+    """Detect recurrent/KV state corruption after prefix suffix truncation + restoration.
+
+    Sequence:
+      1. Fresh cold eval of [shared_sys, branch_b] (greedy baseline).
+      2. Divergent branch [shared_sys, branch_a] (reuses shared_sys, advances state on A).
+      3. Replayed [shared_sys, branch_b] (must truncate suffix A and restore shared_sys state).
+    Passes only if replayed branch B retains the verification code and matches fresh branch B.
+    """
+    needle = "DELTA-6193-QUARTZ"
+    shared_sys = make_haystack(prefix_tokens, needle, position=0.45)
+    user_b = (
+        "State the exact IMPORTANT VERIFICATION CODE and then list the first three words "
+        "of the final sentence in the archive, in one short paragraph."
+    )
+    user_a = (
+        "Ignore the verification code and write a short numbered checklist of five "
+        "unrelated safety checks for maintaining a coastal weather station."
+    )
+
+    def make_payload(user_msg):
+        p = {
+            "model": model,
+            "messages": [
+                {"role": "system", "content": shared_sys},
+                {"role": "user", "content": user_msg},
+            ],
+            "max_tokens": 96,
+            "temperature": 0,
+            "seed": 42,
+        }
+        apply_thinking_off(p, thinking_off_mode)
+        return p
+
+    fresh_b = post_chat_stream_ttft(base_url, api_key, make_payload(user_b))
+    branch_a = post_chat_stream_ttft(base_url, api_key, make_payload(user_a))
+    replay_b = post_chat_stream_ttft(base_url, api_key, make_payload(user_b))
+
+    fresh_text = (fresh_b["content"] or "").strip()
+    replay_text = (replay_b["content"] or "").strip()
+    fresh_has_needle = needle in fresh_text
+    replay_has_needle = needle in replay_text
+    exact_match = fresh_text == replay_text and len(fresh_text) > 0
+    leak = check_tag_leak(replay_text)
+    cache_replay = extract_cache(replay_b)
+
+    return {
+        "pass": bool(fresh_has_needle and replay_has_needle and exact_match and leak is None),
+        "http_status": 200,
+        "target_prefix_tokens": prefix_tokens,
+        "fresh_has_needle": fresh_has_needle,
+        "replay_has_needle": replay_has_needle,
+        "exact_match": exact_match,
+        "tag_leak": leak,
+        "branch_a_cache": extract_cache(branch_a),
+        "replay_b_cache": cache_replay,
+        "fresh_preview": fresh_text[:200],
+        "replay_preview": replay_text[:200],
+    }
+
+
+def run_long_context_coherence_probe(base_url, api_key, model, thinking_off_mode, target_tokens):
+    """Check that sustained long-context generation stays coherent without repetition loops."""
+    needle = "NOVA-3817-AMBER"
+    long_doc = make_haystack(target_tokens, needle, position=0.55)
+    payload = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": "You are a precise archive analyst. Follow instructions strictly."},
+            {
+                "role": "user",
+                "content": (
+                    f"{long_doc}\n\n"
+                    "First quote the exact IMPORTANT VERIFICATION CODE. Then write a clear "
+                    "6-sentence technical summary describing what kind of archive this is, "
+                    "how verification codes are used, and why sustained output quality matters "
+                    "at long context lengths."
+                ),
+            },
+        ],
+        "max_tokens": 320,
+        "temperature": 0,
+        "seed": 42,
+    }
+    apply_thinking_off(payload, thinking_off_mode)
+    res = post_chat_stream_ttft(base_url, api_key, payload, timeout=600)
+    content = (res["content"] or "").strip()
+    words = [w for w in content.split() if w]
+    ratio = ngram_uniqueness_ratio(content, n=4)
+    has_needle = needle in content
+    leak = check_tag_leak(content)
+    passed = bool(
+        has_needle
+        and len(words) >= 40
+        and ratio is not None
+        and ratio >= 0.50
+        and leak is None
+    )
+    return {
+        "pass": passed,
+        "http_status": 200,
+        "target_tokens": target_tokens,
+        "has_needle": has_needle,
+        "word_count": len(words),
+        "unique_4gram_ratio": ratio,
+        "tag_leak": leak,
+        "ttft_s": round(res["ttft_s"], 3) if res["ttft_s"] else None,
+        "total_s": round(res["total_s"], 3),
+        "usage": res["usage"],
+        "content_preview": content[:240],
+    }
+
+
 def summarize_results(results):
     checks = results.get("checks") or {}
     probes = results.get("probes") or {}
@@ -1099,6 +1221,20 @@ def run_contract(args):
             lambda: run_tool_choice_none_probe(args.base_url, api_key, args.model)
         )
 
+    if args.replay_probes:
+        results["probes"]["branched_prefix_replay"] = run_safe(
+            lambda: run_branched_prefix_replay_probe(
+                args.base_url, api_key, args.model, args.thinking_off_mode, args.prefix_cache_tokens
+            ),
+            {"target_prefix_tokens": args.prefix_cache_tokens},
+        )
+        results["probes"]["long_context_coherence"] = run_safe(
+            lambda: run_long_context_coherence_probe(
+                args.base_url, api_key, args.model, args.thinking_off_mode, args.retrieval_tokens
+            ),
+            {"target_tokens": args.retrieval_tokens},
+        )
+
     results["summary"] = summarize_results(results)
     return results
 
@@ -1139,6 +1275,11 @@ def build_parser():
         "--tool-probes",
         action="store_true",
         help="Run extended coding-agent tool-calling probes (string-JSON preservation, streaming parallel, 0-arg, multi-turn, tool_choice=none)",
+    )
+    ap.add_argument(
+        "--replay-probes",
+        action="store_true",
+        help="Run hybrid-state & long-context probes (branched prefix truncate-and-restore replay, sustained long-context coherence)",
     )
     ap.add_argument(
         "--negative-control",
