@@ -1,0 +1,41 @@
+# Qwen4-35B-A3B GSQ-RCO IQ3_XXS (mixed IQ 3.25 bpw, 13.07 GiB GPU weights), 1x32k on 16 GiB GPU.
+# Measured through published Keystone 0.5.7 (llama.cpp 1.2.0-dev+5c9cd37) on RTX 4090 Laptop 16 GB:
+# 102.5 tok/s diverse C1 (100.6-106.1 tok/s across 0.5k-30k, 4,380 tok/s prefill @ 16k),
+# 14.06 GiB peak VRAM, 6/6 contract + branched replay + 28k coherence pass.
+schema_version: 1
+kind: deployment
+name: qwen4-35b-a3b-gsq-iq3xxs-16gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF
+    revision: 38e9fe264223145a2c0b52e77d569da0a1161e9f
+    files:
+      - Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf
+      - ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 14.5GiB, ram: 24GiB}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 1
+  kv_cache_dtype: q8_0
+  llamacpp:
+    gguf_file: Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf
+    ple_file: ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf
+  accept_extra_args: true
+  extra_args:
+    - --override-tensor
+    - per_layer_token_embd.weight=CPU
+    - --lazy-mode
+    - "on"
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto

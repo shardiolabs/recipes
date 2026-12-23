@@ -22,7 +22,9 @@ class MockEndpoint:
                  reject_extra_key=None, coerce_string_json=False,
                  drop_parallel_second=False, split_stream_tool_name=False,
                  swallow_zero_arg=False, fail_tool_choice_none=False,
-                 leak_atem_in_tool=False):
+                 leak_atem_in_tool=False, diverge_branched_replay=False,
+                 degenerate_long_coherence=False, replay_zero_cache=False,
+                 empty_replay_content=False):
         self.reject_json_schema = reject_json_schema
         self.reject_tools = reject_tools
         self.omit_cached_tokens = omit_cached_tokens
@@ -36,7 +38,13 @@ class MockEndpoint:
         self.swallow_zero_arg = swallow_zero_arg
         self.fail_tool_choice_none = fail_tool_choice_none
         self.leak_atem_in_tool = leak_atem_in_tool
+        self.diverge_branched_replay = diverge_branched_replay
+        self.degenerate_long_coherence = degenerate_long_coherence
+        self.replay_zero_cache = replay_zero_cache
+        self.empty_replay_content = empty_replay_content
         self.prefix_turns = 0
+        self.branch_b_calls = 0
+        self.replay_sys_texts = []
         self._server = None
         self._thread = None
 
@@ -231,6 +239,55 @@ class MockEndpoint:
                     return self.send_sse([
                         {"choices": [{"delta": {"content": ans}, "finish_reason": "stop"}]},
                         {"choices": [], "usage": usage},
+                    ])
+
+                # Branched prefix replay probe
+                if stream and "DELTA-6193-QUARTZ" in sys_text:
+                    cfg.replay_sys_texts.append(sys_text)
+                    if "coastal weather station" in user_text:
+                        return self.send_sse([
+                            {"choices": [{"delta": {"content": "1. Check anemometer. 2. Check barometer."}, "finish_reason": "stop"}]},
+                            {"choices": [], "usage": {"prompt_tokens": 1000, "completion_tokens": 10, "prompt_tokens_details": {"cached_tokens": 960}}},
+                        ])
+                    cfg.branch_b_calls += 1
+                    if cfg.empty_replay_content:
+                        return self.send_sse([
+                            {"choices": [{"delta": {"reasoning_content": "thinking budget exhausted"}, "finish_reason": "length"}]},
+                            {"choices": [], "usage": {"prompt_tokens": 1000, "completion_tokens": 96, "prompt_tokens_details": {"cached_tokens": 0 if cfg.branch_b_calls == 1 else 960}}},
+                        ])
+                    if cfg.branch_b_calls == 1:
+                        ans = "The verification code is DELTA-6193-QUARTZ. First three words: Telemetry log entry."
+                        cached = 0
+                    else:
+                        ans = (
+                            "The verification code is DELTA-6193-CORRUPT. Divergent recurrent state!"
+                            if cfg.diverge_branched_replay
+                            else "The verification code is DELTA-6193-QUARTZ. First three words: Telemetry log entry."
+                        )
+                        cached = 0 if cfg.replay_zero_cache else 960
+                    return self.send_sse([
+                        {"choices": [{"delta": {"content": ans}, "finish_reason": "stop"}]},
+                        {"choices": [], "usage": {"prompt_tokens": 1000, "completion_tokens": 16, "prompt_tokens_details": {"cached_tokens": cached}}},
+                    ])
+
+                # Long-context coherence probe
+                if stream and "NOVA-3817-AMBER" in user_text:
+                    if cfg.degenerate_long_coherence:
+                        ans = "NOVA-3817-AMBER " + ("the archive entry repeats again " * 15)
+                    else:
+                        ans = (
+                            "Verification code: NOVA-3817-AMBER. This structured telemetry archive records "
+                            "sequential measurements across independent stations to validate retention over long "
+                            "prompts. Embedded verification tokens act as deterministic anchors confirming accurate "
+                            "attention lookup rather than superficial paraphrasing. Sustained generation beyond a "
+                            "single token reveals kv-cache degradation, recurrent drift, and repetitive loops that "
+                            "short needle checks miss. Evaluating lexical diversity alongside exact retrieval gives "
+                            "operators confidence before deploying hybrid-attention models on real coding sessions. "
+                            "Consistent multi-sentence coherence ensures downstream agents remain trustworthy."
+                        )
+                    return self.send_sse([
+                        {"choices": [{"delta": {"content": ans}, "finish_reason": "stop"}]},
+                        {"choices": [], "usage": {"prompt_tokens": 1200, "completion_tokens": 95}},
                     ])
 
                 # Long-context retrieval
@@ -437,6 +494,109 @@ class VerifyChatContractTest(unittest.TestCase):
             tcn = data["probes"]["tool_choice_none"]
             self.assertFalse(tcn["pass"])
             self.assertEqual(tcn["http_status"], 500)
+
+    def test_replay_probes_pass_and_catch_regressions(self):
+        # 1. Happy path: distinct cold prefix, cache reused on replay, coherent long context
+        with MockEndpoint() as ep, tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "replay-ok.json"
+            rc = vc.main([
+                "--base-url", ep.base_url,
+                "--api-key", "test-key",
+                "--model", "hybrid-ok",
+                "--prefix-cache-tokens", "600",
+                "--retrieval-tokens", "600",
+                "--skip-probes",
+                "--replay-probes",
+                "--out", str(out),
+            ])
+            self.assertEqual(rc, 0)
+            data = json.loads(out.read_text())
+            self.assertEqual(data["summary"]["probes_total"], 2)
+            self.assertEqual(data["summary"]["probes_passed"], 2)
+            br = data["probes"]["branched_prefix_replay"]
+            self.assertTrue(br["exact_match"])
+            self.assertTrue(br["cache_reused"])
+            self.assertGreaterEqual(br["replay_cache_ratio"], 0.9)
+            self.assertFalse(br["empty_content"])
+            self.assertEqual(br["fresh_b_cache"]["cached_tokens"], 0)
+            self.assertTrue(ep.replay_sys_texts and "TELEMETRY-ENTRY-" in ep.replay_sys_texts[0])
+            self.assertNotIn("ARCHIVE-ENTRY-", ep.replay_sys_texts[0])
+            self.assertGreaterEqual(data["probes"]["long_context_coherence"]["unique_4gram_ratio"], 0.9)
+
+        # 2. Branched replay divergence alone fails branched_prefix_replay without failing coherence
+        with MockEndpoint(diverge_branched_replay=True) as ep, tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "replay-diverge.json"
+            vc.main([
+                "--base-url", ep.base_url,
+                "--api-key", "test-key",
+                "--model", "hybrid-diverge",
+                "--prefix-cache-tokens", "600",
+                "--retrieval-tokens", "600",
+                "--skip-probes",
+                "--replay-probes",
+                "--out", str(out),
+            ])
+            data = json.loads(out.read_text())
+            self.assertFalse(data["probes"]["branched_prefix_replay"]["pass"])
+            self.assertFalse(data["probes"]["branched_prefix_replay"]["exact_match"])
+            self.assertTrue(data["probes"]["long_context_coherence"]["pass"])
+
+        # 3. Vacuous pass guard: replay with 0 cached_tokens must fail cache_reused
+        with MockEndpoint(replay_zero_cache=True) as ep, tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "replay-nocache.json"
+            vc.main([
+                "--base-url", ep.base_url,
+                "--api-key", "test-key",
+                "--model", "hybrid-nocache",
+                "--prefix-cache-tokens", "600",
+                "--retrieval-tokens", "600",
+                "--skip-probes",
+                "--replay-probes",
+                "--out", str(out),
+            ])
+            data = json.loads(out.read_text())
+            br = data["probes"]["branched_prefix_replay"]
+            self.assertFalse(br["pass"])
+            self.assertTrue(br["exact_match"])
+            self.assertFalse(br["cache_reused"])
+            self.assertEqual(br["replay_cache_ratio"], 0.0)
+
+        # 4. Empty content (e.g., reasoning budget exhaustion) surfaces empty_content & finish_reason
+        with MockEndpoint(empty_replay_content=True) as ep, tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "replay-empty.json"
+            vc.main([
+                "--base-url", ep.base_url,
+                "--api-key", "test-key",
+                "--model", "hybrid-empty",
+                "--prefix-cache-tokens", "600",
+                "--retrieval-tokens", "600",
+                "--skip-probes",
+                "--replay-probes",
+                "--out", str(out),
+            ])
+            data = json.loads(out.read_text())
+            br = data["probes"]["branched_prefix_replay"]
+            self.assertFalse(br["pass"])
+            self.assertTrue(br["empty_content"])
+            self.assertEqual(br["replay_finish_reason"], "length")
+
+        # 5. Long-context degeneration alone fails long_context_coherence without failing replay
+        with MockEndpoint(degenerate_long_coherence=True) as ep, tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "replay-degen.json"
+            vc.main([
+                "--base-url", ep.base_url,
+                "--api-key", "test-key",
+                "--model", "hybrid-degen",
+                "--prefix-cache-tokens", "600",
+                "--retrieval-tokens", "600",
+                "--skip-probes",
+                "--replay-probes",
+                "--out", str(out),
+            ])
+            data = json.loads(out.read_text())
+            self.assertTrue(data["probes"]["branched_prefix_replay"]["pass"])
+            self.assertFalse(data["probes"]["long_context_coherence"]["pass"])
+            self.assertLess(data["probes"]["long_context_coherence"]["unique_4gram_ratio"], 0.5)
 
 
 if __name__ == "__main__":

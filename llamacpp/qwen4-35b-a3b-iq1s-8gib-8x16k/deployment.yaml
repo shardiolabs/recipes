@@ -1,8 +1,8 @@
 # Qwen4-35B-A3B UD-IQ1_S on llama.cpp, sized for an 8 GB GPU (8 concurrent streams x 16k).
-# Verified on Keystone 0.2.3 under a hard 7.28 GiB free-VRAM cap (8,430 MiB pinned externally)
-# on an RTX 4090 Laptop 16 GB: 47.5 tok/s aggregate at C8 (29.2-31.2 tok/s C1), 7.02 GiB peak.
-# Keeps the PLE shard and 26 MoE layers in host RAM; attention, router, remaining MoE layers,
-# and 8x16k Q8_0 KV cache stay on the GPU.
+# Verified on Keystone 0.5.7 (llama.cpp 1.2.0-dev+5c9cd37) under a hard 7.28 GiB free-VRAM cap
+# on an RTX 4090 Laptop 16 GB: 159.2 tok/s aggregate at C8 (87.6 C1, 128.6 C2, 154.2 C4),
+# 95.1-99.0 tok/s across 0.5k-16k context, 6.90 GiB peak VRAM (3.35x faster at C8 than --n-cpu-moe 26).
+# Keeps the PLE shard in host RAM and streams MoE experts into a 2,560 MiB GPU LRU cache.
 schema_version: 1
 kind: deployment
 name: qwen4-35b-a3b-8gib-8x16k
@@ -28,8 +28,11 @@ engine_config:
   extra_args:
     - --override-tensor
     - per_layer_token_embd.weight=CPU
-    - --n-cpu-moe
-    - "26"
+    - --cpu-moe
+    - --moe-cache-mib
+    - "2560"
+    - --moe-cache-cpu-share
+    - "0"
     - --batch-size
     - "2048"
     - --ubatch-size

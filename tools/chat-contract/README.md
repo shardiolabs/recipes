@@ -38,6 +38,13 @@ Pass `--tool-probes` to also run five coding-agent tool-calling probes in `resul
 | `tool_multiturn_roundtrip` | Chat-template crashes on OpenAI JSON-string `tool_calls[].function.arguments` or broken `role: "tool"` round-trips |
 | `tool_choice_none` | HTTP 500 or unwanted tool calls when `tools` are supplied alongside `tool_choice: "none"` |
 
+Pass `--replay-probes` to also run two hybrid-state and long-context integrity probes in `results["probes"]`:
+
+| Probe (`--replay-probes`) | Catches |
+|---|---|
+| `branched_prefix_replay` | Recurrent/KV state corruption after suffix truncation and prefix restoration (uses a distinct cold prefix so turn 1 does not hit `prefix_cache`, runs `[shared_sys, branch_b]`, advances state on `[shared_sys, branch_a]`, then replays `[shared_sys, branch_b]`; requires exact greedy parity, the verification code, and ≥50% prefix cache reuse when `cached_tokens` is reported) |
+| `long_context_coherence` | Sustained generation degeneration (repetition loops or collapse) at `--retrieval-tokens` that short 5-token needle checks miss (requires the verification code, ≥40 words, and unique 4-gram ratio ≥0.50) |
+
 ## Usage
 
 ```bash

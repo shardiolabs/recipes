@@ -1,119 +1,119 @@
-# Qwen4-35B-A3B UD-IQ1_S 1x32k --n-cpu-moe 16 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop)
+# Qwen4-35B-A3B UD-IQ1_S on 8 GiB (1x32k, --moe-cache-mib 4608)
 
-Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with Qwen4-35B-A3B UD-IQ1_S 1x32k --n-cpu-moe 16 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop).
+Measured through Keystone with shardiolabs-bench 0.3.1. Each cell is the median of the runs at that point; percentages compare with llama.cpp 1.2.0-dev (--moe-cache-mib 4608).
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| Qwen4-35B-A3B UD-IQ1_S 1x32k --n-cpu-moe 16 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) | `qwen4-35b-a3b-8gib` | 2026-12-08 | keystone=0.2.3, engine=llamacpp-1.1.1-dev+8b8662c, gpu=RTX 4090 Laptop GPU 16GB (8.00 GiB pinned, 7.28 GiB available), quant=UD-IQ1_S, cpu_moe_layers=16, kv_cache_dtype=q8_0, revision=400b9113d44de8dfb8541a690aebbeaf8f597d3b |
+| llama.cpp 1.2.0-dev (--moe-cache-mib 4608) | `qwen4-35b-a3b-8gib` | 2026-12-23 | keystone=0.5.7, engine=llamacpp-1.2.0-dev+5c9cd37, gpu=RTX 4090 Laptop (7.28 GiB cap), model_revision=400b9113 |
 
 ## Context sweep
 
 ### Generation (tok/s, higher is better)
 
-| Context | Qwen4-35B-A3B UD-IQ1_S 1x32k --n-cpu-moe 16 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
+| Context | llama.cpp 1.2.0-dev (--moe-cache-mib 4608) |
 |---|---|
-| 0.5k | 42.5 |
-| 2k | 41.3 |
-| 8k | 40.5 |
-| 16k | 42.6 |
-| 30k | 42.9 |
+| 0.5k | 103 |
+| 2k | 102 |
+| 8k | 102 |
+| 16k | 105 |
+| 30k | 104 |
 
 ### Prompt processing (tok/s, higher is better)
 
-| Context | Qwen4-35B-A3B UD-IQ1_S 1x32k --n-cpu-moe 16 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
+| Context | llama.cpp 1.2.0-dev (--moe-cache-mib 4608) |
 |---|---|
-| 0.5k | 977 |
-| 2k | 1,375 |
-| 8k | 1,588 |
-| 16k | 1,679 |
-| 30k | 1,697 |
+| 0.5k | 1,231 |
+| 2k | 1,688 |
+| 8k | 2,071 |
+| 16k | 2,112 |
+| 30k | 2,126 |
 
 ### Time to first token (s, lower is better)
 
-| Context | Qwen4-35B-A3B UD-IQ1_S 1x32k --n-cpu-moe 16 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
+| Context | llama.cpp 1.2.0-dev (--moe-cache-mib 4608) |
 |---|---|
-| 0.5k | 0.520 |
-| 2k | 1.47 |
-| 8k | 5.02 |
-| 16k | 9.53 |
-| 30k | 17.8 |
+| 0.5k | 0.420 |
+| 2k | 1.21 |
+| 8k | 3.93 |
+| 16k | 7.58 |
+| 30k | 14.2 |
 
 ### Time per output token (ms, lower is better)
 
-| Context | Qwen4-35B-A3B UD-IQ1_S 1x32k --n-cpu-moe 16 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
+| Context | llama.cpp 1.2.0-dev (--moe-cache-mib 4608) |
 |---|---|
-| 0.5k | 23.5 |
-| 2k | 24.2 |
-| 8k | 24.7 |
-| 16k | 23.5 |
-| 30k | 23.3 |
+| 0.5k | 9.73 |
+| 2k | 9.77 |
+| 8k | 9.77 |
+| 16k | 9.51 |
+| 30k | 9.62 |
 
 ### Total time (s, lower is better)
 
-| Context | Qwen4-35B-A3B UD-IQ1_S 1x32k --n-cpu-moe 16 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
+| Context | llama.cpp 1.2.0-dev (--moe-cache-mib 4608) |
 |---|---|
-| 0.5k | 3.50 |
-| 2k | 4.57 |
-| 8k | 8.16 |
-| 16k | 12.5 |
-| 30k | 20.8 |
+| 0.5k | 1.63 |
+| 2k | 2.44 |
+| 8k | 5.15 |
+| 16k | 8.81 |
+| 30k | 15.4 |
 
 ### Peak memory (GiB, lower is better)
 
-| Context | Qwen4-35B-A3B UD-IQ1_S 1x32k --n-cpu-moe 16 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
+| Context | llama.cpp 1.2.0-dev (--moe-cache-mib 4608) |
 |---|---|
-| 0.5k | 6.81 |
-| 2k | 6.81 |
-| 8k | 6.81 |
-| 16k | 6.81 |
-| 30k | 6.81 |
+| 0.5k | 6.99 |
+| 2k | 6.99 |
+| 8k | 6.99 |
+| 16k | 6.99 |
+| 30k | 6.99 |
 
 ### Output bytes per second (B/s, higher is better)
 
-| Context | Qwen4-35B-A3B UD-IQ1_S 1x32k --n-cpu-moe 16 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
+| Context | llama.cpp 1.2.0-dev (--moe-cache-mib 4608) |
 |---|---|
-| 0.5k | 199 |
-| 2k | 193 |
-| 8k | 201 |
-| 16k | 214 |
-| 30k | 209 |
+| 0.5k | 454 |
+| 2k | 495 |
+| 8k | 492 |
+| 16k | 536 |
+| 30k | 496 |
 
 ## Concurrency
 
 ### Aggregate (tok/s)
 
-| Streams | Qwen4-35B-A3B UD-IQ1_S 1x32k --n-cpu-moe 16 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
+| Streams | llama.cpp 1.2.0-dev (--moe-cache-mib 4608) |
 |---|---|
-| 1 | 37.0 |
+| 1 | 97.8 |
 
 ### Per stream (tok/s)
 
-| Streams | Qwen4-35B-A3B UD-IQ1_S 1x32k --n-cpu-moe 16 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
+| Streams | llama.cpp 1.2.0-dev (--moe-cache-mib 4608) |
 |---|---|
-| 1 | 38.0 |
+| 1 | 103 |
 
 ### TTFT p50 (s)
 
-| Streams | Qwen4-35B-A3B UD-IQ1_S 1x32k --n-cpu-moe 16 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
+| Streams | llama.cpp 1.2.0-dev (--moe-cache-mib 4608) |
 |---|---|
-| 1 | 0.333 |
+| 1 | 0.261 |
 
 ### TTFT p95 (s)
 
-| Streams | Qwen4-35B-A3B UD-IQ1_S 1x32k --n-cpu-moe 16 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
+| Streams | llama.cpp 1.2.0-dev (--moe-cache-mib 4608) |
 |---|---|
-| 1 | 0.516 |
+| 1 | 0.272 |
 
 ### TPOT (ms)
 
-| Streams | Qwen4-35B-A3B UD-IQ1_S 1x32k --n-cpu-moe 16 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
+| Streams | llama.cpp 1.2.0-dev (--moe-cache-mib 4608) |
 |---|---|
-| 1 | 26.3 |
+| 1 | 9.71 |
 
 ### Peak memory (GiB)
 
-| Streams | Qwen4-35B-A3B UD-IQ1_S 1x32k --n-cpu-moe 16 (Keystone 0.2.3, llama.cpp 8b8662c, 8 GiB cap on RTX 4090 Laptop) |
+| Streams | llama.cpp 1.2.0-dev (--moe-cache-mib 4608) |
 |---|---|
-| 1 | 6.81 |
+| 1 | 6.99 |
 
 Produced by `shardiolabs-bench report`; settings and per-run spread are in report.html.

@@ -31,6 +31,8 @@ Keystone 0.2.3, llama.cpp `8b8662c`, Unsloth GGUF `400b9113`. Each deployment re
 
 ## Follow-up C8 screening with Q8 KV (2026-12-08)
 
+> **Update (2026-12-23):** The 8 GiB static `--n-cpu-moe` rows below (`40.5–42.9` C1 / `47.5` C8) were superseded on Keystone `0.5.7` (`llama.cpp 1.2.0-dev` `5c9cd37`) by stock `--cpu-moe --moe-cache-mib`, raising 8 GiB `1×32k` to **`102.3–105.2 tok/s`** (`6.99 GiB`) and `8×16k` to **`159.2 tok/s` C8** (`6.90 GiB`); see [comparisons/qwen4-35b-a3b-betelgeuse-vs-llamacpp](../qwen4-35b-a3b-betelgeuse-vs-llamacpp/).
+
 Using `kv_cache_dtype: q8_0` (`q4_0` KV failed engine init under Qwen4 FlashAttention), **both 12 GiB (hard-capped to 11.28 GiB free VRAM via external 4,334 MiB CUDA pin) and 16 GiB sustained C8** (2 rounds, 512 output tokens, Keystone 0.2.3):
 
 | Target | Weights / Slots / KV | C1 / C2 / C4 / **C8** aggregate (tok/s) | Per stream @ max | Peak `llama-server` GiB | GSM8K (C8, Q8 KV) | Tool calls |
