@@ -1,0 +1,55 @@
+# Qwen4-35B-A3B UD-Q8_K_XL + BF16 vision projector (`mmproj-BF16.gguf`, 861 MiB / 0.84 GiB)
+# on llama.cpp, projected 48 GiB discrete fit measured on 1x NVIDIA A100-SXM4-80GB through
+# Keystone 0.5.6 (42.04 GiB idle / 42.33 GiB peak VRAM on 3840x2160 4K image prefill,
+# 1x262144 Q8_0 KV, 46.44-57.00 tok/s C1, 409.9-497.3 ms TTFT on 512x512 PNG, exact
+# Qwen2VL smart_resize token parity across 100x100..3840x2160).
+#
+# Prerequisites:
+#   1. Register llama.cpp (1.2.0-dev+7e99755 or newer with Qwen4 + mtmd vision support):
+#        keystone engine add <llama.cpp>/build/bin/llama-server --name llamacpp
+#   2. Deploy and start:
+#        keystone deploy model --file llamacpp/qwen4-35b-a3b-q8kxl-48gib-vision/deployment.yaml --activate --wait
+schema_version: 1
+kind: deployment
+name: qwen4-35b-a3b-48gib-vision
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: unsloth/Qwen4-35B-A3B-GGUF
+    revision: 400b9113d44de8dfb8541a690aebbeaf8f597d3b
+    files:
+      - UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf
+      - UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00002-of-00002.gguf
+      - mmproj-BF16.gguf
+residency: restart_only
+timeouts: {initialize: 600s}
+devices: [{id: gpu0}]
+# 37.75 GiB non-PLE shard + 0.84 GiB BF16 mmproj + ViT warmup buffer + 1x262k Q8_0 KV/GDN state
+# (42.33 GiB measured 4K peak; 43 GiB GPU budget clears Keystone's default discrete 48 GB managed
+# limit of ~44.15 GiB); 20.27 GiB PLE shard in host RAM.
+resources: {gpu: 43GiB, ram: 24GiB}
+engine_config:
+  context_length: 262144
+  max_concurrent_requests: 1
+  kv_cache_dtype: q8_0
+  llamacpp:
+    gguf_file: UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf
+    mmproj_file: mmproj-BF16.gguf
+  accept_extra_args: true
+  extra_args:
+    - --override-tensor
+    - per_layer_token_embd.weight=CPU
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto
+    - --image-min-tokens
+    - "64"
+    - --image-max-tokens
+    - "8192"

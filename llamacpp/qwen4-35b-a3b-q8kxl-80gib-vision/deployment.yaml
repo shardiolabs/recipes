@@ -1,0 +1,56 @@
+# Qwen4-35B-A3B UD-Q8_K_XL + BF16 vision projector (`mmproj-BF16.gguf`, 861 MiB / 0.84 GiB)
+# with unquantized F16 KV cache on llama.cpp, measured on 1x NVIDIA A100-SXM4-80GB through
+# Keystone 0.5.6 (44.60 GiB idle / 44.88 GiB peak VRAM on 3840x2160 4K image prefill,
+# 1x262144 F16 KV, 58.92 tok/s C1, 407.9 ms TTFT on 512x512 PNG, exact Qwen2VL smart_resize
+# token parity across 100x100..3840x2160; covers 80 GiB A100/H100, 96 GiB RTX PRO 6000,
+# and 128 GiB GB10 unified-memory hosts).
+#
+# Prerequisites:
+#   1. Register llama.cpp (1.2.0-dev+7e99755 or newer with Qwen4 + mtmd vision support):
+#        keystone engine add <llama.cpp>/build/bin/llama-server --name llamacpp
+#   2. Deploy and start:
+#        keystone deploy model --file llamacpp/qwen4-35b-a3b-q8kxl-80gib-vision/deployment.yaml --activate --wait
+schema_version: 1
+kind: deployment
+name: qwen4-35b-a3b-80gib-vision
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: unsloth/Qwen4-35B-A3B-GGUF
+    revision: 400b9113d44de8dfb8541a690aebbeaf8f597d3b
+    files:
+      - UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf
+      - UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00002-of-00002.gguf
+      - mmproj-BF16.gguf
+residency: restart_only
+timeouts: {initialize: 600s}
+devices: [{id: gpu0}]
+# 37.75 GiB non-PLE shard + 0.84 GiB BF16 mmproj + ViT warmup buffer + 1x262k F16 KV/GDN state
+# (44.88 GiB measured 4K peak; 48 GiB GPU + 24 GiB RAM fits 80+ GiB discrete GPUs and 128 GiB
+# unified-memory hosts cleanly); 20.27 GiB PLE shard in host RAM.
+resources: {gpu: 48GiB, ram: 24GiB}
+engine_config:
+  context_length: 262144
+  max_concurrent_requests: 1
+  kv_cache_dtype: f16
+  llamacpp:
+    gguf_file: UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf
+    mmproj_file: mmproj-BF16.gguf
+  accept_extra_args: true
+  extra_args:
+    - --override-tensor
+    - per_layer_token_embd.weight=CPU
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto
+    - --image-min-tokens
+    - "64"
+    - --image-max-tokens
+    - "8192"
