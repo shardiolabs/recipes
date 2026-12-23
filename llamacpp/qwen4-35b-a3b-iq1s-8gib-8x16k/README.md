@@ -46,7 +46,7 @@ curl -s http://127.0.0.1:8443/v1/chat/completions -H @- \
 | Decode, 0.5k / 2k / 8k / 16k prompt | **97.7 / 97.5 / 95.1 / 99.0** tokens/s (ranges: 90.6–98.1 / 96.0–100.0 / 93.6–97.4 / 98.0–99.3) |
 | Prompt processing, 0.5k / 2k / 8k / 16k | 872 / 1,300 / 1,523 / 1,552 tokens/s |
 | Time to first token, 0.5k / 2k / 8k / 16k | 0.58 / 1.57 / 5.25 / 10.30 s |
-| Concurrency 1 / 2 / 4 / **8** (512 tokens, 3 rounds, `prompts-workloads.json`) | **87.6 / 128.6 / 154.2 / 159.2** tokens/s aggregate (ranges: 87.5–88.3 / 119.6–128.9 / 146.5–163.7 / **125.2–182.6**; 93.1 / 68.8 / 42.3 / **21.6** per stream; TTFT p50 0.358 / 0.649 / 1.148 / **2.128** s) |
+| Concurrency 1 / 2 / 4 / **8** (512 tokens, 3 rounds, `prompts-workloads.json`; C1 = 3 code prompts, C2–C8 mix code/math/prose) | **87.6 / 128.6 / 154.2 / 159.2** tokens/s aggregate (ranges: 87.5–88.3 / 119.6–128.9 / 146.5–163.7 / **125.2–182.6**; 93.1 / 68.8 / 42.3 / **21.6** per stream; TTFT p50 0.358 / 0.649 / 1.148 / **2.128** s) |
 | Peak GPU memory (`llama-server`) | **6.90 GiB** (against the 7 GiB GPU and 20 GiB RAM reserved under the 7.28 GiB ceiling) |
 | Concurrency | 8 concurrent 16k slots (`max_concurrent_requests: 8`) |
 | Previous static `--n-cpu-moe 26` baseline (Keystone 0.2.3) | 29.2 / 35.6 / 32.1 / **47.5** tokens/s aggregate at C1 / C2 / C4 / C8 (`7.02 GiB`) |
@@ -79,6 +79,7 @@ Checked 2026-12-23 through Keystone 0.5.7 with [verify_chat_contract.py](../../t
 - **Thinking off:** send `chat_template_kwargs: {"enable_thinking": false}` per request. `reasoning_content` is then empty and no thinking tags reach `content`.
 - **Structured output:** a strict `json_schema` `response_format` returned a matching object.
 - **Prefix caching & branched replay:** turns 2 and 3 hit `99.7% / 99.8%` on an 8.1k-token shared prefix, and truncating a divergent branch back to the shared prefix produced exact greedy parity (`exact_match: true`).
+- **Optional probes (`3/4` pass):** `stop_clipping`, `branched_prefix_replay`, and `long_context_coherence` pass; `prestream_error_survival` fails as expected on `llama-server`, which clamps `temperature: -5.0` to greedy and returns HTTP 200 instead of 400.
 - With thinking off, `UD-IQ1_S` answered `19 * 21` with `401` (correct: 399); with thinking on it answered `17 * 23` correctly. Keep thinking on for arithmetic at this quant.
 
 ## Sampling
@@ -89,7 +90,7 @@ them. Recommended per-request sampling for this model: `temperature: 1.0`, `top_
 
 ## Accuracy
 
-This recipe serves the exact same `UD-IQ1_S` GGUF checkpoint (`400b9113`) and `kv_cache_dtype: q8_0` setting evaluated in the [12 GiB recipe](../qwen4-35b-a3b-iq1s-12gib/#accuracy), differing only in MoE expert placement (`--cpu-moe --moe-cache-mib 2560`). On the full suite (`temperature: 0`, 2,048-token cap):
+This recipe serves the exact same `UD-IQ1_S` GGUF checkpoint (`400b9113`) and `kv_cache_dtype: q8_0` setting evaluated in the [12 GiB recipe](../qwen4-35b-a3b-iq1s-12gib/#accuracy), differing only in MoE expert placement (`--cpu-moe --moe-cache-mib 2560`). Scores below are inherited from the 12 GiB evaluation on `llama.cpp 8b8662c` (not re-measured on `5c9cd37` / `--moe-cache-mib`; `temperature: 0`, 2,048-token cap):
 
 - **Q8_0 KV (`UD-IQ1_S`, C8):** GSM8K **243/250 (97.2%)**, tool-call checks **29/30** ([12 GiB accuracy JSON](../qwen4-35b-a3b-iq1s-12gib/bench/accuracy-q8_0.json)).
 - **F16 KV (`UD-IQ1_S`, C1):** GSM8K **244/250 (97.6%)**, tool-call checks **29/30** ([12 GiB F16 JSON](../qwen4-35b-a3b-iq1s-12gib/bench/accuracy.json)).

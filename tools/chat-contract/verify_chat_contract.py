@@ -218,21 +218,22 @@ def post_chat_stream_ttft(base_url, api_key, payload, timeout=300):
     }
 
 
-def make_haystack(approx_tokens, needle, position=0.5):
-    para = (
-        "The regional logistics archive records daily container movements across "
-        "coastal rail spurs, warehouse bays, customs inspection booths, and "
-        "refrigerated transfer docks without any unusual incidents reported. "
-    )
+def make_haystack(approx_tokens, needle, position=0.5, tag_prefix="ARCHIVE-ENTRY", para=None):
+    if para is None:
+        para = (
+            "The regional logistics archive records daily container movements across "
+            "coastal rail spurs, warehouse bays, customs inspection booths, and "
+            "refrigerated transfer docks without any unusual incidents reported. "
+        )
     # measured on Qwen tokenizers: ~45.3 tokens per archive line including the entry tag
     n_paras = max(10, int(approx_tokens / 45.3))
     insert_at = max(1, min(n_paras - 1, int(n_paras * position)))
     lines = []
     for i in range(n_paras):
         if i == insert_at:
-            lines.append(f"[ARCHIVE-ENTRY-{i:04d}] IMPORTANT VERIFICATION CODE: {needle}.")
+            lines.append(f"[{tag_prefix}-{i:04d}] IMPORTANT VERIFICATION CODE: {needle}.")
         else:
-            lines.append(f"[ARCHIVE-ENTRY-{i:04d}] {para}")
+            lines.append(f"[{tag_prefix}-{i:04d}] {para}")
     return "\n".join(lines)
 
 
@@ -812,13 +813,25 @@ def run_branched_prefix_replay_probe(base_url, api_key, model, thinking_off_mode
     """Detect recurrent/KV state corruption after prefix suffix truncation + restoration.
 
     Sequence:
-      1. Fresh cold eval of [shared_sys, branch_b] (greedy baseline).
+      1. Fresh cold eval of [shared_sys, branch_b] (greedy baseline; distinct prefix from prefix_cache).
       2. Divergent branch [shared_sys, branch_a] (reuses shared_sys, advances state on A).
       3. Replayed [shared_sys, branch_b] (must truncate suffix A and restore shared_sys state).
-    Passes only if replayed branch B retains the verification code and matches fresh branch B.
+    Passes only if replayed branch B retains the verification code, matches fresh branch B,
+    and (when cached_tokens is reported) actually reuses >=50% of the shared prefix cache.
     """
     needle = "DELTA-6193-QUARTZ"
-    shared_sys = make_haystack(prefix_tokens, needle, position=0.45)
+    replay_para = (
+        "Automated oceanographic telemetry logs record hourly salinity gradients, "
+        "barometric pressure readings, mooring tension sensors, and battery voltage "
+        "diagnostics across offshore buoys with normal station calibration active. "
+    )
+    shared_sys = make_haystack(
+        prefix_tokens,
+        needle,
+        position=0.45,
+        tag_prefix="TELEMETRY-ENTRY",
+        para=replay_para,
+    )
     user_b = (
         "State the exact IMPORTANT VERIFICATION CODE and then list the first three words "
         "of the final sentence in the archive, in one short paragraph."
@@ -848,21 +861,44 @@ def run_branched_prefix_replay_probe(base_url, api_key, model, thinking_off_mode
 
     fresh_text = (fresh_b["content"] or "").strip()
     replay_text = (replay_b["content"] or "").strip()
+    empty_content = len(fresh_text) == 0 or len(replay_text) == 0
     fresh_has_needle = needle in fresh_text
     replay_has_needle = needle in replay_text
     exact_match = fresh_text == replay_text and len(fresh_text) > 0
     leak = check_tag_leak(replay_text)
+    cache_fresh = extract_cache(fresh_b)
+    cache_branch_a = extract_cache(branch_a)
     cache_replay = extract_cache(replay_b)
 
+    replay_cached = cache_replay.get("cached_tokens")
+    replay_prompt = cache_replay.get("prompt_tokens") or 0
+    replay_cache_ratio = None
+    cache_reused = None
+    if replay_cached is not None and replay_prompt > 0:
+        replay_cache_ratio = round(replay_cached / replay_prompt, 4)
+        cache_reused = replay_cache_ratio >= 0.50
+
     return {
-        "pass": bool(fresh_has_needle and replay_has_needle and exact_match and leak is None),
+        "pass": bool(
+            fresh_has_needle
+            and replay_has_needle
+            and exact_match
+            and leak is None
+            and (cache_reused is not False)
+        ),
         "http_status": 200,
         "target_prefix_tokens": prefix_tokens,
         "fresh_has_needle": fresh_has_needle,
         "replay_has_needle": replay_has_needle,
         "exact_match": exact_match,
+        "empty_content": empty_content,
+        "fresh_finish_reason": fresh_b.get("finish_reason"),
+        "replay_finish_reason": replay_b.get("finish_reason"),
+        "cache_reused": cache_reused,
+        "replay_cache_ratio": replay_cache_ratio,
         "tag_leak": leak,
-        "branch_a_cache": extract_cache(branch_a),
+        "fresh_b_cache": cache_fresh,
+        "branch_a_cache": cache_branch_a,
         "replay_b_cache": cache_replay,
         "fresh_preview": fresh_text[:200],
         "replay_preview": replay_text[:200],

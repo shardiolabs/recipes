@@ -458,6 +458,7 @@ example Keystone's stream idle bound during a long prefill.
 | Per stream, tok/s | Concurrency: median generation tok/s over every request at that stream count. |
 | TTFT p50, p95 | Concurrency: over every request at that stream count. |
 | Draft acceptance | Accepted / drafted tokens, summed, when the engine reports draft counts in the stream (see engine extras). |
+| Tokens per verify step (τ) | `draft_mean_accept_len`: total emitted tokens per verification step, including the +1 target token (`predicted_n / (predicted_n - draft_n_accepted)` from `llama.cpp` timings, or `1 + mean_accepted_per_round` from Prometheus metrics). |
 
 Context sweep prompts are deterministic filler text with a different seed for
 every request, so no request reuses another's prefix cache. Two calibration

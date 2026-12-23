@@ -41,7 +41,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 TOOL_NAME = "shardiolabs-bench"
-TOOL_VERSION = "0.3.1"
+TOOL_VERSION = "0.3.2"
 # 2 adds `mode` ("chat" or "decisions") and the `decisions` section. A version 1 file is a chat
 # run from before `mode` existed. 3 changes the decisions run: latency points carry per-question
 # time, a `cache` section, closed-loop `concurrency` levels (requests instead of rounds), the
@@ -2634,7 +2634,7 @@ CONCURRENCY_METRICS = [
     ("per_stream_tps", "Per-stream generation, median", "tok/s", "higher"),
     ("ttft", "Time to first token, p50 and p95", "s", "lower"),
     ("draft_acceptance", "Draft acceptance", "%", "higher"),
-    ("draft_mean_accept_len", "Mean accepted length", "tok/step", "higher"),
+    ("draft_mean_accept_len", "Tokens per verify step (τ)", "tok/step", "higher"),
 ]
 
 
@@ -3224,7 +3224,7 @@ CC_TABLE = [
     ("tpot_ms", "TPOT", "ms"),
     ("total_s", "Total", "s"),
     ("draft_acceptance", "Draft acceptance", "%"),
-    ("draft_mean_accept_len", "Mean accept len", "tok/step"),
+    ("draft_mean_accept_len", "Tok/verify (τ)", "tok/step"),
     ("memory_peak_gib", "Peak memory", "GiB"),
 ]
 
@@ -3465,7 +3465,7 @@ def series_tables(s: Series) -> str:
         if accept:
             head += "<th>Draft acceptance<small>%</small></th>"
         if tau:
-            head += "<th>Mean accept len<small>tok/step</small></th>"
+            head += "<th>Tok/verify (τ)<small>tok/step</small></th>"
         rows = []
         for p in s.context_points:
             sm = p["summary"]

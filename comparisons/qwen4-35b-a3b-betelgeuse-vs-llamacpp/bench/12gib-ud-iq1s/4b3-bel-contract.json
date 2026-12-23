@@ -1,0 +1,228 @@
+{
+  "model": "qwen4",
+  "checks": {
+    "thinking_on": {
+      "pass": true,
+      "http_status": 200,
+      "content": "391",
+      "reasoning_len": 60,
+      "reasoning_preview": "17 * 23 = 391.\n\nCheck: 17*20 = 340, 17*3 = 51, 340+51 = 391.",
+      "tag_leak": null,
+      "elapsed_s": 0.929,
+      "usage": {
+        "completion_tokens": 55,
+        "prompt_tokens": 38,
+        "total_tokens": 93,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    "thinking_off": {
+      "mode": "enable_thinking",
+      "pass": true,
+      "http_status": 200,
+      "answer_correct": false,
+      "content": "401",
+      "reasoning_len": 0,
+      "reasoning_preview": "",
+      "tag_leak": null,
+      "elapsed_s": 0.311,
+      "usage": {
+        "completion_tokens": 4,
+        "prompt_tokens": 39,
+        "total_tokens": 43,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    "tool_call": {
+      "pass": true,
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "tool_calls": [
+        {
+          "type": "function",
+          "function": {
+            "name": "get_weather",
+            "arguments": "{\"city\":\"Lisbon\",\"unit\":\"celsius\"}"
+          },
+          "id": "FondYTEDzTZcrLU8sp1ESV06VTrwXdGh"
+        }
+      ],
+      "parsed_args": {
+        "city": "Lisbon",
+        "unit": "celsius"
+      },
+      "tag_leak": null,
+      "elapsed_s": 0.65
+    },
+    "json_schema": {
+      "pass": true,
+      "http_status": 200,
+      "content": "{\n  \"name\": \"Capybara\",\n  \"score\": 95,\n  \"tags\": [\"fast\", \"calm\"]\n}",
+      "parsed": {
+        "name": "Capybara",
+        "score": 95,
+        "tags": [
+          "fast",
+          "calm"
+        ]
+      },
+      "elapsed_s": 0.463
+    },
+    "prefix_cache": {
+      "pass": true,
+      "http_status": 200,
+      "target_prefix_tokens": 4096,
+      "verification_method": "cached_tokens",
+      "cache_verified_by_usage": true,
+      "timing_inference_only": false,
+      "turn1_cold": {
+        "prompt_tokens": 4072,
+        "cached_tokens": 13,
+        "hit_rate": 0.0032,
+        "ttft_s": 1.5237
+      },
+      "turn2_cached": {
+        "prompt_tokens": 4097,
+        "cached_tokens": 4073,
+        "hit_rate": 0.9941,
+        "ttft_s": 0.2612
+      },
+      "turn3_cached": {
+        "prompt_tokens": 4127,
+        "cached_tokens": 4107,
+        "hit_rate": 0.9952,
+        "ttft_s": 0.2462
+      },
+      "best_hit_rate": 0.9952,
+      "ttft_speedup_t1_to_t2": 5.83,
+      "turn2_answer_has_needle": true
+    },
+    "long_context_retrieval": {
+      "target_tokens": 16000,
+      "pass": true,
+      "http_status": 200,
+      "content": "ORBIT-9481-COBALT",
+      "ttft_s": 5.02,
+      "total_s": 5.167,
+      "usage": {
+        "completion_tokens": 11,
+        "prompt_tokens": 15924,
+        "total_tokens": 15935,
+        "prompt_tokens_details": {
+          "cached_tokens": 13
+        }
+      },
+      "error": null
+    }
+  },
+  "probes": {
+    "stop_clipping": {
+      "pass": true,
+      "stop_marker": "delta",
+      "expected_prefix": "alpha, beta, gamma, ",
+      "nonstream": {
+        "pass": true,
+        "finish_reason": "stop",
+        "content": "alpha, beta, gamma, ",
+        "leaked_stop": false
+      },
+      "stream": {
+        "pass": true,
+        "finish_reason": "stop",
+        "content": "alpha, beta, gamma, ",
+        "leaked_stop": false
+      },
+      "tight_limit": {
+        "pass": true,
+        "finish_reason": "length",
+        "completion_tokens": 2,
+        "content": "alpha,"
+      }
+    },
+    "prestream_error_survival": {
+      "pass": false,
+      "cases": [
+        {
+          "name": "invalid_temperature",
+          "rejected_prestream": false,
+          "http_status": 200,
+          "content_type": "text/event-stream",
+          "error": "unexpected HTTP 200 for negative-control request"
+        }
+      ],
+      "post_error_health": {
+        "pass": true,
+        "http_status": 200,
+        "content": "42",
+        "elapsed_s": 0.279
+      }
+    },
+    "branched_prefix_replay": {
+      "pass": true,
+      "http_status": 200,
+      "target_prefix_tokens": 4096,
+      "fresh_has_needle": true,
+      "replay_has_needle": true,
+      "exact_match": true,
+      "tag_leak": null,
+      "branch_a_cache": {
+        "prompt_tokens": 4084,
+        "cached_tokens": 4052,
+        "hit_rate": 0.9922,
+        "ttft_s": 0.2445
+      },
+      "replay_b_cache": {
+        "prompt_tokens": 4089,
+        "cached_tokens": 4052,
+        "hit_rate": 0.991,
+        "ttft_s": 0.24
+      },
+      "fresh_preview": "The exact IMPORTANT VERIFICATION CODE is DELTA-6193-QUARTZ, and the first three words of the final sentence in the archive are \"The regional logistics archive records.\"",
+      "replay_preview": "The exact IMPORTANT VERIFICATION CODE is DELTA-6193-QUARTZ, and the first three words of the final sentence in the archive are \"The regional logistics archive records.\""
+    },
+    "long_context_coherence": {
+      "pass": true,
+      "http_status": 200,
+      "target_tokens": 16000,
+      "has_needle": true,
+      "word_count": 148,
+      "unique_4gram_ratio": 1.0,
+      "tag_leak": null,
+      "ttft_s": 4.925,
+      "total_s": 7.134,
+      "usage": {
+        "completion_tokens": 193,
+        "prompt_tokens": 15951,
+        "total_tokens": 16144,
+        "prompt_tokens_details": {
+          "cached_tokens": 13
+        }
+      },
+      "content_preview": "The verification code is: **NOVA-3817-AMBER**\n\nThis archive is a regional logistics tracking system that records daily container movements across coastal rail spurs, warehouse bays, customs inspection booths, and refrigerated transfer docks"
+    }
+  },
+  "summary": {
+    "core_passed": 6,
+    "core_total": 6,
+    "contract_pass": true,
+    "passed_checks": [
+      "thinking_on",
+      "thinking_off",
+      "tool_call",
+      "json_schema",
+      "prefix_cache",
+      "long_context_retrieval"
+    ],
+    "failed_checks": [],
+    "unsupported_checks": [],
+    "probes_passed": 3,
+    "probes_total": 4,
+    "failed_probes": [
+      "prestream_error_survival"
+    ]
+  }
+}

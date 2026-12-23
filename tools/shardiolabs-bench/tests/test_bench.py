@@ -1564,6 +1564,51 @@ class SpeculativeUpgradesTest(unittest.TestCase):
         self.assertAlmostEqual(sm_prom["draft_acceptance"], 0.75)
         self.assertAlmostEqual(sm_prom["draft_mean_accept_len"], 3.25)
 
+        # Skip paths: drafted == 0, predicted <= accepted, or missing timings yield None
+        sm_zero_draft = cb.summarize_requests(
+            [{"error": None, "completion_tokens": 50, "extras": {"timings": {"predicted_n": 50, "draft_n": 0, "draft_n_accepted": 0}}}]
+        )
+        self.assertIsNone(sm_zero_draft["draft_acceptance"])
+        self.assertIsNone(sm_zero_draft["draft_mean_accept_len"])
+
+        sm_invalid_steps = cb.summarize_requests(
+            [{"error": None, "completion_tokens": 50, "extras": {"timings": {"predicted_n": 50, "draft_n": 100, "draft_n_accepted": 50}}}]
+        )
+        self.assertIsNone(sm_invalid_steps["draft_mean_accept_len"])
+
+        sm_empty = cb.summarize_requests([{"error": None, "completion_tokens": 50, "extras": {}}])
+        self.assertIsNone(sm_empty["draft_mean_accept_len"])
+
+        # Report HTML & Markdown include the Tok/verify (τ) column when present
+        series = cb.Series(
+            idx=0,
+            path=Path("spec.json"),
+            label="spec-run",
+            data={
+                "meta": {"model": "m"},
+                "context_sweep": {
+                    "points": [{
+                        "label": "2k",
+                        "target_tokens": 2048,
+                        "summary": {
+                            "requests": 1,
+                            "errors": 0,
+                            "decode_tps": {"n": 1, "median": 140.0, "min": 140.0, "max": 140.0},
+                            "prompt_tps": {"n": 1, "median": 4000.0, "min": 4000.0, "max": 4000.0},
+                            "ttft_s": {"n": 1, "median": 0.5, "min": 0.5, "max": 0.5},
+                            "tpot_ms": {"n": 1, "median": 7.1, "min": 7.1, "max": 7.1},
+                            "total_s": {"n": 1, "median": 1.4, "min": 1.4, "max": 1.4},
+                            "draft_acceptance": 0.69,
+                            "draft_mean_accept_len": 3.07,
+                        },
+                    }],
+                },
+            },
+        )
+        html_tbl = cb.series_tables(series)
+        self.assertIn("Tok/verify (τ)", html_tbl)
+        self.assertIn("3.07", html_tbl)
+
 
 if __name__ == "__main__":
     unittest.main()
