@@ -60,17 +60,36 @@ THEMES = {
 
 
 def load_data() -> dict:
-    parity = json.loads((REPO / "vllm/qwen3-embedding-8b-bf16-24gib/bench/parity-vs-bf16.json").read_text())
-
-    def peak_512_tps(bench: dict) -> float:
-        vals = [r["agg_tokens_per_s"] for r in bench["concurrency"] if r["batch_size"] == 1]
-        vals += [r["tokens_per_s"] for r in bench["latency_matrix"] if r["target_tokens"] == 512 and "tokens_per_s" in r]
+    def uncached_512_tps(bench: dict) -> float:
+        # batch_size=16 concurrency rows are uncached across all 6 engines
+        vals = [r["agg_tokens_per_s"] for r in bench["concurrency"] if r["batch_size"] == 16]
+        vals += [
+            r["tokens_per_s"]
+            for r in bench["latency_matrix"]
+            if r["target_tokens"] == 512 and r["batch_size"] == 16 and "tokens_per_s" in r
+        ]
         return max(vals)
 
-    def load_entry(label: str, sub: str, engine_key: str, tier: str, bench_path: Path, parity_key: str, park_path: Path | None = None):
+    def short_batch_ips(bench: dict) -> float:
+        rows = [r["inputs_per_s"] for r in bench["latency_matrix"] if r["target_tokens"] == 32 and r["batch_size"] == 64 and "inputs_per_s" in r]
+        return rows[0] if rows else 0.0
+
+    def load_entry(
+        key: str,
+        label: str,
+        sub: str,
+        engine_key: str,
+        tier: str,
+        bench_path: Path,
+        parity_path: Path,
+        parity_key: str,
+        park_path: Path | None = None,
+    ):
         b = json.loads(bench_path.read_text())
+        parity = json.loads(parity_path.read_text())
         p = json.loads(park_path.read_text()) if park_path and park_path.exists() else None
         return {
+            "key": key,
             "label": label,
             "sub": sub,
             "engine": engine_key,
@@ -80,58 +99,71 @@ def load_data() -> dict:
             "cos": parity[parity_key]["mean_cos"],
             "top1": b["retrieval"]["top1"],
             "margin": b["retrieval"]["mean_margin"],
-            "peak_tps": peak_512_tps(b),
+            "uncached_512_tps": uncached_512_tps(b),
+            "short_64_ips": short_batch_ips(b),
             "park": p,
         }
 
     entries = [
         load_entry(
+            "vllm_awq_8gib",
             "vLLM 0.35 · AWQ-INT4",
             "4k ctx · eager · MRL",
             "vllm", "8 GiB",
             REPO / "vllm/qwen3-embedding-8b-awq-12gib/bench/results-8gib.json",
+            REPO / "vllm/qwen3-embedding-8b-awq-12gib/bench/parity-vs-bf16.json",
             "qwen3-emb-8b-vllm-awq-8gib",
             REPO / "vllm/qwen3-embedding-8b-awq-12gib/bench/park-8gib.json",
         ),
         load_entry(
+            "llamacpp_q4km_8gib",
             "llama.cpp · Q4_K_M",
             "1×8k · q8_0 KV · 5 s start",
             "llamacpp", "8 GiB",
             REPO / "llamacpp/qwen3-embedding-8b-q4km-8gib/bench/results.json",
+            REPO / "llamacpp/qwen3-embedding-8b-q4km-8gib/bench/parity-vs-bf16.json",
             "qwen3-emb-8b-q4km-8gib",
         ),
         load_entry(
+            "vllm_awq_12gib",
             "vLLM 0.35 · AWQ-INT4",
             "16k ctx · MRL · deep park",
             "vllm", "12 GiB",
             REPO / "vllm/qwen3-embedding-8b-awq-12gib/bench/results.json",
+            REPO / "vllm/qwen3-embedding-8b-awq-12gib/bench/parity-vs-bf16.json",
             "qwen3-emb-8b-vllm-awq-12gib",
             REPO / "vllm/qwen3-embedding-8b-awq-12gib/bench/park.json",
         ),
         load_entry(
+            "llamacpp_q8_12gib",
             "llama.cpp · Q8_0",
             "2×8k · q8_0 KV · 13 s start",
             "llamacpp", "12 GiB",
             REPO / "llamacpp/qwen3-embedding-8b-q8_0-12gib/bench/results.json",
+            REPO / "llamacpp/qwen3-embedding-8b-q8_0-12gib/bench/parity-vs-bf16.json",
             "qwen3-emb-8b-q8-12gib",
         ),
         load_entry(
+            "vllm_bf16_24gib",
             "vLLM 0.35 · BF16",
             "32k ctx · MRL · deep park",
             "vllm", "24 GiB",
             REPO / "vllm/qwen3-embedding-8b-bf16-24gib/bench/results.json",
+            REPO / "vllm/qwen3-embedding-8b-bf16-24gib/bench/parity-vs-bf16.json",
             "qwen3-emb-8b-vllm-bf16-24gib",
             REPO / "vllm/qwen3-embedding-8b-bf16-24gib/bench/park.json",
         ),
         load_entry(
+            "sglang_bf16_24gib",
             "SGLang 1.0.1 · BF16",
             "32k ctx · MRL · restart_only",
             "sglang", "24–32 GiB",
             REPO / "sglang/qwen3-embedding-8b-bf16-24gib/bench/results.json",
+            REPO / "sglang/qwen3-embedding-8b-bf16-24gib/bench/parity-vs-bf16.json",
             "qwen3-emb-8b-sglang-bf16-24gib",
         ),
     ]
-    return {"entries": entries}
+    return {"entries": entries, "by_key": {e["key"]: e for e in entries}}
 
 
 def add_logo(fig, logo_path: Path, x: float = 0.036, y: float = 0.935, target_h_px: int = 34):
@@ -139,7 +171,7 @@ def add_logo(fig, logo_path: Path, x: float = 0.036, y: float = 0.935, target_h_
     bbox = im.getbbox()
     if bbox:
         im = im.crop(bbox)
-    w, h = im.size
+    _, h = im.size
     zoom = target_h_px / float(h)
     oi = OffsetImage(im, zoom=zoom)
     ab = AnnotationBbox(oi, (x, y), xycoords="figure fraction", box_alignment=(0.0, 0.5), frameon=False)
@@ -166,6 +198,7 @@ def fmt_k(tps: float) -> str:
 def draw_hero(data: dict, theme_name: str, out_path: Path) -> None:
     T = THEMES[theme_name]
     entries = data["entries"]
+    by_key = data["by_key"]
 
     plt.rcParams["font.family"] = "DejaVu Sans"
     fig = plt.figure(figsize=(16, 9), dpi=150, facecolor=T["bg"])
@@ -191,7 +224,7 @@ def draw_hero(data: dict, theme_name: str, out_path: Path) -> None:
     )
     fig.text(
         0.036, 0.808,
-        "Live-verified Keystone recipes · Peak VRAM footprint, BF16 cosine parity & peak 512-token throughput",
+        "Live-verified Keystone recipes · Peak VRAM footprint, BF16 cosine parity & uncached batched throughput",
         fontsize=13.5, color=T["muted"], ha="left", va="center",
     )
 
@@ -202,25 +235,29 @@ def draw_hero(data: dict, theme_name: str, out_path: Path) -> None:
     for s in div.spines.values():
         s.set_visible(False)
 
-    # Left card: Peak VRAM horizontal bar chart + inline parity & throughput
+    # Left card: Peak VRAM horizontal bar chart + inline parity & uncached throughput
     add_card(fig, 0.036, 0.095, 0.585, 0.652, T)
 
+    all_top1 = all(e["top1"] == "8/8" for e in entries)
+    sub_note = (
+        "All 6 configs verified on POST /v1/embeddings & score 8/8 (MRR 1.0) on retrieval"
+        if all_top1
+        else "Verified live through Keystone POST /v1/embeddings"
+    )
     fig.text(
         0.056, 0.716, "Peak VRAM vs. GPU Tier Floor",
         fontsize=14.5, fontweight="bold", color=T["text"], ha="left", va="center", zorder=3,
     )
     fig.text(
-        0.056, 0.686, "All 6 configs pass Keystone POST /v1/embeddings contract & score 8/8 (MRR 1.0)",
+        0.056, 0.686, sub_note,
         fontsize=10.2, color=T["muted"], ha="left", va="center", zorder=3,
     )
 
-    # Engine legend pills inside left card (top-right of card, well within x=0.605)
+    # Engine legend pills inside left card (top-right of card)
     leg_items = [("llama.cpp", T["llamacpp"]), ("vLLM 0.35", T["vllm"]), ("SGLang 1.0.1", T["sglang"])]
     lx = 0.382
     for lname, lcol in leg_items:
-        fig.text(
-            lx, 0.716, "■", fontsize=11, color=lcol, ha="left", va="center", zorder=4,
-        )
+        fig.text(lx, 0.716, "■", fontsize=11, color=lcol, ha="left", va="center", zorder=4)
         fig.text(
             lx + 0.012, 0.716, lname, fontsize=9.6, fontweight="bold", color=T["muted"],
             ha="left", va="center", zorder=4,
@@ -236,7 +273,6 @@ def draw_hero(data: dict, theme_name: str, out_path: Path) -> None:
     vrams = [e["vram_peak"] for e in entries]
     colors = [T[e["engine"]] for e in entries]
 
-    # Reference GPU tier lines (8, 12, 24 GiB)
     for tier_gb, tlbl in [(8, "8 GiB"), (12, "12 GiB"), (24, "24 GiB")]:
         ax.axvline(tier_gb, color=T["ref_line"], linestyle="--", linewidth=1.2, alpha=0.85, zorder=1)
         ax.text(
@@ -244,13 +280,12 @@ def draw_hero(data: dict, theme_name: str, out_path: Path) -> None:
             ha="center", va="bottom", fontsize=9.5, fontweight="bold", color=T["muted"],
         )
 
-    bar_h = 0.56
-    bars = ax.barh(ys, vrams, height=bar_h, color=colors, edgecolor="none", zorder=2)
+    ax.barh(ys, vrams, height=0.56, color=colors, edgecolor="none", zorder=2)
 
     ax.set_yticks(ys)
     ax.set_yticklabels(["" for _ in entries])
     ax.invert_yaxis()
-    ax.set_xlim(0, 34.5)
+    ax.set_xlim(0, 36.0)
     ax.set_xticks([0, 8, 12, 16, 24])
     ax.set_xticklabels(["0", "8 GiB", "12 GiB", "16 GiB", "24 GiB"], fontsize=9.8, color=T["muted"])
     ax.tick_params(axis="y", length=0)
@@ -260,9 +295,8 @@ def draw_hero(data: dict, theme_name: str, out_path: Path) -> None:
     ax.spines["bottom"].set_color(T["rule"])
     ax.spines["bottom"].set_linewidth(1.0)
 
-    # Custom two-line y labels + value labels + inline parity/speed annotations
+    bar_txt_color = "#ffffff" if theme_name == "light" else "#0b0e14"
     for i, e in enumerate(entries):
-        # Left two-line label
         ax.text(
             -0.65, i - 0.11, e["label"],
             ha="right", va="center", fontsize=10.3, fontweight="bold", color=T["text"],
@@ -273,49 +307,48 @@ def draw_hero(data: dict, theme_name: str, out_path: Path) -> None:
         )
 
         v = e["vram_peak"]
-        # Put VRAM bold inside bar if wide enough (>= 7.2 GiB), else right outside
+        cos_txt = "BF16 ref" if e["cos"] == 1.0 else f"{e['cos']:.4f} cos"
+        spd_txt = f"{fmt_k(e['uncached_512_tps'])}"
         if v >= 7.2:
-            bar_txt_color = "#ffffff" if (theme_name == "light" or e["engine"] != "vllm") else "#0b0e14"
-            if theme_name == "dark" and e["engine"] in ("vllm", "llamacpp", "sglang"):
-                bar_txt_color = "#0b0e14"
             ax.text(
                 v - 0.45, i, f"{v:.2f} GiB",
                 ha="right", va="center", fontsize=9.8, fontweight="bold", color=bar_txt_color, zorder=4,
             )
             ann_x = v + 0.55
-            cos_txt = "BF16 ref" if e["cos"] == 1.0 else f"{e['cos']:.4f} cos"
-            ann_text = f"{cos_txt} · {fmt_k(e['peak_tps'])}"
+            ann_text = f"{cos_txt} · {spd_txt}"
         else:
             ann_x = v + 0.45
-            cos_txt = f"{e['cos']:.4f} cos"
-            ann_text = f"{v:.2f} GiB  ({cos_txt} · {fmt_k(e['peak_tps'])})"
+            ann_text = f"{v:.2f} GiB  ({cos_txt} · {spd_txt})"
 
         ax.text(
             ann_x, i, ann_text,
-            ha="left", va="center", fontsize=9.3, fontweight="bold",
-            color=T["accent_text"] if e["peak_tps"] >= 15000 else T["text"],
+            ha="left", va="center", fontsize=9.2, fontweight="bold",
+            color=T["accent_text"] if e["uncached_512_tps"] >= 4350 else T["text"],
             bbox={"facecolor": T["surface"], "edgecolor": "none", "pad": 1.2},
             zorder=4,
         )
 
     fig.text(
         0.056, 0.115,
-        "*Cosine parity measured across 24 pinned multilingual/code/technical vectors vs. vLLM BF16 reference. Peak throughput at ~512 tok/input.",
-        fontsize=8.6, style="italic", color=T["muted"], ha="left", va="center", zorder=3,
+        "*Cosine parity across 24 pinned vectors vs. vLLM BF16. Throughput is uncached batched (~512 tok × 16); short-text 32t×64 hits 41–132 inp/s.",
+        fontsize=8.4, style="italic", color=T["muted"], ha="left", va="center", zorder=3,
     )
 
-    # Right column: 3 insight cards
+    # Right column: 3 insight cards computed dynamically from JSON
     rx = 0.640
     rw = 0.324
     ch = 0.203
     gap = 0.0215
 
-    q4 = entries[1]
-    awq8 = entries[0]
-    q8 = entries[3]
-    awq12 = entries[2]
-    vbf = entries[4]
-    sbf = entries[5]
+    awq8 = by_key["vllm_awq_8gib"]
+    q4 = by_key["llamacpp_q4km_8gib"]
+    awq12 = by_key["vllm_awq_12gib"]
+    q8 = by_key["llamacpp_q8_12gib"]
+    vbf = by_key["vllm_bf16_24gib"]
+    sbf = by_key["sglang_bf16_24gib"]
+
+    short_ratio = awq12["short_64_ips"] / q8["short_64_ips"]
+    sgl_short_ips = sbf["short_64_ips"]
 
     cards = [
         (
@@ -326,18 +359,18 @@ def draw_hero(data: dict, theme_name: str, out_path: Path) -> None:
             "Strict 8 GiB fit · 8/8 retrieval (MRR 1.0).",
         ),
         (
-            "2 · 12 GiB CHOICE: PARITY VS. SPEED",
-            f"{q8['cos']:.4f} cos  vs  {fmt_k(awq12['peak_tps'])}",
+            "2 · 12 GiB CHOICE: PARITY VS. BATCHING",
+            f"{q8['cos']:.4f} cos  vs  {awq12['short_64_ips']:.0f} inp/s",
             T["accent_text"],
-            f"llama.cpp Q8_0 ({q8['vram_peak']:.2f} GiB, 2×8k) is near-lossless vs. BF16. vLLM AWQ-INT4 ({awq12['vram_peak']:.2f} GiB, 16k) adds MRL & 4.5× C4 throughput ({awq12['cos']:.4f} cos).",
-            "Pick Q8_0 for vector fidelity, AWQ for high concurrency.",
+            f"llama.cpp Q8_0 ({q8['vram_peak']:.2f} GiB, 2×8k) is near-lossless vs. BF16. vLLM AWQ-INT4 ({awq12['vram_peak']:.2f} GiB, 16k) adds MRL & {short_ratio:.1f}× short-text batching ({awq12['cos']:.4f} cos).",
+            f"vLLM AWQ deep-parks to {awq12['park']['parked_vram_mib']} MiB ({awq12['park']['wake_s']} s wake).",
         ),
         (
             "3 · FULL 32K BF16 & DEEP PARKING",
-            f"{fmt_k(sbf['peak_tps'])}  ·  {vbf['park']['parked_vram_mib']} MiB parked",
+            f"{sgl_short_ips:.0f} inp/s  ·  {vbf['park']['parked_vram_mib']} MiB parked",
             T["sglang"],
-            f"SGLang 1.0.1 leads speed ({fmt_k(sbf['peak_tps'])}, {sbf['cos']:.4f} cos, restart_only). vLLM 0.35 fits 24 GiB cleanly ({vbf['vram_peak']:.2f} GiB) & deep-parks to {vbf['park']['parked_vram_mib']} MiB.",
-            f"Auto-wakes in {vbf['park']['wake_s']} s ({awq12['park']['wake_s']} s AWQ) · wake canary PASS.",
+            f"SGLang 1.0.1 leads short-text batching ({sgl_short_ips:.1f} inp/s, {sbf['cos']:.4f} cos, restart_only). vLLM 0.35 fits 24 GiB cleanly ({vbf['vram_peak']:.2f} GiB) & deep-parks to {vbf['park']['parked_vram_mib']} MiB.",
+            f"Auto-wakes in {vbf['park']['wake_s']} s on BF16 · wake canary PASS.",
         ),
     ]
 

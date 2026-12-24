@@ -1,6 +1,6 @@
 # Qwen3-Embedding-8B BF16 on stock vLLM 0.35.0 (24 GiB tier, full 32k ctx, `api: embeddings`)
 
-**Official unquantized BF16 reference recipe** for **24 GiB+** discrete GPUs (`19.17 GiB` idle / `19.41 GiB` peak VRAM, `21.76 GiB` Keystone startup reservation). Serves full `32,768` context (`4.7 GiB` BF16 KV), `32` concurrent streams, Matryoshka `dimensions` truncation (`32`–`4096`), and verified **`deep` parking** (`476 MiB` parked, `23 s` auto-wake) on stock `vLLM 0.35.0`.
+**Official unquantized BF16 reference recipe** for **24 GiB+** discrete GPUs (`19.17 GiB` idle / `19.41 GiB` peak VRAM, `21.76 GiB` Keystone startup reservation). Serves full `32,768` context (`4,700 MiB` / `4.59 GiB` BF16 KV), `32` concurrent streams, Matryoshka `dimensions` truncation (`32`–`4096`), and verified **`deep` parking** (`476 MiB` parked, `23 s` auto-wake) on stock `vLLM 0.35.0`.
 
 ## Exact Pins & Hardware
 
@@ -54,19 +54,21 @@ Measured through Keystone `0.6.0` on `1× NVIDIA GeForce RTX 3090 24 GB` (`2026-
 | `~8,192 tok` (`7,921` actual) | `1` | `1,283.10` | **0.8** | 6,173 |
 | `~8,192 tok` (`7,921` actual) | `4` | `4,443.69` | **0.9** | **7,130** |
 | `~16,000 tok` (`15,427` actual) | `1` | `2,593.20` | **0.4** | 5,949 |
-| `~31,000 tok` (`29,900` actual) | `1` | `5,734.76` | **0.2** | 5,214 |
+| `~31,000 tok` (`29,899` actual) | `1` | `5,734.76` | **0.2** | 5,214 |
 
 ### Concurrency (`~512` tokens/input)
 
-| Batch size | Clients | Aggregate (inputs/s) | Aggregate (tokens/s) | Latency p50 (ms) | Latency p95 (ms) | Errors |
-|---:|---:|---:|---:|---:|---:|---:|
-| `1` | `C1` | `7.2` | 3,558 | `144.6` | `150.8` | `0` |
-| `1` | `C4` | **41.1** | **20,363** | `89.7` | `105.9` | `0` |
-| `1` | `C8` | `13.7` | 6,811 | `545.9` | `800.9` | `0` |
-| `1` | `C16` | `14.4` | 7,126 | `487.6` | `1,960.9` | `0` |
-| `16` | `C1` | `8.2` | 4,061 | `2,042.8` | `2,384.5` | `0` |
-| `16` | `C4` | `9.0` | 4,469 | `6,171.5` | `7,828.4` | `0` |
-| `16` | `C8` | `8.7` | 4,312 | `15,197.2` | `15,214.8` | `0` |
+> **Prefix-caching note:** In the `batch_size = 1` sweep below, `C4` replayed the 12 prompts already cached in vLLM's automatic prefix cache from `C1` (100% cache hit → `20,363 tok/s`), and `C8`/`C16` saw ~50% repeat hits. Use the **`batch_size = 16`** rows (`4,061–4,469 tok/s`) and `C1` (`3,558 tok/s`) for **uncached** throughput comparisons.
+
+| Batch size | Clients | Cache regime | Aggregate (inputs/s) | Aggregate (tokens/s) | Latency p50 (ms) | Latency p95 (ms) | Errors |
+|---:|---:|---|---:|---:|---:|---:|---:|
+| `1` | `C1` | Uncached | `7.2` | 3,558 | `144.6` | `150.8` | `0` |
+| `1` | `C4` | Repeat prefix-cache hits | `41.1` | 20,363 | `89.7` | `105.9` | `0` |
+| `1` | `C8` | Mixed (~50% cached) | `13.7` | 6,811 | `545.9` | `800.9` | `0` |
+| `1` | `C16` | Mixed (~50% cached) | `14.4` | 7,126 | `487.6` | `1,960.9` | `0` |
+| `16` | `C1` | Uncached | `8.2` | 4,061 | `2,042.8` | `2,384.5` | `0` |
+| `16` | `C4` | Uncached | **9.0** | **4,469** | `6,171.5` | `7,828.4` | `0` |
+| `16` | `C8` | Uncached | `8.7` | 4,312 | `15,197.2` | `15,214.8` | `0` |
 
 ## Embeddings Contract
 
@@ -76,4 +78,4 @@ Measured through Keystone `0.6.0` on `1× NVIDIA GeForce RTX 3090 24 GB` (`2026-
 
 ## Sizing Floor Note
 
-Unquantized BF16 (`14.10 GiB` weights) plus Keystone's 10% discrete weight margin (`1.41 GiB`) is `15.51 GiB` before KV cache or CUDA context, so BF16 cannot fit a 16 GiB discrete card under Keystone's default 1 GiB reserve. At full `32,768` context (`4.5 GiB` BF16 KV), `memory.request: 21000MiB` (`kv_cache: 4700MiB`) is the tightest clean fit on a 24 GiB card (`19.41 GiB` peak VRAM, `21.76 GiB` startup). For smaller GPUs, see the **8 GiB** and **12 GiB** recipes: [llamacpp/qwen3-embedding-8b-q4km-8gib](../../llamacpp/qwen3-embedding-8b-q4km-8gib/), [llamacpp/qwen3-embedding-8b-q8_0-12gib](../../llamacpp/qwen3-embedding-8b-q8_0-12gib/), and [vllm/qwen3-embedding-8b-awq-12gib](../qwen3-embedding-8b-awq-12gib/).
+Unquantized BF16 (`14.10 GiB` weights) plus Keystone's 10% discrete weight margin (`1.41 GiB`) is `15.51 GiB` before KV cache or CUDA context, so BF16 cannot fit a 16 GiB discrete card under Keystone's default 1 GiB reserve. At full `32,768` context (`4.5 GiB` BF16 KV), `memory.request: 21000MiB` (`kv_cache: 4700MiB`) is the tightest clean fit on a 24 GiB card (`19.41 GiB` peak VRAM, `21.76 GiB` startup). For smaller GPUs, see the **8 GiB** and **12 GiB** recipes: [llamacpp/qwen3-embedding-8b-q4km-8gib](../../llamacpp/qwen3-embedding-8b-q4km-8gib/), [llamacpp/qwen3-embedding-8b-q8_0-12gib](../../llamacpp/qwen3-embedding-8b-q8_0-12gib/), [vllm/qwen3-embedding-8b-awq-12gib](../qwen3-embedding-8b-awq-12gib/), and the full [VRAM-tier comparison](../../comparisons/qwen3-embedding-8b-vram-tiers/).

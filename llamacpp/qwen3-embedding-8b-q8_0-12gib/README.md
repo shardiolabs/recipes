@@ -76,4 +76,4 @@ Measured through Keystone `0.6.0` on `1× NVIDIA GeForce RTX 3090 24 GB` (`2026-
 ## Choosing Between 12 GiB Recipes
 
 - Choose **this `llama.cpp Q8_0` recipe** when vector fidelity matters most: `0.9996` mean cosine vs. BF16 (essentially identical retrieval margin `0.4671` vs. BF16's `0.4674`) and `13 s` startup.
-- Choose [vllm/qwen3-embedding-8b-awq-12gib](../../vllm/qwen3-embedding-8b-awq-12gib/) when you want `16k` context, Matryoshka `dimensions` truncation (`256`–`4096`), `deep` parking (`432 MiB` parked), and higher batched/concurrent throughput (`17.6k tok/s` @ `C4`), at a `0.9729` cosine parity tradeoff.
+- Choose [vllm/qwen3-embedding-8b-awq-12gib](../../vllm/qwen3-embedding-8b-awq-12gib/) when you want `16k` context, Matryoshka `dimensions` truncation (`256`–`4096`), `deep` parking (`432 MiB` parked), and higher short-text / batched throughput (`119.7` vs. `41.5 inp/s` at `32t × 64`; `4,401` vs. `3,796 tok/s` uncached at `512t × 16 C4`), at a `0.9729` cosine parity tradeoff. See the full [VRAM-tier comparison](../../comparisons/qwen3-embedding-8b-vram-tiers/).

@@ -1,6 +1,6 @@
 # Qwen3-Embedding-8B BF16 on stock SGLang 1.0.1 (24–32 GiB tier, full 32k ctx, `api: embeddings`)
 
-**Highest-throughput BF16 embedding recipe** (`28,332 tok/s` / `57.1 inputs/s` at `C4`, `131.8 inputs/s` at `32t × 64`, `6,840 tok/s` at `8k × 1`) serving official unquantized `Qwen/Qwen3-Embedding-8B` (`14.10 GiB`) at full `32,768` context with `0.9999` mean cosine parity vs. vLLM BF16 and Matryoshka `dimensions` support (`--json-model-override-args '{"is_matryoshka": true}'`).
+**High-throughput BF16 embedding recipe** (`131.8 inputs/s` at `32t × 64`, `4,494 tok/s` uncached batched at `512t × 16 C4`, `6,840 tok/s` at `8k × 1`, and `28,332 tok/s` on repeat RadixCache hits) serving official unquantized `Qwen/Qwen3-Embedding-8B` (`14.10 GiB`) at full `32,768` context with `0.9999` mean cosine parity vs. vLLM BF16 and Matryoshka `dimensions` support (`--json-model-override-args '{"is_matryoshka": true}'`).
 
 ## Exact Pins & Hardware
 
@@ -54,28 +54,30 @@ Measured through Keystone `0.6.0` on `1× NVIDIA GeForce RTX 3090 24 GB` (`2026-
 | `~8,192 tok` (`7,921` actual) | `1` | `1,157.97` | **0.9** | **6,840** |
 | `~8,192 tok` (`7,921` actual) | `4` | `6,592.53` | **0.6** | 4,806 |
 | `~16,000 tok` (`15,427` actual) | `1` | `2,503.35` | **0.4** | 6,163 |
-| `~31,000 tok` (`29,900` actual) | `1` | `5,806.97` | **0.2** | 5,149 |
+| `~31,000 tok` (`29,899` actual) | `1` | `5,806.97` | **0.2** | 5,149 |
 
 ### Concurrency (`~512` tokens/input)
 
-| Batch size | Clients | Aggregate (inputs/s) | Aggregate (tokens/s) | Latency p50 (ms) | Latency p95 (ms) | Errors |
-|---:|---:|---:|---:|---:|---:|---:|
-| `1` | `C1` | `7.1` | 3,544 | `146.5` | `149.3` | `0` |
-| `1` | `C4` | **57.1** | **28,332** | `63.0` | `83.0` | `0` |
-| `1` | `C8` | `14.3` | 7,110 | `660.7` | `907.2` | `0` |
-| `1` | `C16` | `15.3` | 7,598 | `905.5` | `1,967.8` | `0` |
-| `16` | `C1` | `8.5` | 4,208 | `2,032.3` | `2,044.8` | `0` |
-| `16` | `C4` | `9.1` | 4,494 | `7,618.7` | `8,614.9` | `0` |
-| `16` | `C8` | `8.7` | 4,312 | `15,281.4` | `15,313.0` | `0` |
+> **Prefix-caching note:** In the `batch_size = 1` sweep below, `C4` replayed the 12 prompts already resident in SGLang's RadixAttention prefix cache from `C1` (100% cache hit → `28,332 tok/s`), and `C8`/`C16` saw ~50% repeat hits. Use the **`batch_size = 16`** rows (`4,208–4,494 tok/s`) and `C1` (`3,544 tok/s`) for **uncached** throughput comparisons.
+
+| Batch size | Clients | Cache regime | Aggregate (inputs/s) | Aggregate (tokens/s) | Latency p50 (ms) | Latency p95 (ms) | Errors |
+|---:|---:|---|---:|---:|---:|---:|---:|
+| `1` | `C1` | Uncached | `7.1` | 3,544 | `146.5` | `149.3` | `0` |
+| `1` | `C4` | Repeat RadixCache hits | `57.1` | 28,332 | `63.0` | `83.0` | `0` |
+| `1` | `C8` | Mixed (~50% cached) | `14.3` | 7,110 | `660.7` | `907.2` | `0` |
+| `1` | `C16` | Mixed (~50% cached) | `15.3` | 7,598 | `905.5` | `1,967.8` | `0` |
+| `16` | `C1` | Uncached | `8.5` | 4,208 | `2,032.3` | `2,044.8` | `0` |
+| `16` | `C4` | Uncached | **9.1** | **4,494** | `7,618.7` | `8,614.9` | `0` |
+| `16` | `C8` | Uncached | `8.7` | 4,312 | `15,281.4` | `15,313.0` | `0` |
 
 ## Embeddings Contract
 
 | Single float | `base64` parity | Batch-16 order | Token-ID input | Matryoshka `dimensions` | `/v1/chat/completions` | Unknown field (`stream`) |
 |---|---|---|---|---|---|---|
-| PASS (`4096`-d, norm `1.0`) | `cos 0.99995` (`base64` vs. separate `float` call; BF16 kernel variance) | PASS | PASS | `256`, `1024`, `4096` PASS (`prefix_cosine >= 0.99995`, requires `--json-model-override-args`) | `400 api_mismatch` | `400 invalid_request` |
+| PASS (`4096`-d, norm `0.9976`) | `cos 0.99995` (`base64` vs. separate `float` call; BF16 kernel variance below strict `0.999999` check) | PASS | PASS | `256`, `1024`, `4096` PASS (`prefix_cosine >= 0.99995`, requires `--json-model-override-args`) | `400 api_mismatch` | `400 invalid_request` |
 
 ## 24 GiB Headroom & Residency Notes
 
 - **24 GiB vs. 32 GiB headroom:** On the 24 GB RTX 3090, `memory.request: 21000MiB` passed initial admission and ran cleanly at `21.74 GiB` idle / `22.41 GiB` peak, but Keystone recorded a `22.84 GiB` startup peak — slightly above the host's `22.1 GiB` managed limit (`over_limit` on subsequent restarts unless `context_length` is reduced to `16,384` with `memory.request: 19GiB` or the GPU has `32+ GiB`). If you need strict 24 GiB headroom with `deep` parking and full `32k` context, prefer [vllm/qwen3-embedding-8b-bf16-24gib](../../vllm/qwen3-embedding-8b-bf16-24gib/) (`19.41 GiB` peak VRAM, `21.76 GiB` startup).
 - **Why `residency: restart_only`:** During live testing on `SGLang 1.0.1` (`--is-embedding`), `deep` park succeeded (`924–2,346 MiB` parked VRAM) but waking the parked embedding server failed. Use `residency: restart_only` on SGLang `1.0.1` embeddings, or use vLLM `0.35.0` where `deep` park and wake canary both passed.
-- **Matryoshka `dimensions`:** Without `--json-model-override-args '{"is_matryoshka": true}'`, SGLang `1.0.1` rejects `dimensions` requests with `400 engine_rejected`. Passing that flag enables `dimensions: 256 / 1024 / 4096`.
+- **Matryoshka `dimensions`:** Without `--json-model-override-args '{"is_matryoshka": true}'`, SGLang `1.0.1` rejects `dimensions` requests with `400 engine_rejected`. Passing that flag enables `dimensions: 256 / 1024 / 4096`. See the full [VRAM-tier comparison](../../comparisons/qwen3-embedding-8b-vram-tiers/).

@@ -1,6 +1,6 @@
 # Qwen3-Embedding-8B W4A16 (AWQ-INT4) on stock vLLM 0.35.0 (12 GiB tier + 8 GiB companion, `api: embeddings`)
 
-**Smallest vLLM recipe for Qwen3-Embedding-8B** (`7.48 GiB` idle / `7.75 GiB` peak VRAM at `16k` context, `10.63 GiB` Keystone startup; companion [deployment-8gib.yaml](deployment-8gib.yaml) runs at **`5.77 GiB` idle / `5.82 GiB` peak** at `4k` context). Supports Matryoshka `dimensions` truncation (`32`–`4096`), `deep` parking (`432 MiB` parked, `10 s` auto-wake), and high-throughput concurrent batching (`17.6k tok/s` at `C4`).
+**Smallest vLLM recipe for Qwen3-Embedding-8B** (`7.48 GiB` idle / `7.75 GiB` peak VRAM at `16k` context, `10.63 GiB` Keystone startup; companion [deployment-8gib.yaml](deployment-8gib.yaml) runs at **`5.77 GiB` idle / `5.82 GiB` peak** at `4k` context). Supports Matryoshka `dimensions` truncation (`32`–`4096`), `deep` parking (`432 MiB` parked, `10 s` auto-wake), `119.7 inputs/s` short-text batching (`32t × 64`), and `4,401 tok/s` uncached batched throughput (`512t × 16 C4`).
 
 ## Exact Pins & Hardware
 
@@ -61,15 +61,17 @@ Measured through Keystone `0.6.0` on `1× NVIDIA GeForce RTX 3090 24 GB` (`2026-
 
 ### Concurrency (`~512` tokens/input)
 
-| Batch size | Clients | Aggregate (inputs/s) | Aggregate (tokens/s) | Latency p50 (ms) | Latency p95 (ms) | Errors |
-|---:|---:|---:|---:|---:|---:|---:|
-| `1` | `C1` | `7.6` | 3,749 | `137.4` | `140.2` | `0` |
-| `1` | `C4` | **35.6** | **17,634** | `109.5` | `117.3` | `0` |
-| `1` | `C8` | `14.0` | 6,953 | `542.7` | `797.6` | `0` |
-| `1` | `C16` | `14.6` | 7,256 | `738.8` | `1,974.8` | `0` |
-| `16` | `C1` | `8.4` | 4,143 | `2,022.3` | `2,025.5` | `0` |
-| `16` | `C4` | `8.9` | 4,401 | `7,453.3` | `7,981.1` | `0` |
-| `16` | `C8` | `8.2` | 4,084 | `15,454.3` | `15,498.2` | `0` |
+> **Prefix-caching note:** In the `batch_size = 1` sweep below, `C4` replayed the 12 prompts already cached in vLLM's automatic prefix cache from `C1` (100% cache hit → `17,634 tok/s`), and `C8`/`C16` saw ~50% repeat hits. Use the **`batch_size = 16`** rows (`4,084–4,401 tok/s`) and `C1` (`3,749 tok/s`) for **uncached** throughput comparisons.
+
+| Batch size | Clients | Cache regime | Aggregate (inputs/s) | Aggregate (tokens/s) | Latency p50 (ms) | Latency p95 (ms) | Errors |
+|---:|---:|---|---:|---:|---:|---:|---:|
+| `1` | `C1` | Uncached | `7.6` | 3,749 | `137.4` | `140.2` | `0` |
+| `1` | `C4` | Repeat prefix-cache hits | `35.6` | 17,634 | `109.5` | `117.3` | `0` |
+| `1` | `C8` | Mixed (~50% cached) | `14.0` | 6,953 | `542.7` | `797.6` | `0` |
+| `1` | `C16` | Mixed (~50% cached) | `14.6` | 7,256 | `738.8` | `1,974.8` | `0` |
+| `16` | `C1` | Uncached | `8.4` | 4,143 | `2,022.3` | `2,025.5` | `0` |
+| `16` | `C4` | Uncached | **8.9** | **4,401** | `7,453.3` | `7,981.1` | `0` |
+| `16` | `C8` | Uncached | `8.2` | 4,084 | `15,454.3` | `15,498.2` | `0` |
 
 ### Companion `8 GiB` Profile (`deployment-8gib.yaml`, `4k` ctx, `cuda_graphs: false`)
 
@@ -85,4 +87,4 @@ Measured through Keystone `0.6.0` on `1× NVIDIA GeForce RTX 3090 24 GB` (`2026-
 
 ## Precision Tradeoff Note
 
-`drawais/Qwen3-Embedding-8B-AWQ-INT4` is a symmetric group-128 W4A16 checkpoint (`compressed-tensors`). Across the 24-vector retrieval corpus, its embeddings average **`0.9729` cosine similarity** against unquantized BF16 (versus **`0.9903`** for llama.cpp `Q4_K_M` and **`0.9996`** for llama.cpp `Q8_0`), while keeping `8/8` retrieval accuracy and delivering `2.5–4.5×` higher batched/concurrent throughput, Matryoshka truncation, and `deep` parking. If you need near-exact BF16 vector parity on a 12 GiB GPU, use [llamacpp/qwen3-embedding-8b-q8_0-12gib](../../llamacpp/qwen3-embedding-8b-q8_0-12gib/); on 24 GiB+, use [vllm/qwen3-embedding-8b-bf16-24gib](../qwen3-embedding-8b-bf16-24gib/).
+`drawais/Qwen3-Embedding-8B-AWQ-INT4` is a symmetric group-128 W4A16 checkpoint (`compressed-tensors`). Across the 24-vector retrieval corpus, its embeddings average **`0.9729` cosine similarity** against unquantized BF16 (versus **`0.9903`** for llama.cpp `Q4_K_M` and **`0.9996`** for llama.cpp `Q8_0`), while keeping `8/8` retrieval accuracy and delivering **`2.9×` higher short-text batch throughput** (`119.7` vs. `41.5 inputs/s` at `32t × 64`), `+16%` higher uncached `512t × 16` throughput (`4,401` vs. `3,796 tok/s`), Matryoshka truncation, and `deep` parking. If you need near-exact BF16 vector parity on a 12 GiB GPU, use [llamacpp/qwen3-embedding-8b-q8_0-12gib](../../llamacpp/qwen3-embedding-8b-q8_0-12gib/); on 24 GiB+, use [vllm/qwen3-embedding-8b-bf16-24gib](../qwen3-embedding-8b-bf16-24gib/). See the full [VRAM-tier comparison](../../comparisons/qwen3-embedding-8b-vram-tiers/).

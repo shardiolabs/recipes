@@ -10,7 +10,7 @@
 | Engine | `llama.cpp 1.2.0-dev` (commit `d5a0235`, built with CUDA SM86; `--embeddings` rendered by Keystone, `--flash-attn on --pooling last`) |
 | Checkpoint | [`Qwen/Qwen3-Embedding-8B-GGUF`](https://huggingface.co/Qwen/Qwen3-Embedding-8B-GGUF) @ `69d0e58a13e463cd99a9b83e3f5fee7c10265fab` (`Qwen3-Embedding-8B-Q4_K_M.gguf`, `4.36 GiB`, Apache-2.0) |
 | Hardware measured | 1× NVIDIA GeForce RTX 3090 `24 GB` (SM86, Ubuntu 24.04.5 LTS, Driver `615.71.09`, CUDA `13.4`) |
-| Target VRAM tier | **8 GiB** discrete (`6.50 GiB` idle / **`6.61 GiB`** sampled peak; `6,500 MiB` declared GPU reservation fits under Keystone standalone's `7,168 MiB` managed limit on 8 GiB cards) |
+| Target VRAM tier | **8 GiB** discrete (`6.50 GiB` idle / **`6.61 GiB`** sampled peak; `6,900 MiB` declared GPU reservation fits under Keystone standalone's `7,168 MiB` managed limit on 8 GiB cards) |
 | Context & concurrency | `8,192` context (`1×8k`, `q8_0` KV), `max_concurrent_requests: 1`, `residency: restart_only`, `lmcache: off` |
 | Native dimension | `4096` (llama.cpp returns native `4096`-d vectors; Keystone refuses non-native `dimensions` requests with `400 invalid_request`) |
 | Startup | `5 s` warm start |
@@ -75,5 +75,5 @@ Measured through Keystone `0.6.0` on `1× NVIDIA GeForce RTX 3090 24 GB` (`2026-
 
 ## Tier Notes
 
-- **Why `1×8k` instead of `2×8k`:** Measuring `2×8k` `q8_0` KV with `Q4_K_M` used `7.10 GiB` idle / `7.21 GiB` peak VRAM — `~42 MiB` over Keystone standalone's default `7,168 MiB` (`7.00 GiB`) managed limit on 8 GiB cards. Dropping to `1×8k` brought peak VRAM to `6.61 GiB` (`6,500 MiB` declared GPU reservation) while keeping full 8k context.
-- **Need higher precision or Matryoshka truncation?** See [llamacpp/qwen3-embedding-8b-q8_0-12gib](../qwen3-embedding-8b-q8_0-12gib/) (`0.9996` cosine vs. BF16, 12 GiB tier), [vllm/qwen3-embedding-8b-awq-12gib](../../vllm/qwen3-embedding-8b-awq-12gib/) (MRL + `deep` park on 8–12 GiB), or [vllm/qwen3-embedding-8b-bf16-24gib](../../vllm/qwen3-embedding-8b-bf16-24gib/) (unquantized BF16 on 24 GiB).
+- **Why `1×8k` instead of `2×8k`:** Measuring `2×8k` `q8_0` KV with `Q4_K_M` used `7.10 GiB` (`7,270 MiB`) idle / `7.21 GiB` (`7,383 MiB`) peak VRAM — `~215 MiB` over Keystone standalone's default `7,168 MiB` (`7.00 GiB`) managed limit on 8 GiB cards. Dropping to `1×8k` brought peak VRAM to `6.61 GiB` (`6,770 MiB`, covered by the `6,900 MiB` declared GPU reservation) while keeping full 8k context.
+- **Need higher precision or Matryoshka truncation?** See [llamacpp/qwen3-embedding-8b-q8_0-12gib](../qwen3-embedding-8b-q8_0-12gib/) (`0.9996` cosine vs. BF16, 12 GiB tier), [vllm/qwen3-embedding-8b-awq-12gib](../../vllm/qwen3-embedding-8b-awq-12gib/) (MRL + `deep` park on 8–12 GiB), [vllm/qwen3-embedding-8b-bf16-24gib](../../vllm/qwen3-embedding-8b-bf16-24gib/) (unquantized BF16 on 24 GiB), or the full [VRAM-tier comparison](../../comparisons/qwen3-embedding-8b-vram-tiers/).
