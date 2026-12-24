@@ -1,0 +1,51 @@
+# Gemma-4-31B-it UD-IQ3_XXS (31B dense) + MTP drafter on llama.cpp 1.2.0-dev,
+# 100% GPU-resident on a single 16 GiB consumer GPU with 1x32k Q8_0 KV cache
+# (14.0 GiB measured peak VRAM on RTX 5060 Ti 16 GB; 45.6 tok/s C1, GSM8K 245/250, Tools 30/30).
+schema_version: 1
+kind: deployment
+name: gemma4-31b-iq3xxs-16gib-mtp
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: unsloth/gemma-4-31B-it-GGUF
+    revision: c1ac76e99d5513b141e8adde7288b85c3f9c32ec
+    files:
+      - gemma-4-31B-it-UD-IQ3_XXS.gguf
+  draft:
+    type: huggingface
+    repo: unsloth/gemma-4-31B-it-GGUF
+    revision: c1ac76e99d5513b141e8adde7288b85c3f9c32ec
+    files:
+      - mtp-gemma-4-31B-it.gguf
+residency: restart_only
+lmcache: "off"
+devices: [{id: gpu0}]
+resources: {gpu: 14.5GiB, ram: 8GiB}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 1
+  kv_cache_dtype: q8_0
+  llamacpp:
+    n_gpu_layers: all
+    gguf_file: gemma-4-31B-it-UD-IQ3_XXS.gguf
+    draft_gguf_file: mtp-gemma-4-31B-it.gguf
+  accept_extra_args: true
+  extra_args:
+    - --spec-type
+    - draft-mtp
+    - --spec-draft-n-max
+    - "2"
+    - --spec-draft-ngl
+    - "99"
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto
+    - --reasoning
+    - "off"

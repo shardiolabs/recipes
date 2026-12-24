@@ -1,0 +1,239 @@
+{
+  "model": "qwen38-27b-q2kxl-12gib",
+  "checks": {
+    "thinking_on": {
+      "pass": true,
+      "http_status": 200,
+      "content": "391",
+      "reasoning_len": 102,
+      "reasoning_preview": "User asks: \"What is 17 * 23? Reply with the number only.\" Need compute 17*23 = 391. Final only number.",
+      "tag_leak": null,
+      "elapsed_s": 2.638,
+      "usage": {
+        "completion_tokens": 45,
+        "prompt_tokens": 68,
+        "total_tokens": 113,
+        "prompt_tokens_details": {
+          "cached_tokens": 42
+        }
+      }
+    },
+    "thinking_off": {
+      "mode": "enable_thinking",
+      "pass": true,
+      "http_status": 200,
+      "answer_correct": true,
+      "content": "399",
+      "reasoning_len": 0,
+      "reasoning_preview": "",
+      "tag_leak": null,
+      "elapsed_s": 0.47,
+      "usage": {
+        "completion_tokens": 4,
+        "prompt_tokens": 28,
+        "total_tokens": 32,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      }
+    },
+    "tool_call": {
+      "pass": true,
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"city\":\"Lisbon\",\"unit\":\"celsius\"}",
+            "name": "get_weather"
+          },
+          "id": "aVOwBt9dARQtgVVelelfSaVQEUPy5QPT",
+          "type": "function"
+        }
+      ],
+      "parsed_args": {
+        "city": "Lisbon",
+        "unit": "celsius"
+      },
+      "tag_leak": null,
+      "elapsed_s": 4.562
+    },
+    "json_schema": {
+      "pass": true,
+      "http_status": 200,
+      "content": "{\n  \"name\": \"Capybara\",\n  \"score\": 95,\n  \"tags\": [\"fast\", \"calm\"]\n}",
+      "parsed": {
+        "name": "Capybara",
+        "score": 95,
+        "tags": [
+          "fast",
+          "calm"
+        ]
+      },
+      "elapsed_s": 2.089
+    },
+    "prefix_cache": {
+      "pass": true,
+      "http_status": 200,
+      "target_prefix_tokens": 8192,
+      "verification_method": "cached_tokens",
+      "cache_verified_by_usage": true,
+      "timing_inference_only": false,
+      "turn1_cold": {
+        "prompt_tokens": 8110,
+        "cached_tokens": 0,
+        "hit_rate": 0.0,
+        "ttft_s": 15.0743
+      },
+      "turn2_cached": {
+        "prompt_tokens": 8137,
+        "cached_tokens": 8111,
+        "hit_rate": 0.9968,
+        "ttft_s": 0.5341
+      },
+      "turn3_cached": {
+        "prompt_tokens": 8169,
+        "cached_tokens": 8147,
+        "hit_rate": 0.9973,
+        "ttft_s": 0.5117
+      },
+      "best_hit_rate": 0.9973,
+      "ttft_speedup_t1_to_t2": 28.22,
+      "turn2_answer_has_needle": true
+    },
+    "long_context_retrieval": {
+      "target_tokens": 28000,
+      "pass": true,
+      "http_status": 200,
+      "content": "ORBIT-9481-COBALT",
+      "ttft_s": 56.555,
+      "total_s": 57.187,
+      "usage": {
+        "completion_tokens": 11,
+        "prompt_tokens": 27838,
+        "total_tokens": 27849,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null
+    }
+  },
+  "probes": {
+    "stop_clipping": {
+      "pass": true,
+      "stop_marker": "delta",
+      "expected_prefix": "alpha, beta, gamma, ",
+      "nonstream": {
+        "pass": true,
+        "finish_reason": "stop",
+        "content": "alpha, beta, gamma, ",
+        "leaked_stop": false
+      },
+      "stream": {
+        "pass": true,
+        "finish_reason": "stop",
+        "content": "alpha, beta, gamma, ",
+        "leaked_stop": false
+      },
+      "tight_limit": {
+        "pass": true,
+        "finish_reason": "length",
+        "completion_tokens": 2,
+        "content": "alpha,"
+      }
+    },
+    "prestream_error_survival": {
+      "pass": false,
+      "cases": [
+        {
+          "name": "invalid_temperature",
+          "rejected_prestream": false,
+          "http_status": 200,
+          "content_type": "text/event-stream",
+          "error": "unexpected HTTP 200 for negative-control request"
+        }
+      ],
+      "post_error_health": {
+        "pass": true,
+        "http_status": 200,
+        "content": "42",
+        "elapsed_s": 0.396
+      }
+    },
+    "branched_prefix_replay": {
+      "pass": true,
+      "http_status": 200,
+      "target_prefix_tokens": 8192,
+      "fresh_has_needle": true,
+      "replay_has_needle": true,
+      "exact_match": true,
+      "empty_content": false,
+      "fresh_finish_reason": "stop",
+      "replay_finish_reason": "stop",
+      "cache_reused": true,
+      "replay_cache_ratio": 0.9957,
+      "tag_leak": null,
+      "fresh_b_cache": {
+        "prompt_tokens": 9024,
+        "cached_tokens": 0,
+        "hit_rate": 0.0,
+        "ttft_s": 16.95
+      },
+      "branch_a_cache": {
+        "prompt_tokens": 9019,
+        "cached_tokens": 8985,
+        "hit_rate": 0.9962,
+        "ttft_s": 0.4828
+      },
+      "replay_b_cache": {
+        "prompt_tokens": 9024,
+        "cached_tokens": 8985,
+        "hit_rate": 0.9957,
+        "ttft_s": 0.4966
+      },
+      "fresh_preview": "The verification code is DELTA-6193-QUARTZ, and the first three words of the final sentence are \"Automated oceanographic telemetry.\"",
+      "replay_preview": "The verification code is DELTA-6193-QUARTZ, and the first three words of the final sentence are \"Automated oceanographic telemetry.\""
+    },
+    "long_context_coherence": {
+      "pass": true,
+      "http_status": 200,
+      "target_tokens": 28000,
+      "has_needle": true,
+      "word_count": 138,
+      "unique_4gram_ratio": 1.0,
+      "tag_leak": null,
+      "ttft_s": 56.821,
+      "total_s": 67.797,
+      "usage": {
+        "completion_tokens": 175,
+        "prompt_tokens": 27865,
+        "total_tokens": 28040,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content_preview": "NOVA-3817-AMBER\n\nThis archive functions as a high-volume, repetitive log of routine regional logistics operations, specifically tracking container movements across various coastal and warehouse infrastructure. Verification codes, such as th"
+    }
+  },
+  "summary": {
+    "core_passed": 6,
+    "core_total": 6,
+    "contract_pass": true,
+    "passed_checks": [
+      "thinking_on",
+      "thinking_off",
+      "tool_call",
+      "json_schema",
+      "prefix_cache",
+      "long_context_retrieval"
+    ],
+    "failed_checks": [],
+    "unsupported_checks": [],
+    "probes_passed": 3,
+    "probes_total": 4,
+    "failed_probes": [
+      "prestream_error_survival"
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+# Mistral-5-Nano (NemoChonk-Nano-95B-A7B-Preview) native MXFP4 (50 GiB) on llama.cpp 1.2.0-dev,
+# sized for 8 GiB consumer GPU (1x32k Q8_0 KV, 5.89 GiB measured peak VRAM).
+# Uses --load-mode none --cpu-moe so attention/trunk and 32k KV stay GPU-resident while
+# all 40 MoE layers execute in host RAM with zero PCIe cache thrashing (25.6-23.6 tok/s).
+schema_version: 1
+kind: deployment
+name: mistral-5-nano-mxfp4-8gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF
+    revision: f3fb9c7ea5b4f026692ac12c81666e7692a6ed2b
+    files:
+      - NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf
+residency: restart_only
+lmcache: "off"
+devices: [{id: gpu0}]
+resources: {gpu: 7GiB, ram: 56GiB}
+timeouts: {initialize: 900s}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 1
+  kv_cache_dtype: q8_0
+  llamacpp:
+    n_gpu_layers: all
+    gguf_file: NemoChonk-Nano-95B-A7B-Preview-MXFP4.gguf
+  accept_extra_args: true
+  extra_args:
+    - --load-mode
+    - none
+    - --cpu-moe
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto

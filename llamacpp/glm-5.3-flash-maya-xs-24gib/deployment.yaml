@@ -1,0 +1,44 @@
+# GLM-5.3-Flash Maya-XS IQ1_S (321B MoE, 58.6 GiB GGUF) on llama.cpp 1.2.0-dev,
+# sized for 24 GiB discrete GPU with 2x64k Q8_0 KV cache (22.4 GiB measured peak VRAM).
+# Dynamic GPU MoE LRU caching (--cpu-moe --moe-cache-mib 14336 --moe-cache-cpu-share 0)
+# sustains 13.8-15.9 tok/s across 0.5k-60k on a single 24 GiB card.
+schema_version: 1
+kind: deployment
+name: glm-53-flash-maya-xs-24gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: peasantsmith/GLM-5.3-Flash-Maya-GGUF
+    revision: 6f6c6a8394c32f556c09bea0a06dce0b76a3dc37
+    files:
+      - Maya-XS/GLM-5.3-Flash-Maya-XS-IQ1_S-00001-of-00002.gguf
+      - Maya-XS/GLM-5.3-Flash-Maya-XS-IQ1_S-00002-of-00002.gguf
+residency: restart_only
+lmcache: "off"
+devices: [{id: gpu0}]
+resources: {gpu: 21.5GiB, ram: 72GiB}
+timeouts: {initialize: 900s}
+engine_config:
+  context_length: 65536
+  max_concurrent_requests: 2
+  kv_cache_dtype: q8_0
+  llamacpp:
+    n_gpu_layers: all
+    gguf_file: Maya-XS/GLM-5.3-Flash-Maya-XS-IQ1_S-00001-of-00002.gguf
+  accept_extra_args: true
+  extra_args:
+    - --cpu-moe
+    - --moe-cache-mib
+    - "14336"
+    - --moe-cache-cpu-share
+    - "0"
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto

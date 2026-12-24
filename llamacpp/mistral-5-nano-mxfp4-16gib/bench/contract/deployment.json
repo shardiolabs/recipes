@@ -1,0 +1,242 @@
+{
+  "model": "mistral-5-nano-mxfp4-16gib",
+  "checks": {
+    "thinking_on": {
+      "pass": true,
+      "http_status": 200,
+      "content": "391",
+      "reasoning_len": 78,
+      "reasoning_preview": "I need respond number only. 17*23 = 391 (17*20=340 +51=391). Respond just 391.",
+      "tag_leak": null,
+      "elapsed_s": 2.372,
+      "usage": {
+        "completion_tokens": 33,
+        "prompt_tokens": 29,
+        "total_tokens": 62,
+        "prompt_tokens_details": {
+          "cached_tokens": 14
+        }
+      }
+    },
+    "thinking_off": {
+      "mode": "enable_thinking",
+      "pass": false,
+      "http_status": 200,
+      "answer_correct": true,
+      "content": "399",
+      "reasoning_len": 72,
+      "reasoning_preview": "I need respond number only. 19*21 = 399 (20-1)(20+1)=400-1. Respond 399.",
+      "tag_leak": null,
+      "elapsed_s": 2.491,
+      "usage": {
+        "completion_tokens": 34,
+        "prompt_tokens": 29,
+        "total_tokens": 63,
+        "prompt_tokens_details": {
+          "cached_tokens": 14
+        }
+      }
+    },
+    "tool_call": {
+      "pass": true,
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"city\": \"Lisbon\", \"unit\": \"celsius\"}",
+            "name": "get_weather"
+          },
+          "id": "kOJZLfT4cyBPSJqjbwlGk0BBHPfovysn",
+          "type": "function"
+        }
+      ],
+      "parsed_args": {
+        "city": "Lisbon",
+        "unit": "celsius"
+      },
+      "tag_leak": null,
+      "elapsed_s": 13.397
+    },
+    "json_schema": {
+      "pass": true,
+      "http_status": 200,
+      "content": "{\n  \"name\": \"Capybara\",\n  \"score\": 95,\n  \"tags\": [\"fast\", \"calm\"]\n}",
+      "parsed": {
+        "name": "Capybara",
+        "score": 95,
+        "tags": [
+          "fast",
+          "calm"
+        ]
+      },
+      "elapsed_s": 6.991
+    },
+    "prefix_cache": {
+      "pass": true,
+      "http_status": 200,
+      "target_prefix_tokens": 8192,
+      "verification_method": "cached_tokens",
+      "cache_verified_by_usage": true,
+      "timing_inference_only": false,
+      "turn1_cold": {
+        "prompt_tokens": 8110,
+        "cached_tokens": 0,
+        "hit_rate": 0.0,
+        "ttft_s": 38.685
+      },
+      "turn2_cached": {
+        "prompt_tokens": 8127,
+        "cached_tokens": 8106,
+        "hit_rate": 0.9974,
+        "ttft_s": 0.6416
+      },
+      "turn3_cached": {
+        "prompt_tokens": 8146,
+        "cached_tokens": 8123,
+        "hit_rate": 0.9972,
+        "ttft_s": 0.6284
+      },
+      "best_hit_rate": 0.9974,
+      "ttft_speedup_t1_to_t2": 60.29,
+      "turn2_answer_has_needle": true
+    },
+    "long_context_retrieval": {
+      "target_tokens": 56000,
+      "pass": true,
+      "http_status": 200,
+      "content": "ORBIT-9481-COBALT",
+      "ttft_s": 234.2,
+      "total_s": 237.429,
+      "usage": {
+        "completion_tokens": 60,
+        "prompt_tokens": 55645,
+        "total_tokens": 55705,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null
+    }
+  },
+  "probes": {
+    "stop_clipping": {
+      "pass": true,
+      "stop_marker": "delta",
+      "expected_prefix": "alpha, beta, gamma, ",
+      "nonstream": {
+        "pass": true,
+        "finish_reason": "stop",
+        "content": "",
+        "leaked_stop": false
+      },
+      "stream": {
+        "pass": true,
+        "finish_reason": "stop",
+        "content": "",
+        "leaked_stop": false
+      },
+      "tight_limit": {
+        "pass": true,
+        "finish_reason": "length",
+        "completion_tokens": 2,
+        "content": ""
+      }
+    },
+    "prestream_error_survival": {
+      "pass": false,
+      "cases": [
+        {
+          "name": "invalid_temperature",
+          "rejected_prestream": false,
+          "http_status": 200,
+          "content_type": "text/event-stream",
+          "error": "unexpected HTTP 200 for negative-control request"
+        }
+      ],
+      "post_error_health": {
+        "pass": true,
+        "http_status": 200,
+        "content": "42",
+        "elapsed_s": 2.067
+      }
+    },
+    "branched_prefix_replay": {
+      "pass": false,
+      "http_status": 200,
+      "target_prefix_tokens": 8192,
+      "fresh_has_needle": false,
+      "replay_has_needle": false,
+      "exact_match": false,
+      "empty_content": true,
+      "fresh_finish_reason": "length",
+      "replay_finish_reason": "length",
+      "cache_reused": true,
+      "replay_cache_ratio": 0.9392,
+      "tag_leak": null,
+      "fresh_b_cache": {
+        "prompt_tokens": 8485,
+        "cached_tokens": 0,
+        "hit_rate": 0.0,
+        "ttft_s": 45.0655
+      },
+      "branch_a_cache": {
+        "prompt_tokens": 8479,
+        "cached_tokens": 7969,
+        "hit_rate": 0.9399,
+        "ttft_s": 3.7236
+      },
+      "replay_b_cache": {
+        "prompt_tokens": 8485,
+        "cached_tokens": 7969,
+        "hit_rate": 0.9392,
+        "ttft_s": 3.5497
+      },
+      "fresh_preview": "",
+      "replay_preview": ""
+    },
+    "long_context_coherence": {
+      "pass": false,
+      "http_status": 200,
+      "target_tokens": 56000,
+      "has_needle": false,
+      "word_count": 0,
+      "unique_4gram_ratio": null,
+      "tag_leak": null,
+      "ttft_s": 244.416,
+      "total_s": 262.451,
+      "usage": {
+        "completion_tokens": 320,
+        "prompt_tokens": 55670,
+        "total_tokens": 55990,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content_preview": ""
+    }
+  },
+  "summary": {
+    "core_passed": 5,
+    "core_total": 6,
+    "contract_pass": false,
+    "passed_checks": [
+      "thinking_on",
+      "tool_call",
+      "json_schema",
+      "prefix_cache",
+      "long_context_retrieval"
+    ],
+    "failed_checks": [
+      "thinking_off"
+    ],
+    "unsupported_checks": [],
+    "probes_passed": 1,
+    "probes_total": 4,
+    "failed_probes": [
+      "prestream_error_survival",
+      "branched_prefix_replay",
+      "long_context_coherence"
+    ]
+  }
+}

@@ -1,10 +1,3 @@
-# Gemma 4 26B-A4B QAT Q4_0 on llama.cpp, 8 GiB (1×32k C1)
-# Prerequisites:
-#   1. Register llama-server (commit 8b8662c or newer):
-#        keystone engine add <llama.cpp>/build/bin/llama-server --name llamacpp
-#   2. Deploy. The manifest pins the GGUF on Hugging Face; the host downloads and verifies
-#      it into its model store (~/models/sources) on the first start:
-#        keystone deploy model --file llamacpp/gemma-4-26b-a4b-qat-8gib/deployment.yaml
 schema_version: 1
 kind: deployment
 name: gemma4-26b-8gib
@@ -14,19 +7,25 @@ model:
     type: huggingface
     repo: google/gemma-4-26B-A4B-it-qat-q4_0-gguf
     revision: d1c082be9cf3c8a514acf63b8761f4b41935842e
-    files:
-      - gemma-4-26B_q4_0-it.gguf
+    files: [gemma-4-26B_q4_0-it.gguf]
 residency: restart_only
+lmcache: "off"
 devices: [{id: gpu0}]
-resources: {gpu: 6.5GiB, ram: 16GiB}
+resources: {gpu: 7GiB, ram: 20GiB}
 engine_config:
   context_length: 32768
   max_concurrent_requests: 1
   kv_cache_dtype: q8_0
   llamacpp:
+    n_gpu_layers: all
     gguf_file: gemma-4-26B_q4_0-it.gguf
   accept_extra_args: true
   extra_args:
+    - --cpu-moe
+    - --moe-cache-mib
+    - "4096"
+    - --moe-cache-cpu-share
+    - "0"
     - --batch-size
     - "2048"
     - --ubatch-size
@@ -38,5 +37,3 @@ engine_config:
     - auto
     - --reasoning
     - "off"
-    - --n-cpu-moe
-    - "20"

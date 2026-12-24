@@ -1,0 +1,35 @@
+# Qwen3.8-27B UD-Q2_K_XL (28B dense, 10.16 GiB peak VRAM) on llama.cpp 1.2.0-dev,
+# 100% GPU-resident on a single 12 GiB consumer GPU with 1x32k Q8_0 KV cache.
+schema_version: 1
+kind: deployment
+name: qwen38-27b-q2kxl-12gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: unsloth/Qwen3.8-27B-GGUF
+    revision: 4af51b3542f775b0a8e4b310bfb3f17e01c306c9
+    files:
+      - Qwen3.8-27B-UD-Q2_K_XL.gguf
+residency: restart_only
+lmcache: "off"
+devices: [{id: gpu0}]
+resources: {gpu: 11008MiB, ram: 8GiB}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 1
+  kv_cache_dtype: q8_0
+  llamacpp:
+    n_gpu_layers: all
+    gguf_file: Qwen3.8-27B-UD-Q2_K_XL.gguf
+  accept_extra_args: true
+  extra_args:
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto

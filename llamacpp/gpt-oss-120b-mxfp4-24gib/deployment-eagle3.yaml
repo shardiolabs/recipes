@@ -1,0 +1,54 @@
+# GPT-OSS-120B native MXFP4 (59.03 GiB) + EAGLE-3 Q8_0 (0.79 GiB) on llama.cpp 1.2.0-dev,
+# sized for 24 GiB GPU (1x32k interactive single-stream).
+schema_version: 1
+kind: deployment
+name: gpt-oss-120b-mxfp4-24gib-eagle3
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: ggml-org/gpt-oss-120b-GGUF
+    revision: f59990363fbbb67f01bce03e5e7bf0929e3e320b
+    files:
+      - gpt-oss-120b-MXFP4.gguf
+  draft:
+    type: huggingface
+    repo: ggml-org/gpt-oss-120b-GGUF
+    revision: f59990363fbbb67f01bce03e5e7bf0929e3e320b
+    files:
+      - eagle3-gpt-oss-120b-Q8_0.gguf
+residency: restart_only
+lmcache: "off"
+devices: [{id: gpu0}]
+resources: {gpu: 21.5GiB, ram: 68GiB}
+timeouts: {initialize: 900s}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 1
+  kv_cache_dtype: q8_0
+  llamacpp:
+    n_gpu_layers: all
+    gguf_file: gpt-oss-120b-MXFP4.gguf
+    draft_gguf_file: eagle3-gpt-oss-120b-Q8_0.gguf
+  accept_extra_args: true
+  extra_args:
+    - --cpu-moe
+    - --moe-cache-mib
+    - "15360"
+    - --moe-cache-cpu-share
+    - "0"
+    - --spec-type
+    - draft-eagle3
+    - --spec-draft-n-max
+    - "3"
+    - --spec-draft-ngl
+    - "99"
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - deepseek

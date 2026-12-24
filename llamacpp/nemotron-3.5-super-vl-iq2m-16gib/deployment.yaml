@@ -1,0 +1,45 @@
+# Nemotron-3.5-Super-VL-120B-A12B UD-IQ2_M (52.04 GiB) on llama.cpp 1.2.0-dev,
+# sized for 16 GiB consumer GPU (1x64k Q8_0 KV, 14.0 GiB measured peak VRAM).
+# Dynamic GPU MoE LRU caching (--cpu-moe --moe-cache-mib 6144 --moe-cache-cpu-share 0)
+# keeps Mamba-2 + attention trunk, 64k KV, and 6 GiB hot experts on GPU.
+schema_version: 1
+kind: deployment
+name: nemotron-35-super-vl-iq2m-16gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: unsloth/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-GGUF
+    revision: 75a5829055f69a0359085ae6bbd0a81b60bc05c6
+    files:
+      - UD-IQ2_M/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-UD-IQ2_M-00001-of-00003.gguf
+      - UD-IQ2_M/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-UD-IQ2_M-00002-of-00003.gguf
+      - UD-IQ2_M/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-UD-IQ2_M-00003-of-00003.gguf
+residency: restart_only
+lmcache: "off"
+devices: [{id: gpu0}]
+resources: {gpu: 14.5GiB, ram: 56GiB}
+timeouts: {initialize: 900s}
+engine_config:
+  context_length: 65536
+  max_concurrent_requests: 1
+  kv_cache_dtype: q8_0
+  llamacpp:
+    n_gpu_layers: all
+    gguf_file: UD-IQ2_M/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-UD-IQ2_M-00001-of-00003.gguf
+  accept_extra_args: true
+  extra_args:
+    - --cpu-moe
+    - --moe-cache-mib
+    - "6144"
+    - --moe-cache-cpu-share
+    - "0"
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto
