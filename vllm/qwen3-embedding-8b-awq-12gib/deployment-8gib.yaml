@@ -1,0 +1,37 @@
+# Companion 8 GiB VRAM footprint for Qwen3-Embedding-8B W4A16 (5.65 GiB) on stock vLLM 0.35.0
+# (api: embeddings, 4k ctx, C8, cuda_graphs: false, Matryoshka MRL, residency: restart_only).
+# Measured through Keystone 0.6.0 on 1x NVIDIA GeForce RTX 3090 24 GB (2026-12-23):
+#   - 5.77 GiB idle / 5.82 GiB (5,958 MiB) peak VRAM (6.03 GiB measured startup peak)
+#   - 68 s start; 8/8 retrieval (MRR 1.0, margin 0.4498), 0.9728 mean cosine vs BF16, MRL PASS
+#   - Uses residency: restart_only so short-form resources.gpu: 6800MiB stays portable and
+#     passes Keystone standalone admission on 8 GiB discrete GPUs (~7,168 MiB managed limit;
+#     deep parking was also verified separately on 24 GB hardware: 368 MiB parked, 10 s wake).
+#
+# Prerequisites:
+#   1. Register vLLM 0.35.0:
+#        keystone engine add /path/to/vllm-venv --name vllm \
+#          --approve-option=--hf-overrides
+#   2. Deploy and start:
+#        keystone deploy model --file vllm/qwen3-embedding-8b-awq-12gib/deployment-8gib.yaml
+#        keystone start deployment qwen3-emb-8b-vllm-awq-8gib --wait
+schema_version: 1
+kind: deployment
+name: qwen3-emb-8b-vllm-awq-8gib
+engine: vllm
+api: embeddings
+model: {hf: drawais/Qwen3-Embedding-8B-AWQ-INT4@8837b8b9a0ba2f087212e8750ff45ee5ffe5a6ef}
+residency: restart_only
+lmcache: "off"
+devices: [{id: gpu0}]
+resources: {gpu: 6800MiB, ram: 14GiB}
+timeouts: {initialize: 1800s}
+engine_config:
+  context_length: 4096
+  max_concurrent_requests: 8
+  cuda_graphs: false
+  memory:
+    request: 7000MiB
+  accept_extra_args: true
+  extra_args:
+    - --hf-overrides
+    - '{"is_matryoshka": true}'
