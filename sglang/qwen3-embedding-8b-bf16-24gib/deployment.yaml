@@ -1,0 +1,39 @@
+# Qwen3-Embedding-8B official BF16 (14.10 GiB) on stock SGLang 1.0.1,
+# 24-32 GiB discrete GPU tier (api: embeddings, full 32k ctx, C32, Matryoshka MRL, restart_only).
+# Measured through Keystone 0.6.0 on 1x NVIDIA GeForce RTX 3090 24 GB (2026-12-23):
+#   - 21.74 GiB idle / 22.41 GiB peak VRAM (22.84 GiB measured startup peak; fits 24 GiB tightly
+#     or 32+ GiB with headroom; see README for 24 GiB managed-limit note)
+#   - 133 s start, 8/8 retrieval (MRR 1.0, margin 0.4672), 0.9999 mean cosine vs vLLM BF16
+#   - Matryoshka dimensions 256/1024/4096 PASS via --json-model-override-args
+#   - 28,332 tok/s (57.1 inputs/s) @ 512t C4; 131.8 inputs/s @ 32t x 64; 6,840 tok/s @ 8k x 1
+#   - residency: restart_only (SGLang 1.0.1 --is-embedding deep-park wake failed during testing)
+#
+# Prerequisites:
+#   1. Register SGLang 1.0.1:
+#        keystone engine add /path/to/sglang-venv --name sglang \
+#          --approve-option=--json-model-override-args
+#   2. Deploy and start:
+#        keystone deploy model --file sglang/qwen3-embedding-8b-bf16-24gib/deployment.yaml
+#        keystone start deployment qwen3-emb-8b-sglang-bf16-24gib --wait
+schema_version: 1
+kind: deployment
+name: qwen3-emb-8b-sglang-bf16-24gib
+engine: sglang
+api: embeddings
+model: {hf: Qwen/Qwen3-Embedding-8B@1d8ad4ca9b3dd8059ad90a75d4983776a23d44af}
+residency: restart_only
+lmcache: "off"
+devices: [{id: gpu0}]
+timeouts: {initialize: 1800s}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 32
+  memory:
+    request: 21000MiB
+    kv_cache: 4700MiB
+  sglang:
+    chunked_prefill_size: 8192
+  accept_extra_args: true
+  extra_args:
+    - --json-model-override-args
+    - '{"is_matryoshka": true}'

@@ -1,0 +1,30 @@
+# Companion 8 GiB VRAM footprint for Qwen3-Embedding-8B W4A16 (5.65 GiB) on stock vLLM 0.35.0
+# (api: embeddings, 4k ctx, C8, cuda_graphs: false, Matryoshka MRL, deep park).
+# Measured through Keystone 0.6.0 on 1x NVIDIA GeForce RTX 3090 24 GB (2026-12-23):
+#   - 5.77 GiB idle / 5.82 GiB peak VRAM (6.03 GiB measured startup peak)
+#   - 68 s start; deep park drops VRAM to 368 MiB and auto-wakes in 10 s (canary PASS)
+#   - 8/8 retrieval (MRR 1.0, margin 0.4498), 0.9728 mean cosine vs BF16, MRL 256/1024/4096 PASS
+#   - Note: Keystone's pre-measurement vllm_eager_device_estimate budgets 8.09 GiB for
+#     memory.request: 7000MiB; declare resources.gpu: 6800MiB (verified below) to pass
+#     admission on 8 GiB discrete GPUs where standalone manages ~7,168 MiB.
+schema_version: 1
+kind: deployment
+name: qwen3-emb-8b-vllm-awq-8gib
+engine: vllm
+api: embeddings
+model: {hf: drawais/Qwen3-Embedding-8B-AWQ-INT4@8837b8b9a0ba2f087212e8750ff45ee5ffe5a6ef}
+residency: restart_only
+lmcache: "off"
+devices: [{id: gpu0}]
+resources: {gpu: 6800MiB, ram: 14GiB}
+timeouts: {initialize: 1800s}
+engine_config:
+  context_length: 4096
+  max_concurrent_requests: 8
+  cuda_graphs: false
+  memory:
+    request: 7000MiB
+  accept_extra_args: true
+  extra_args:
+    - --hf-overrides
+    - '{"is_matryoshka": true}'

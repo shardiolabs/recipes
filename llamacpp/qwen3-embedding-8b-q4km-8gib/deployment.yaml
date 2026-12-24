@@ -1,0 +1,47 @@
+# Qwen3-Embedding-8B official Q4_K_M GGUF (4.36 GiB) on llama.cpp 1.2.0-dev (d5a0235),
+# strict 8 GiB discrete GPU tier (api: embeddings, 1x8k q8_0 KV, last-token pooling).
+# Measured through Keystone 0.6.0 on 1x NVIDIA GeForce RTX 3090 24 GB (2026-12-23):
+#   - 6.50 GiB idle / 6.61 GiB peak VRAM (6,500 MiB declared GPU reservation, fits 8 GiB cards
+#     under Keystone standalone's default 1,024 MiB reserve -> 7,168 MiB managed limit)
+#   - 5 s warm start, 8/8 retrieval (MRR 1.0, margin 0.4566), 0.9903 mean cosine vs BF16
+#   - 1,141 tok/s (47.5 inputs/s) @ 32t x 16; 3,727 tok/s @ 512t x 16; 3,725 tok/s @ 4k x 1
+#
+# Prerequisites:
+#   1. Register llama.cpp (built with CUDA):
+#        keystone engine add /path/to/llama-server --name llamacpp \
+#          --approve-option=--flash-attn \
+#          --approve-option=--pooling
+#   2. Deploy and start:
+#        keystone deploy model --file llamacpp/qwen3-embedding-8b-q4km-8gib/deployment.yaml
+#        keystone start deployment qwen3-emb-8b-q4km-8gib --wait
+schema_version: 1
+kind: deployment
+name: qwen3-emb-8b-q4km-8gib
+engine: llamacpp
+api: embeddings
+model:
+  source:
+    type: huggingface
+    repo: Qwen/Qwen3-Embedding-8B-GGUF
+    revision: 69d0e58a13e463cd99a9b83e3f5fee7c10265fab
+    files:
+      - Qwen3-Embedding-8B-Q4_K_M.gguf
+residency: restart_only
+lmcache: "off"
+devices: [{id: gpu0}]
+# 4.36 GiB weights + 1x8k q8_0 KV + compute buffers; 6.61 GiB peak measured (fits 8 GiB).
+resources: {gpu: 6500MiB, ram: 2GiB}
+timeouts: {initialize: 1800s}
+engine_config:
+  context_length: 8192
+  max_concurrent_requests: 1
+  kv_cache_dtype: q8_0
+  llamacpp:
+    n_gpu_layers: all
+    gguf_file: Qwen3-Embedding-8B-Q4_K_M.gguf
+  accept_extra_args: true
+  extra_args:
+    - --flash-attn
+    - "on"
+    - --pooling
+    - last
