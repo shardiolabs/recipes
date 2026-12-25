@@ -1,0 +1,37 @@
+# GLM-5.3-Flash Maya-XS IQ1_S (321B MoE, 58.6 GiB GGUF) on llama.cpp 1.2.0-dev,
+# 100% GPU-resident on a single 80 GiB discrete GPU with 4x64k Q8_0 KV cache.
+schema_version: 1
+kind: deployment
+name: glm-53-flash-maya-xs-80gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: peasantsmith/GLM-5.3-Flash-Maya-GGUF
+    revision: 6f6c6a8394c32f556c09bea0a06dce0b76a3dc37
+    files:
+      - Maya-XS/GLM-5.3-Flash-Maya-XS-IQ1_S-00001-of-00002.gguf
+      - Maya-XS/GLM-5.3-Flash-Maya-XS-IQ1_S-00002-of-00002.gguf
+residency: restart_only
+lmcache: "off"
+devices: [{id: gpu0}]
+resources: {gpu: 73GiB, ram: 8GiB}
+timeouts: {initialize: 900s}
+engine_config:
+  context_length: 65536
+  max_concurrent_requests: 4
+  kv_cache_dtype: q8_0
+  llamacpp:
+    n_gpu_layers: all
+    gguf_file: Maya-XS/GLM-5.3-Flash-Maya-XS-IQ1_S-00001-of-00002.gguf
+  accept_extra_args: true
+  extra_args:
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto

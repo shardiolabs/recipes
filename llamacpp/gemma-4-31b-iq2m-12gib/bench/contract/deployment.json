@@ -1,0 +1,239 @@
+{
+  "model": "gemma4-31b-iq2m-12gib",
+  "checks": {
+    "thinking_on": {
+      "pass": true,
+      "http_status": 200,
+      "content": "391",
+      "reasoning_len": 220,
+      "reasoning_preview": "*   Input: 17 * 23\n    *   Constraint: Reply with the number only.\n\n    *   17 * 23\n    *   (20 - 3) * (20 + 3) = 20^2 - 3^2 = 400 - 9 = 391\n    *   Alternative",
+      "tag_leak": null,
+      "elapsed_s": 9.202,
+      "usage": {
+        "completion_tokens": 135,
+        "prompt_tokens": 32,
+        "total_tokens": 167,
+        "prompt_tokens_details": {
+          "cached_tokens": 1
+        }
+      }
+    },
+    "thinking_off": {
+      "mode": "enable_thinking",
+      "pass": true,
+      "http_status": 200,
+      "answer_correct": true,
+      "content": "399",
+      "reasoning_len": 0,
+      "reasoning_preview": "",
+      "tag_leak": null,
+      "elapsed_s": 0.452,
+      "usage": {
+        "completion_tokens": 4,
+        "prompt_tokens": 29,
+        "total_tokens": 33,
+        "prompt_tokens_details": {
+          "cached_tokens": 1
+        }
+      }
+    },
+    "tool_call": {
+      "pass": true,
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"city\":\"Lisbon\",\"unit\":\"celsius\"}",
+            "name": "get_weather"
+          },
+          "id": "aV0LG1wBHEyzIYmV32n9KzUQKES54PiY",
+          "type": "function"
+        }
+      ],
+      "parsed_args": {
+        "city": "Lisbon",
+        "unit": "celsius"
+      },
+      "tag_leak": null,
+      "elapsed_s": 1.917
+    },
+    "json_schema": {
+      "pass": true,
+      "http_status": 200,
+      "content": "{\n  \"name\": \"Capybara\",\n  \"score\": 95,\n  \"tags\": [\n    \"fast\",\n    \"calm\"\n  ]\n}",
+      "parsed": {
+        "name": "Capybara",
+        "score": 95,
+        "tags": [
+          "fast",
+          "calm"
+        ]
+      },
+      "elapsed_s": 3.367
+    },
+    "prefix_cache": {
+      "pass": true,
+      "http_status": 200,
+      "target_prefix_tokens": 8192,
+      "verification_method": "cached_tokens",
+      "cache_verified_by_usage": true,
+      "timing_inference_only": false,
+      "turn1_cold": {
+        "prompt_tokens": 7753,
+        "cached_tokens": 1,
+        "hit_rate": 0.0001,
+        "ttft_s": 18.4647
+      },
+      "turn2_cached": {
+        "prompt_tokens": 7776,
+        "cached_tokens": 7749,
+        "hit_rate": 0.9965,
+        "ttft_s": 1.0676
+      },
+      "turn3_cached": {
+        "prompt_tokens": 7803,
+        "cached_tokens": 7772,
+        "hit_rate": 0.996,
+        "ttft_s": 0.8262
+      },
+      "best_hit_rate": 0.9965,
+      "ttft_speedup_t1_to_t2": 17.3,
+      "turn2_answer_has_needle": true
+    },
+    "long_context_retrieval": {
+      "target_tokens": 14000,
+      "pass": true,
+      "http_status": 200,
+      "content": "ORBIT-9481-COBALT",
+      "ttft_s": 32.599,
+      "total_s": 33.473,
+      "usage": {
+        "completion_tokens": 12,
+        "prompt_tokens": 13319,
+        "total_tokens": 13331,
+        "prompt_tokens_details": {
+          "cached_tokens": 1
+        }
+      },
+      "error": null
+    }
+  },
+  "probes": {
+    "stop_clipping": {
+      "pass": true,
+      "stop_marker": "delta",
+      "expected_prefix": "alpha, beta, gamma, ",
+      "nonstream": {
+        "pass": true,
+        "finish_reason": "stop",
+        "content": "alpha, beta, gamma, ",
+        "leaked_stop": false
+      },
+      "stream": {
+        "pass": true,
+        "finish_reason": "stop",
+        "content": "alpha, beta, gamma, ",
+        "leaked_stop": false
+      },
+      "tight_limit": {
+        "pass": true,
+        "finish_reason": "length",
+        "completion_tokens": 2,
+        "content": "alpha,"
+      }
+    },
+    "prestream_error_survival": {
+      "pass": false,
+      "cases": [
+        {
+          "name": "invalid_temperature",
+          "rejected_prestream": false,
+          "http_status": 200,
+          "content_type": "text/event-stream",
+          "error": "unexpected HTTP 200 for negative-control request"
+        }
+      ],
+      "post_error_health": {
+        "pass": true,
+        "http_status": 200,
+        "content": "42",
+        "elapsed_s": 0.383
+      }
+    },
+    "branched_prefix_replay": {
+      "pass": true,
+      "http_status": 200,
+      "target_prefix_tokens": 8192,
+      "fresh_has_needle": true,
+      "replay_has_needle": true,
+      "exact_match": true,
+      "empty_content": false,
+      "fresh_finish_reason": "stop",
+      "replay_finish_reason": "stop",
+      "cache_reused": true,
+      "replay_cache_ratio": 0.9958,
+      "tag_leak": null,
+      "fresh_b_cache": {
+        "prompt_tokens": 8486,
+        "cached_tokens": 1,
+        "hit_rate": 0.0001,
+        "ttft_s": 20.3535
+      },
+      "branch_a_cache": {
+        "prompt_tokens": 8481,
+        "cached_tokens": 8450,
+        "hit_rate": 0.9963,
+        "ttft_s": 0.6278
+      },
+      "replay_b_cache": {
+        "prompt_tokens": 8486,
+        "cached_tokens": 8450,
+        "hit_rate": 0.9958,
+        "ttft_s": 0.6294
+      },
+      "fresh_preview": "The IMPORTANT VERIFICATION CODE is DELTA-6193-QUARTZ. The first three words of the final sentence in the archive are \"Automated oceanographic telemetry\".",
+      "replay_preview": "The IMPORTANT VERIFICATION CODE is DELTA-6193-QUARTZ. The first three words of the final sentence in the archive are \"Automated oceanographic telemetry\"."
+    },
+    "long_context_coherence": {
+      "pass": true,
+      "http_status": 200,
+      "target_tokens": 14000,
+      "has_needle": true,
+      "word_count": 131,
+      "unique_4gram_ratio": 1.0,
+      "tag_leak": null,
+      "ttft_s": 32.707,
+      "total_s": 45.425,
+      "usage": {
+        "completion_tokens": 163,
+        "prompt_tokens": 13344,
+        "total_tokens": 13507,
+        "prompt_tokens_details": {
+          "cached_tokens": 1
+        }
+      },
+      "content_preview": "NOVA-3817-AMBER\n\nThis archive consists of a repetitive series of logistics logs tracking container movements across various transit points. The data is structured as a sequential set of entries, where most entries contain identical status r"
+    }
+  },
+  "summary": {
+    "core_passed": 6,
+    "core_total": 6,
+    "contract_pass": true,
+    "passed_checks": [
+      "thinking_on",
+      "thinking_off",
+      "tool_call",
+      "json_schema",
+      "prefix_cache",
+      "long_context_retrieval"
+    ],
+    "failed_checks": [],
+    "unsupported_checks": [],
+    "probes_passed": 3,
+    "probes_total": 4,
+    "failed_probes": [
+      "prestream_error_survival"
+    ]
+  }
+}

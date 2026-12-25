@@ -1,0 +1,48 @@
+schema_version: 1
+kind: deployment
+name: qwen4-35b-a3b-gsq-iq2s-12gib-mtp2
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF
+    revision: 5b8788d17dd22efd7ba0b78c05ac2d02ce35a121
+    files:
+      - Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf
+      - ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf
+residency: restart_only
+lmcache: "off"
+devices: [{id: gpu0}]
+resources: {gpu: 11008MiB, ram: 28GiB}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 1
+  kv_cache_dtype: q8_0
+  llamacpp:
+    n_gpu_layers: all
+    gguf_file: Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf
+    ple_file: ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf
+  accept_extra_args: true
+  extra_args:
+    - --override-tensor
+    - per_layer_token_embd.weight=CPU
+    - --lazy-mode
+    - "on"
+    - --cpu-moe
+    - --moe-cache-mib
+    - "7168"
+    - --moe-cache-cpu-share
+    - "0"
+    - --spec-type
+    - draft-mtp
+    - --spec-draft-n-max
+    - "2"
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto

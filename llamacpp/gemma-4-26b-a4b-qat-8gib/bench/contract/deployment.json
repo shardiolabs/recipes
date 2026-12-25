@@ -1,17 +1,18 @@
 {
-  "model": "gemma4-26b-8gib",
+  "model": "gemma4-26b-8gib-moecache",
   "checks": {
     "thinking_on": {
-      "pass": true,
+      "pass": false,
+      "http_status": 200,
       "content": "391",
-      "reasoning_len": 542,
-      "reasoning_preview": "The user wants to know the result of the multiplication 17 * 23.\nThe user requested the answer to be \"the number only\".\n\n    *   17 * 23\n    *   Method 1 (Distr",
+      "reasoning_len": 0,
+      "reasoning_preview": "",
       "tag_leak": null,
-      "elapsed_s": 8.374,
+      "elapsed_s": 1.274,
       "usage": {
-        "completion_tokens": 239,
-        "prompt_tokens": 32,
-        "total_tokens": 271,
+        "completion_tokens": 4,
+        "prompt_tokens": 29,
+        "total_tokens": 33,
         "prompt_tokens_details": {
           "cached_tokens": 1
         }
@@ -20,12 +21,13 @@
     "thinking_off": {
       "mode": "enable_thinking",
       "pass": true,
+      "http_status": 200,
       "answer_correct": true,
       "content": "399",
       "reasoning_len": 0,
       "reasoning_preview": "",
       "tag_leak": null,
-      "elapsed_s": 0.485,
+      "elapsed_s": 0.978,
       "usage": {
         "completion_tokens": 4,
         "prompt_tokens": 29,
@@ -37,6 +39,7 @@
     },
     "tool_call": {
       "pass": true,
+      "http_status": 200,
       "finish_reason": "tool_calls",
       "tool_calls": [
         {
@@ -44,7 +47,7 @@
             "arguments": "{\"city\":\"Lisbon\",\"unit\":\"celsius\"}",
             "name": "get_weather"
           },
-          "id": "gxzuX7nIPEpHftIAHDj0osiOPePYLWKv",
+          "id": "eR6x0og89jRF8oiBwbwwdup92JcnRzjj",
           "type": "function"
         }
       ],
@@ -52,10 +55,12 @@
         "city": "Lisbon",
         "unit": "celsius"
       },
-      "elapsed_s": 1.632
+      "tag_leak": null,
+      "elapsed_s": 2.642
     },
     "json_schema": {
       "pass": true,
+      "http_status": 200,
       "content": "{\n  \"name\": \"Capybara\",\n  \"score\": 95,\n  \"tags\": [\n    \"fast\",\n    \"calm\"\n  ]\n}",
       "parsed": {
         "name": "Capybara",
@@ -65,38 +70,44 @@
           "calm"
         ]
       },
-      "elapsed_s": 1.932
+      "elapsed_s": 2.811
     },
     "prefix_cache": {
       "pass": true,
+      "http_status": 200,
+      "target_prefix_tokens": 8192,
+      "verification_method": "cached_tokens",
+      "cache_verified_by_usage": true,
+      "timing_inference_only": false,
       "turn1_cold": {
-        "prompt_tokens": 2249,
+        "prompt_tokens": 7753,
         "cached_tokens": 1,
-        "hit_rate": 0.0004,
-        "ttft_s": 4.0837
+        "hit_rate": 0.0001,
+        "ttft_s": 18.796
       },
       "turn2_cached": {
-        "prompt_tokens": 2272,
-        "cached_tokens": 2245,
-        "hit_rate": 0.9881,
-        "ttft_s": 0.5398
+        "prompt_tokens": 7776,
+        "cached_tokens": 7749,
+        "hit_rate": 0.9965,
+        "ttft_s": 0.9846
       },
       "turn3_cached": {
-        "prompt_tokens": 2299,
-        "cached_tokens": 2268,
-        "hit_rate": 0.9865,
-        "ttft_s": 0.6184
+        "prompt_tokens": 7803,
+        "cached_tokens": 7772,
+        "hit_rate": 0.996,
+        "ttft_s": 1.0364
       },
-      "best_hit_rate": 0.9881,
-      "ttft_speedup_t1_to_t2": 7.57,
+      "best_hit_rate": 0.9965,
+      "ttft_speedup_t1_to_t2": 19.09,
       "turn2_answer_has_needle": true
     },
     "long_context_retrieval": {
       "target_tokens": 28000,
       "pass": true,
+      "http_status": 200,
       "content": "ORBIT-9481-COBALT",
-      "ttft_s": 36.431,
-      "total_s": 36.9,
+      "ttft_s": 55.939,
+      "total_s": 56.403,
       "usage": {
         "completion_tokens": 12,
         "prompt_tokens": 26606,
@@ -107,5 +118,123 @@
       },
       "error": null
     }
+  },
+  "probes": {
+    "stop_clipping": {
+      "pass": true,
+      "stop_marker": "delta",
+      "expected_prefix": "alpha, beta, gamma, ",
+      "nonstream": {
+        "pass": true,
+        "finish_reason": "stop",
+        "content": "alpha, beta, gamma, ",
+        "leaked_stop": false
+      },
+      "stream": {
+        "pass": true,
+        "finish_reason": "stop",
+        "content": "alpha, beta, gamma, ",
+        "leaked_stop": false
+      },
+      "tight_limit": {
+        "pass": true,
+        "finish_reason": "length",
+        "completion_tokens": 2,
+        "content": "alpha,"
+      }
+    },
+    "prestream_error_survival": {
+      "pass": false,
+      "cases": [
+        {
+          "name": "invalid_temperature",
+          "rejected_prestream": false,
+          "http_status": 200,
+          "content_type": "text/event-stream",
+          "error": "unexpected HTTP 200 for negative-control request"
+        }
+      ],
+      "post_error_health": {
+        "pass": true,
+        "http_status": 200,
+        "content": "42",
+        "elapsed_s": 0.915
+      }
+    },
+    "branched_prefix_replay": {
+      "pass": true,
+      "http_status": 200,
+      "target_prefix_tokens": 8192,
+      "fresh_has_needle": true,
+      "replay_has_needle": true,
+      "exact_match": true,
+      "empty_content": false,
+      "fresh_finish_reason": "stop",
+      "replay_finish_reason": "stop",
+      "cache_reused": true,
+      "replay_cache_ratio": 0.9958,
+      "tag_leak": null,
+      "fresh_b_cache": {
+        "prompt_tokens": 8486,
+        "cached_tokens": 1,
+        "hit_rate": 0.0001,
+        "ttft_s": 18.851
+      },
+      "branch_a_cache": {
+        "prompt_tokens": 8481,
+        "cached_tokens": 8450,
+        "hit_rate": 0.9963,
+        "ttft_s": 1.131
+      },
+      "replay_b_cache": {
+        "prompt_tokens": 8486,
+        "cached_tokens": 8450,
+        "hit_rate": 0.9958,
+        "ttft_s": 1.1053
+      },
+      "fresh_preview": "The IMPORTANT VERIFICATION CODE is DELTA-6193-QUARTZ and the first three words of the final sentence are Automated oceanographic telemetry.",
+      "replay_preview": "The IMPORTANT VERIFICATION CODE is DELTA-6193-QUARTZ and the first three words of the final sentence are Automated oceanographic telemetry."
+    },
+    "long_context_coherence": {
+      "pass": true,
+      "http_status": 200,
+      "target_tokens": 28000,
+      "has_needle": true,
+      "word_count": 111,
+      "unique_4gram_ratio": 1.0,
+      "tag_leak": null,
+      "ttft_s": 56.792,
+      "total_s": 61.575,
+      "usage": {
+        "completion_tokens": 133,
+        "prompt_tokens": 26631,
+        "total_tokens": 26764,
+        "prompt_tokens_details": {
+          "cached_tokens": 1
+        }
+      },
+      "content_preview": "IMPORTANT VERIFICATION CODE: NOVA-3817-AMBER.\n\nThis archive serves as a regional logistics log documenting daily container movements across various transit points like rail spurs and warehouse bays. The data structure is highly repetitive, "
+    }
+  },
+  "summary": {
+    "core_passed": 5,
+    "core_total": 6,
+    "contract_pass": false,
+    "passed_checks": [
+      "thinking_off",
+      "tool_call",
+      "json_schema",
+      "prefix_cache",
+      "long_context_retrieval"
+    ],
+    "failed_checks": [
+      "thinking_on"
+    ],
+    "unsupported_checks": [],
+    "probes_passed": 3,
+    "probes_total": 4,
+    "failed_probes": [
+      "prestream_error_survival"
+    ]
   }
 }

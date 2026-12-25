@@ -1,0 +1,52 @@
+# Nemotron-3.5-Super-VL-120B-A12B UD-IQ3_XXS (55.66 GiB) + LiLiCorr NVFP4 drafter (1.20 GiB)
+# on llama.cpp 1.2.0-dev, 100% GPU-resident for 80 GiB GPUs (or 64 GiB with reduced slots) with 4x128k Q8_0 KV cache
+# (63.6 GiB measured peak VRAM on A100-SXM4-80GB).
+schema_version: 1
+kind: deployment
+name: nemotron-35-super-vl-iq3xxs-64gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: unsloth/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-GGUF
+    revision: 75a5829055f69a0359085ae6bbd0a81b60bc05c6
+    files:
+      - UD-IQ3_XXS/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-UD-IQ3_XXS-00001-of-00003.gguf
+      - UD-IQ3_XXS/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-UD-IQ3_XXS-00002-of-00003.gguf
+      - UD-IQ3_XXS/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-UD-IQ3_XXS-00003-of-00003.gguf
+  draft:
+    type: huggingface
+    repo: unsloth/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-GGUF
+    revision: 75a5829055f69a0359085ae6bbd0a81b60bc05c6
+    files:
+      - LiLiCorr/lilicorr-NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4.gguf
+residency: restart_only
+lmcache: "off"
+devices: [{id: gpu0}]
+resources: {gpu: 66GiB, ram: 8GiB}
+timeouts: {initialize: 900s}
+engine_config:
+  context_length: 131072
+  max_concurrent_requests: 4
+  kv_cache_dtype: q8_0
+  llamacpp:
+    n_gpu_layers: all
+    gguf_file: UD-IQ3_XXS/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-UD-IQ3_XXS-00001-of-00003.gguf
+    draft_gguf_file: LiLiCorr/lilicorr-NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4.gguf
+  accept_extra_args: true
+  extra_args:
+    - --spec-type
+    - draft-lilicorr
+    - --spec-draft-n-max
+    - "5"
+    - --spec-draft-ngl
+    - "99"
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto

@@ -1,0 +1,38 @@
+# Gemma-4-31B-it UD-IQ2_M (31B dense) on llama.cpp 1.2.0-dev, 100% GPU-resident on a single
+# 12 GiB consumer GPU with 1x16k Q4_0 KV cache (11.1 GiB measured peak VRAM on RTX 3060 12 GB).
+# Scores 244/250 (97.6%) on GSM8K and 30/30 (100.0%) on Tools-30, matching 24 GiB QAT Q4_0.
+schema_version: 1
+kind: deployment
+name: gemma4-31b-iq2m-12gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: unsloth/gemma-4-31B-it-GGUF
+    revision: c1ac76e99d5513b141e8adde7288b85c3f9c32ec
+    files:
+      - gemma-4-31B-it-UD-IQ2_M.gguf
+residency: restart_only
+lmcache: "off"
+devices: [{id: gpu0}]
+resources: {gpu: 11.25GiB, ram: 8GiB}
+engine_config:
+  context_length: 16384
+  max_concurrent_requests: 1
+  kv_cache_dtype: q4_0
+  llamacpp:
+    n_gpu_layers: all
+    gguf_file: gemma-4-31B-it-UD-IQ2_M.gguf
+  accept_extra_args: true
+  extra_args:
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto
+    - --reasoning
+    - "off"

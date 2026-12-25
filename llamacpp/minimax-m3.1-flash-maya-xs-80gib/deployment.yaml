@@ -1,0 +1,57 @@
+# MiniMax-M3.1-Flash Maya-XS IQ1_S (428B MoE, 86.60 GiB) + DSpark Q8_0 (1.95 GiB)
+# on llama.cpp 1.2.0-dev, sized for a single 80 GiB discrete GPU with 2x64k Q8_0 KV cache.
+# Dynamic GPU MoE LRU caching (--cpu-moe --moe-cache-mib 58000 --moe-cache-cpu-share 0)
+# keeps attention/trunk, 2x64k KV, DSpark k=7 drafter, and 58 GiB hot experts in 79.1 GiB VRAM.
+schema_version: 1
+kind: deployment
+name: minimax-m31-flash-maya-xs-80gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: peasantsmith/MiniMax-M3.1-Flash-Maya-GGUF
+    revision: 0ac574071c3322f02b540f3547f9ef1bc48eb494
+    files:
+      - Maya-XS/MiniMax-M3.1-Flash-Maya-XS-IQ1_S-00001-of-00002.gguf
+      - Maya-XS/MiniMax-M3.1-Flash-Maya-XS-IQ1_S-00002-of-00002.gguf
+  draft:
+    type: huggingface
+    repo: unsloth/MiniMax-M3.1-Flash-GGUF
+    revision: b17b7f5459c0b8f127ea12ee774409b282521d6a
+    files:
+      - dspark-MiniMax-M3.1-Flash-Q8_0.gguf
+residency: restart_only
+lmcache: "off"
+devices: [{id: gpu0}]
+resources: {gpu: 79.5GiB, ram: 96GiB}
+timeouts: {initialize: 900s}
+engine_config:
+  context_length: 65536
+  max_concurrent_requests: 2
+  kv_cache_dtype: q8_0
+  llamacpp:
+    n_gpu_layers: all
+    gguf_file: Maya-XS/MiniMax-M3.1-Flash-Maya-XS-IQ1_S-00001-of-00002.gguf
+    draft_gguf_file: dspark-MiniMax-M3.1-Flash-Q8_0.gguf
+  accept_extra_args: true
+  extra_args:
+    - --cpu-moe
+    - --moe-cache-mib
+    - "58000"
+    - --moe-cache-cpu-share
+    - "0"
+    - --spec-type
+    - draft-dspark
+    - --spec-draft-n-max
+    - "7"
+    - --spec-draft-ngl
+    - "99"
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto
