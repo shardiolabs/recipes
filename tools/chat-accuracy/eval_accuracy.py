@@ -93,24 +93,42 @@ def final_choice(text: str, valid_letters: str = OPTION_LETTERS) -> str | None:
     if not text:
         return None
     valid = set(valid_letters.upper())
-    pats = (
-        r"\\boxed\{\s*\(?([A-Ja-j])\)?(?:[^A-Za-z][^}]*)?\}",
-        r"(?i)(?:final\s+answer|the\s+answer|answer|choice|option)\s*(?:is|:|=)\s*\**\s*\(?([A-Ja-j])\)?(?:\b|\s|\*|\.|,|$)",
-        r"\(\s*([A-Ja-j])\s*\)\s*\.?\s*$",
-        r"(?:^|[\s*:(])([A-Ja-j])(?:\s*\*|\s*\.|\s*\))*\s*$",
+    stripped = text.strip()
+
+    # 1. Explicit \boxed{...} (handles nested \text{}, \textbf{}, \mathrm{}, etc.).
+    boxed_matches = re.findall(r"\\boxed\{((?:[^{}]|\{[^{}]*\})*)\}", stripped)
+    for inner in reversed(boxed_matches):
+        cleaned = re.sub(r"\\(?:text|textbf|mathrm|mathbf|operatorname|mbox)\{([^{}]*)\}", r"\1", inner).strip()
+        m = re.match(r"^\s*\(?\s*([A-Ja-j])\s*\)?(?:[^A-Za-z].*)?$", cleaned)
+        if m and m.group(1).upper() in valid:
+            return m.group(1).upper()
+
+    # 2. Explicit answer/choice phrases and parenthesized trailing option:
+    # require uppercase A-J (avoiding lowercase article "a") and prefer the last match.
+    explicit_pats = (
+        r"(?i:final\s+answer|the\s+answer|answer|choice|option|final)\s*(?i:is|:|=)\s*\**\s*\(?([A-J])\)?(?=\s|\*|\.|,|;|\)|$)",
+        r"\(\s*([A-J])\s*\)\s*\.?\s*$",
     )
-    for pat in pats:
-        matches = re.findall(pat, text.strip())
-        for cand in reversed(matches):
-            up = cand.upper()
-            if up in valid:
-                return up
+    candidates: list[tuple[int, str]] = []
+    for pat in explicit_pats:
+        for m in re.finditer(pat, stripped):
+            letter = m.group(1)
+            if letter in valid:
+                candidates.append((m.end(), letter))
+    if candidates:
+        candidates.sort(key=lambda item: item[0])
+        return candidates[-1][1]
+
+    # 3. Bare uppercase option on its own line or after a delimiter (avoids prose pronoun "I").
+    m = re.search(r"(?:^|[\n*:(])\s*([A-J])(?:\s*\*|\s*\.|\s*\))*\s*$", stripped)
+    if m and m.group(1) in valid:
+        return m.group(1)
     return None
 
 
 def token_stats(records: list[dict]) -> dict:
     """Summarize completion token usage across records to expose quantization thinking bloat."""
-    toks = [r["completion_tokens"] for r in records if isinstance(r.get("completion_tokens"), (int, float))]
+    toks = [float(r["completion_tokens"]) for r in records if isinstance(r.get("completion_tokens"), (int, float))]
     if not toks:
         return {
             "mean_completion_tokens": None,
@@ -119,8 +137,8 @@ def token_stats(records: list[dict]) -> dict:
             "total_completion_tokens": 0,
         }
     return {
-        "mean_completion_tokens": round(statistics.mean(toks), 1),
-        "median_completion_tokens": round(statistics.median(toks), 1),
+        "mean_completion_tokens": round(float(statistics.mean(toks)), 1),
+        "median_completion_tokens": round(float(statistics.median(toks)), 1),
         "max_completion_tokens": int(max(toks)),
         "total_completion_tokens": int(sum(toks)),
     }
@@ -353,10 +371,13 @@ def run_eval(args) -> dict:
         "temperature": args.temperature,
         "extra_body": extra_body,
         "truncation_policy": "count every length-limited response as wrong",
-        "gsm8k_subset_sha256": GSM8K_SHA256,
-        "tools_sha256": TOOLS_SHA256,
-        "mmlu_pro_subset_sha256": MMLU_PRO_SHA256,
     }
+    if "gsm8k" in tasks:
+        method["gsm8k_subset_sha256"] = GSM8K_SHA256
+    if "tools" in tasks:
+        method["tools_sha256"] = TOOLS_SHA256
+    if "mmlu_pro" in tasks:
+        method["mmlu_pro_subset_sha256"] = MMLU_PRO_SHA256
     save_json(out_dir / "method.json", method)
 
     summaries = {}

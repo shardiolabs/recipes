@@ -15,9 +15,21 @@ import eval_accuracy as ea  # noqa: E402
 
 
 class MockAccuracyServer:
-    def __init__(self, *, reject_tools=False, truncate_gsm=False, tool_content=""):
+    def __init__(
+        self,
+        *,
+        reject_tools=False,
+        truncate_gsm=False,
+        truncate_mmlu=False,
+        reject_mmlu=False,
+        wrong_mmlu=False,
+        tool_content="",
+    ):
         self.reject_tools = reject_tools
         self.truncate_gsm = truncate_gsm
+        self.truncate_mmlu = truncate_mmlu
+        self.reject_mmlu = reject_mmlu
+        self.wrong_mmlu = wrong_mmlu
         self.tool_content = tool_content
         self._server = None
         self._thread = None
@@ -70,12 +82,16 @@ class MockAccuracyServer:
 
                 prompt = body["messages"][0]["content"]
                 if prompt.startswith("Question ("):
+                    if cfg.reject_mmlu:
+                        return self.send_json(400, {"error": {"message": "bad mmlu request"}})
                     q = prompt.split("\n", 1)[1].split("\n\nOptions:\n", 1)[0]
                     ans = mmlu_answers.get(q, "A")
+                    if cfg.wrong_mmlu:
+                        ans = "B" if ans != "B" else "A"
                     return self.send_json(200, {
                         "choices": [{
-                            "finish_reason": "length" if cfg.truncate_gsm else "stop",
-                            "message": {"content": f"Reasoning...\nTherefore the answer is \\boxed{{{ans}}}."},
+                            "finish_reason": "length" if cfg.truncate_mmlu else "stop",
+                            "message": {"content": f"Reasoning...\nTherefore the answer is \\boxed{{\\text{{({ans})}}}}."},
                         }],
                         "usage": {"completion_tokens": 120},
                     })
@@ -121,14 +137,83 @@ class EvalAccuracyTest(unittest.TestCase):
     def test_choice_extraction_and_token_stats(self):
         self.assertEqual(ea.final_choice("Therefore \\boxed{D}."), "D")
         self.assertEqual(ea.final_choice("Therefore \\boxed{(J)}."), "J")
+        self.assertEqual(ea.final_choice("Therefore $$\\boxed{\\text{(D)}}$$."), "D")
+        self.assertEqual(ea.final_choice("Therefore \\boxed{\\textbf{(C)}}."), "C")
+        self.assertEqual(ea.final_choice("Therefore \\boxed{\\mathrm{B}}."), "B")
         self.assertEqual(ea.final_choice("The final answer is **C**."), "C")
         self.assertEqual(ea.final_choice("Option: (B)"), "B")
+        self.assertEqual(
+            ea.final_choice("The answer is a combination of factors.\n\nFinal: (C)"),
+            "C",
+        )
+        self.assertIsNone(ea.final_choice("The answer is a simple one."))
+        self.assertIsNone(ea.final_choice("This is true, as am I."))
         self.assertIsNone(ea.final_choice("No valid choice", "ABCD"))
         stats = ea.token_stats([{"completion_tokens": 100}, {"completion_tokens": 200}, {"completion_tokens": 300}])
+        self.assertIsInstance(stats["mean_completion_tokens"], float)
+        self.assertIsInstance(stats["median_completion_tokens"], float)
         self.assertEqual(stats["mean_completion_tokens"], 200.0)
         self.assertEqual(stats["median_completion_tokens"], 200.0)
         self.assertEqual(stats["max_completion_tokens"], 300)
         self.assertEqual(stats["total_completion_tokens"], 600)
+
+    def test_mmlu_pro_sha_mismatch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "mmlu-pro-140.jsonl"
+            bad.write_text('{"index":0}\n')
+            with self.assertRaises(SystemExit):
+                ea.load_mmlu_pro_assets(Path(tmp))
+
+    def test_mmlu_pro_truncation_wrong_and_http_error(self):
+        with MockAccuracyServer(truncate_mmlu=True) as srv, tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "acc-trunc"
+            ea.main([
+                "--endpoint", srv.url,
+                "--api-key", "test-key",
+                "--model", "demo",
+                "--tasks", "mmlu_pro",
+                "--limit", "2",
+                "--concurrency", "1",
+                "--out", str(out),
+            ])
+            res = json.loads((out / "mmlu_pro.json").read_text())
+            self.assertEqual(res["summary"]["correct"], 0)
+            self.assertEqual(res["summary"]["truncated"], 2)
+            method = json.loads((out / "method.json").read_text())
+            self.assertIn("mmlu_pro_subset_sha256", method)
+            self.assertNotIn("gsm8k_subset_sha256", method)
+
+        with MockAccuracyServer(wrong_mmlu=True) as srv, tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "acc-wrong"
+            ea.main([
+                "--endpoint", srv.url,
+                "--api-key", "test-key",
+                "--model", "demo",
+                "--tasks", "mmlu_pro",
+                "--limit", "2",
+                "--concurrency", "1",
+                "--out", str(out),
+            ])
+            res = json.loads((out / "mmlu_pro.json").read_text())
+            self.assertEqual(res["summary"]["correct"], 0)
+            self.assertEqual(res["summary"]["truncated"], 0)
+            self.assertEqual(res["summary"]["errors"], 0)
+
+        with MockAccuracyServer(reject_mmlu=True) as srv, tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "acc-err"
+            ea.main([
+                "--endpoint", srv.url,
+                "--api-key", "test-key",
+                "--model", "demo",
+                "--tasks", "mmlu_pro",
+                "--limit", "2",
+                "--concurrency", "1",
+                "--out", str(out),
+            ])
+            res = json.loads((out / "mmlu_pro.json").read_text())
+            self.assertEqual(res["summary"]["correct"], 0)
+            self.assertEqual(res["summary"]["errors"], 2)
+            self.assertIn("bad mmlu request", res["records"][0]["error_body"])
 
     def test_gsm8k_and_tools_end_to_end(self):
         with MockAccuracyServer() as srv, tempfile.TemporaryDirectory() as tmp:

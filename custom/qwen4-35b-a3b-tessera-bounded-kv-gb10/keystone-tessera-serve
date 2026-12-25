@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Wrapper that passes Keystone's per-launch {api_key} via a 0600 file instead
+# of exposing it on /proc/<pid>/cmdline, without leaking a restrictive umask
+# into the launched engine process.
+set -euo pipefail
+
+TESSERA_BIN="${TESSERA_BIN:?TESSERA_BIN must point to the tessera-serve executable}"
+: "${TESSERA_API_KEY:?TESSERA_API_KEY must be set}"
+
+if [ -n "${XDG_RUNTIME_DIR:-}" ] && [ -d "$XDG_RUNTIME_DIR" ]; then
+  RUNTIME_BASE="$XDG_RUNTIME_DIR"
+else
+  RUNTIME_BASE="${TMPDIR:-/tmp}"
+fi
+
+# Prune stale key directories left behind by dead wrapper/engine processes.
+for old_dir in "$RUNTIME_BASE"/tessera-key.*; do
+  [ -d "$old_dir" ] || continue
+  base="$(basename "$old_dir")"
+  old_pid="${base#tessera-key.}"
+  old_pid="${old_pid%%.*}"
+  if [[ "$old_pid" =~ ^[0-9]+$ ]] && ! kill -0 "$old_pid" 2>/dev/null; then
+    rm -rf "$old_dir" 2>/dev/null || true
+  fi
+done
+
+KEY_DIR="$(mktemp -d "${RUNTIME_BASE}/tessera-key.$$.XXXXXX")"
+KEY_FILE="$KEY_DIR/api-key"
+(
+  umask 077
+  printf '%s' "$TESSERA_API_KEY" >"$KEY_FILE"
+)
+unset TESSERA_API_KEY
+
+exec "$TESSERA_BIN" "$@" --api-key-file "$KEY_FILE"

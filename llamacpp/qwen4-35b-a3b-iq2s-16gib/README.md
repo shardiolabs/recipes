@@ -2,7 +2,7 @@
 
 Measured through published Keystone 0.2.3 on a 16 GB RTX 4090 Laptop GPU.
 
-> **Quality note:** For single-stream or `4×16k` quality on 16 GiB, prefer [llamacpp/qwen4-35b-a3b-gsq-q3kxxs-16gib](../qwen4-35b-a3b-gsq-q3kxxs-16gib/) (`GSQ-RCO IQ3_XXS` hits BF16-level `73.8` vs. `73.2` in independent hard-benchmark testing; `Q3_K_XXS` adds `4×16k` C4 and `1×32k + MTP n=2`). Keep `deployment-iq1s-8x32k.yaml` below only when `8×32k` C8 throughput matters more than hard-task accuracy (`UD-IQ1_S` drops to `52.4` with `2.31×` thinking-token inflation on hard coding/agentic benchmarks).
+> **Quality note:** For single-stream or `4×16k` quality on 16 GiB, prefer [llamacpp/qwen4-35b-a3b-gsq-q3kxxs-16gib](../qwen4-35b-a3b-gsq-q3kxxs-16gib/) (`GSQ-RCO IQ3_XXS` hits BF16-level `73.8` vs. `73.2` in independent 5-benchmark testing, [Benjamin Marie / *The Kaitchup*, Dec 2026](https://kaitchup.substack.com/p/qwen4-35b-a3b-quantization-guide); `Q3_K_XXS` adds `4×16k` C4 and `1×32k + MTP n=2`). Keep `deployment-iq1s-8x32k.yaml` below only when `8×32k` C8 throughput matters more than hard-task accuracy (`UD-IQ1_S` drops to `52.4` with `2.31×` thinking-token inflation on hard coding/agentic benchmarks; `99/140 = 70.7%` on `MMLU-Pro-140`, [artifact](../qwen4-35b-a3b-iq1s-12gib/bench/accuracy/mmlu_pro.json)).
 
 | | |
 |---|---|
