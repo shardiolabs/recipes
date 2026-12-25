@@ -47,7 +47,7 @@ Full `shardiolabs-bench 0.3.2` output: [bench/summary.md](bench/summary.md) · [
 
 ## Serving contract
 
-Checked 2026-12-24 through Keystone 0.6.0 with [verify_chat_contract.py](../../tools/chat-contract/) (**6/6 PASS**):
+Checked 2026-12-24 through Keystone 0.6.0 with [verify_chat_contract.py](../../tools/chat-contract/) (**6/6 contract checks PASS**, **3/4** optional replay probes):
 
 | Manifest | Thinking on | Thinking off (`enable_thinking`) | Tool call | JSON schema | Prefix cache (cold → cached) | Retrieval | Raw |
 |---|---|---|---|---|---|---|---|

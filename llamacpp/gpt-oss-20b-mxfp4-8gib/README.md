@@ -14,7 +14,7 @@ For **8 concurrent streams** under 8 GiB, see [gpt-oss-20b-mxfp4-8gib-8x16k](../
 | Context & KV | `1×32,768` tokens, `q8_0` KV cache, `--flash-attn on` |
 | MoE cache | `--cpu-moe --moe-cache-mib 4608 --moe-cache-cpu-share 0` (`resources: {gpu: 7GiB, ram: 18GiB}`) |
 | Keystone | `0.6.0`, `keystone start standalone` |
-| Measured | 2026-12-24 (`shardiolabs-bench 0.3.2` & `--replay-probes` contract); accuracy inherited from identical native MXFP4 checkpoint |
+| Measured | 2026-12-24 (`shardiolabs-bench 0.3.2` & `--replay-probes` contract; benchmarked under alias `gpt-oss-20b-8gib-moecache`); accuracy inherited from identical native MXFP4 checkpoint |
 
 ## Run it
 

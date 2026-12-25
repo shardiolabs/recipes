@@ -2,7 +2,7 @@
 
 Measured through Keystone 0.6.0 on a single NVIDIA GeForce RTX 5060 Ti (16 GiB GDDR7). Brings **120B-A12B Nemotron-3.5-Super-VL** ([`unsloth/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-GGUF`](https://huggingface.co/unsloth/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-GGUF), `UD-IQ2_M`, `52.04 GiB`) down to a **single 16 GiB consumer GPU** with a full **`65,536`-token `q8_0` KV slot** using dynamic GPU MoE LRU caching (`--cpu-moe --moe-cache-mib 6144 --moe-cache-cpu-share 0`). Peaks at **14.0 GiB** VRAM (`14,384 MiB` post-benchmark `nvidia-smi`; `resources.gpu: 14.5GiB` clears Keystone 0.6.0's 8% standalone reserve of `14.7 GiB`), sustaining **7.16–9.50 tok/s** across `0.5k–60k` prompts while passing **6/6 serving contract checks + 3/4 probes** (`99.76%` prefix cache, `29.52×` TTFT speedup, **59,357-token `56k` retrieval PASS**).
 
-Other discrete-GPU tiers for Nemotron-3.5-Super-VL: [16 GiB `UD-IQ2_M` (this recipe)](.) · [24 GiB `UD-IQ3_XXS`](../nemotron-3.5-super-vl-iq3xxs-24gib/) (`12.2–12.1 tok/s`, `18.4 GiB`) · [64–80 GiB All-GPU LiLiCorr](../nemotron-3.5-super-vl-iq3xxs-64gib/) (`115–78.9 tok/s`, `4×128k`, `GSM8K 242/250`, `Tools 30/30`).
+Other discrete-GPU tiers for Nemotron-3.5-Super-VL: [16 GiB `UD-IQ2_M` (this recipe)](.) · [24 GiB `UD-IQ3_XXS`](../nemotron-3.5-super-vl-iq3xxs-24gib/) (`9.62–12.3 tok/s`, `18.4 GiB`) · [64–80 GiB All-GPU LiLiCorr](../nemotron-3.5-super-vl-iq3xxs-64gib/) (`115–78.9 tok/s`, `4×128k`, `GSM8K 242/250`, `Tools 30/30`).
 
 | | |
 |---|---|

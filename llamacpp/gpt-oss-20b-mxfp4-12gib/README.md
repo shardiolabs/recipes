@@ -2,7 +2,7 @@
 
 Measured through published Keystone `0.6.0` on a physical **12 GB NVIDIA GeForce RTX 3060** using stock `llama.cpp` `1.2.0-dev` (`d5805a3`) with dynamic GPU MoE LRU caching (`--cpu-moe --moe-cache-mib 8192 --moe-cache-cpu-share 0`).
 
-Fits the untouched native MXFP4 checkpoint (`11.28 GiB`) and a full `1×32,768` `q8_0` KV cache in **`10.0 GiB` peak VRAM** (`0.85 GiB` lower than static `--n-cpu-moe 2`), delivering **`59.3 / 61.0 / 53.3 / 53.5 / 43.9 tok/s`** across `0.5k–30k` context (`58.6 tok/s` C1 aggregate / `61.4 tok/s` per stream, `1,392 tok/s` peak prefill) and passing **6/6 serving contract** on a real 12 GB consumer card.
+Fits the untouched native MXFP4 checkpoint (`11.28 GiB`) and a full `1×32,768` `q8_0` KV cache in **`10.0 GiB` peak VRAM** (`0.85 GiB` lower than static `--n-cpu-moe 2`, which previously measured `86.9–72.6 tok/s` / `83.2 C1` on an RTX 4090 Laptop under a 12 GiB cap — different GPU class than this RTX 3060), delivering **`59.3 / 61.0 / 53.3 / 53.5 / 43.9 tok/s`** across `0.5k–30k` context (`58.6 tok/s` C1 aggregate / `61.4 tok/s` per stream, `1,392 tok/s` peak prefill) and passing **6/6 serving contract** on a real 12 GB consumer card.
 
 For **8 concurrent streams** under 12 GiB, see [gpt-oss-20b-mxfp4-12gib-8x16k](../gpt-oss-20b-mxfp4-12gib-8x16k/). For **8 GiB** and **16 GiB** cards, see [8 GiB 1×32k](../gpt-oss-20b-mxfp4-8gib/) and [16 GiB 8×16k](../gpt-oss-20b-mxfp4-16gib/).
 
@@ -14,7 +14,7 @@ For **8 concurrent streams** under 12 GiB, see [gpt-oss-20b-mxfp4-12gib-8x16k](.
 | Context & KV | `1×32,768` tokens, `q8_0` KV cache, `--flash-attn on` |
 | MoE cache | `--cpu-moe --moe-cache-mib 8192 --moe-cache-cpu-share 0` (`resources: {gpu: 10.5GiB, ram: 18GiB}`) |
 | Keystone | `0.6.0`, `keystone start standalone` |
-| Measured | 2026-12-24 (`shardiolabs-bench 0.3.2` & `--replay-probes` contract); accuracy inherited from identical native MXFP4 checkpoint |
+| Measured | 2026-12-24 (`shardiolabs-bench 0.3.2` & `--replay-probes` contract; benchmarked under alias `gpt-oss-20b-12gib-moecache`); accuracy inherited from identical native MXFP4 checkpoint |
 
 ## Run it
 

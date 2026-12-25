@@ -2,7 +2,7 @@
 
 Measured through Keystone 0.6.0 on a single NVIDIA GeForce RTX 3070 (8 GiB GDDR6). Serves the **lossless official native MXFP4** 117B MoE checkpoint ([`ggml-org/gpt-oss-120b-GGUF`](https://huggingface.co/ggml-org/gpt-oss-120b-GGUF), `59.03 GiB`) on an **8 GiB consumer GPU** using dynamic GPU MoE LRU caching (`--cpu-moe --moe-cache-mib 3072 --moe-cache-cpu-share 0`), keeping all attention/trunk weights, one `32,768`-token `q8_0` KV slot, and `3 GiB` of hot routed experts resident in **6.06 GiB** VRAM (`6,209 MiB` post-benchmark `nvidia-smi`; `resources.gpu: 7GiB` clears Keystone 0.6.0's 8% standalone reserve of `7.36 GiB`). Sustains a flat **5.10–4.94 tok/s** decode across `0.5k–30k` prompts (**6/6 serving contract PASS**, `99.71%` prefix cache, `16.29×` TTFT speedup) with zero quantization loss relative to the official MXFP4 weights (`GSM8K 240/250`, `Tools 30/30` established on the identical checkpoint in [vllm/gpt-oss-120b-mxfp4-80gib](../../vllm/gpt-oss-120b-mxfp4-80gib/)).
 
-Other tiers in this GPT-OSS-120B discrete-GPU ladder: [8 GiB (this recipe)](.) · [16 GiB MoE-cache](../gpt-oss-120b-mxfp4-16gib/) (`9.57–10.6 tok/s`) · [24 GiB MoE-cache](../gpt-oss-120b-mxfp4-24gib/) (`30.1–32.4 tok/s`) · [80 GiB vLLM BF16 KV](../../vllm/gpt-oss-120b-mxfp4-80gib/).
+Other tiers in this GPT-OSS-120B discrete-GPU ladder: [8 GiB (this recipe)](.) · [16 GiB MoE-cache](../gpt-oss-120b-mxfp4-16gib/) (`5.77–9.57 tok/s` context / `10.6` C1 stream) · [24 GiB MoE-cache](../gpt-oss-120b-mxfp4-24gib/) (`30.1–32.4 tok/s`) · [80 GiB vLLM BF16 KV](../../vllm/gpt-oss-120b-mxfp4-80gib/).
 
 | | |
 |---|---|
@@ -50,7 +50,7 @@ Full `shardiolabs-bench 0.3.2` output: [bench/summary.md](bench/summary.md) · [
 
 ## Serving contract
 
-Checked 2026-12-24 through Keystone 0.6.0 with [verify_chat_contract.py](../../tools/chat-contract/) (**6/6 PASS**):
+Checked 2026-12-24 through Keystone 0.6.0 with [verify_chat_contract.py](../../tools/chat-contract/) (**6/6 contract checks PASS**, **2/4** optional replay probes):
 
 | Manifest | Thinking on | Thinking off (`reasoning_effort_low`) | Tool call | JSON schema | Prefix cache (cold → cached) | Retrieval | Raw |
 |---|---|---|---|---|---|---|---|

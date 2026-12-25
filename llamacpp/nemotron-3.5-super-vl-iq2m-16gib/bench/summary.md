@@ -1,16 +1,16 @@
-# Nemotron-3.5-Super-VL IQ2_M 16GiB LiLiCorr
+# Nemotron-3.5-Super-VL IQ2_M 16GiB MoE-cache 64k
 
-Measured through Keystone with shardiolabs-bench 0.3.2. Each cell is the median of the runs at that point; percentages compare with Nemotron-3.5-Super-VL IQ2_M 16GiB LiLiCorr.
+Measured through Keystone with shardiolabs-bench 0.3.2. Each cell is the median of the runs at that point; percentages compare with Nemotron-3.5-Super-VL IQ2_M 16GiB MoE-cache 64k.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
-| Nemotron-3.5-Super-VL IQ2_M 16GiB LiLiCorr | `nemotron-35-super-vl-iq2m-16gib` | 2026-12-24 | keystone=0.6.0, engine=llamacpp-d5805a3, gpu=NVIDIA GeForce RTX 5060 Ti |
+| Nemotron-3.5-Super-VL IQ2_M 16GiB MoE-cache 64k | `nemotron-35-super-vl-iq2m-16gib` | 2026-12-24 | keystone=0.6.0, engine=llamacpp-d5805a3, gpu=NVIDIA GeForce RTX 5060 Ti |
 
 ## Context sweep
 
 ### Generation (tok/s, higher is better)
 
-| Context | Nemotron-3.5-Super-VL IQ2_M 16GiB LiLiCorr |
+| Context | Nemotron-3.5-Super-VL IQ2_M 16GiB MoE-cache 64k |
 |---|---|
 | 0.5k | 8.33 |
 | 2k | 8.18 |
@@ -21,7 +21,7 @@ Measured through Keystone with shardiolabs-bench 0.3.2. Each cell is the median 
 
 ### Prompt processing (tok/s, higher is better)
 
-| Context | Nemotron-3.5-Super-VL IQ2_M 16GiB LiLiCorr |
+| Context | Nemotron-3.5-Super-VL IQ2_M 16GiB MoE-cache 64k |
 |---|---|
 | 0.5k | 95.2 |
 | 2k | 115 |
@@ -32,7 +32,7 @@ Measured through Keystone with shardiolabs-bench 0.3.2. Each cell is the median 
 
 ### Time to first token (s, lower is better)
 
-| Context | Nemotron-3.5-Super-VL IQ2_M 16GiB LiLiCorr |
+| Context | Nemotron-3.5-Super-VL IQ2_M 16GiB MoE-cache 64k |
 |---|---|
 | 0.5k | 5.21 |
 | 2k | 17.4 |
@@ -43,7 +43,7 @@ Measured through Keystone with shardiolabs-bench 0.3.2. Each cell is the median 
 
 ### Time per output token (ms, lower is better)
 
-| Context | Nemotron-3.5-Super-VL IQ2_M 16GiB LiLiCorr |
+| Context | Nemotron-3.5-Super-VL IQ2_M 16GiB MoE-cache 64k |
 |---|---|
 | 0.5k | 120 |
 | 2k | 122 |
@@ -54,7 +54,7 @@ Measured through Keystone with shardiolabs-bench 0.3.2. Each cell is the median 
 
 ### Total time (s, lower is better)
 
-| Context | Nemotron-3.5-Super-VL IQ2_M 16GiB LiLiCorr |
+| Context | Nemotron-3.5-Super-VL IQ2_M 16GiB MoE-cache 64k |
 |---|---|
 | 0.5k | 20.4 |
 | 2k | 33.4 |
@@ -65,7 +65,7 @@ Measured through Keystone with shardiolabs-bench 0.3.2. Each cell is the median 
 
 ### Peak memory (GiB, lower is better)
 
-| Context | Nemotron-3.5-Super-VL IQ2_M 16GiB LiLiCorr |
+| Context | Nemotron-3.5-Super-VL IQ2_M 16GiB MoE-cache 64k |
 |---|---|
 | 0.5k | 14.0 |
 | 2k | 14.0 |
@@ -76,7 +76,7 @@ Measured through Keystone with shardiolabs-bench 0.3.2. Each cell is the median 
 
 ### Output bytes per second (B/s, higher is better)
 
-| Context | Nemotron-3.5-Super-VL IQ2_M 16GiB LiLiCorr |
+| Context | Nemotron-3.5-Super-VL IQ2_M 16GiB MoE-cache 64k |
 |---|---|
 | 0.5k | 40.4 |
 | 2k | 39.8 |
@@ -89,37 +89,37 @@ Measured through Keystone with shardiolabs-bench 0.3.2. Each cell is the median 
 
 ### Aggregate (tok/s)
 
-| Streams | Nemotron-3.5-Super-VL IQ2_M 16GiB LiLiCorr |
+| Streams | Nemotron-3.5-Super-VL IQ2_M 16GiB MoE-cache 64k |
 |---|---|
 | 1 | 7.42 |
 
 ### Per stream (tok/s)
 
-| Streams | Nemotron-3.5-Super-VL IQ2_M 16GiB LiLiCorr |
+| Streams | Nemotron-3.5-Super-VL IQ2_M 16GiB MoE-cache 64k |
 |---|---|
 | 1 | 7.85 |
 
 ### TTFT p50 (s)
 
-| Streams | Nemotron-3.5-Super-VL IQ2_M 16GiB LiLiCorr |
+| Streams | Nemotron-3.5-Super-VL IQ2_M 16GiB MoE-cache 64k |
 |---|---|
 | 1 | 4.11 |
 
 ### TTFT p95 (s)
 
-| Streams | Nemotron-3.5-Super-VL IQ2_M 16GiB LiLiCorr |
+| Streams | Nemotron-3.5-Super-VL IQ2_M 16GiB MoE-cache 64k |
 |---|---|
 | 1 | 4.98 |
 
 ### TPOT (ms)
 
-| Streams | Nemotron-3.5-Super-VL IQ2_M 16GiB LiLiCorr |
+| Streams | Nemotron-3.5-Super-VL IQ2_M 16GiB MoE-cache 64k |
 |---|---|
 | 1 | 127 |
 
 ### Peak memory (GiB)
 
-| Streams | Nemotron-3.5-Super-VL IQ2_M 16GiB LiLiCorr |
+| Streams | Nemotron-3.5-Super-VL IQ2_M 16GiB MoE-cache 64k |
 |---|---|
 | 1 | 14.0 |
 

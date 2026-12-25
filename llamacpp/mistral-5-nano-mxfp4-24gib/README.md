@@ -1,8 +1,8 @@
 # Mistral-5-Nano (95B-A7B) Native MXFP4 on llama.cpp 1.2.0-dev, 24 GiB (`--n-cpu-moe 29`, 2×64k)
 
-Measured through Keystone 0.6.0 on a single NVIDIA RTX PRO 4000 Blackwell (24 GiB GDDR7). Serves the **lossless native MXFP4** `95B-A7B` checkpoint ([`ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF`](https://huggingface.co/ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF), `50 GiB`, 40 MoE layers) on a single 24 GiB discrete GPU with **two 65,536-token `q8_0` KV slots** (`131,072` total context) using static MoE placement (`--load-mode none --n-cpu-moe 29`), keeping all attention/trunk weights, `2×64k` KV, and 11 MoE layers on GPU in **17.9 GiB** VRAM (`18,316 MiB` post-benchmark `nvidia-smi`). Sustains **42.7–36.3 tok/s** single-stream across `0.5k–60k` prompts (**44.6 tok/s** per-stream C1, **54.7 tok/s** C2 aggregate, **`99.74%` prefix cache with `54.88×` TTFT speedup**, `56k` retrieval PASS) — **15× faster at `16k`** than dynamic `--moe-cache-mib` on the same GPU (`2.75 tok/s`).
+Measured through Keystone 0.6.0 on a single NVIDIA RTX PRO 4000 Blackwell (24 GiB GDDR7). Serves the **lossless native MXFP4** `95B-A7B` checkpoint ([`ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF`](https://huggingface.co/ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF), `50 GiB`, 40 MoE layers) on a single 24 GiB discrete GPU with **two 65,536-token `q8_0` KV slots** (`131,072` total context) using static MoE placement (`--load-mode none --n-cpu-moe 29`), keeping all attention/trunk weights, `2×64k` KV, and 11 MoE layers on GPU in **17.9 GiB** VRAM (`18,316 MiB` post-benchmark `nvidia-smi`). Sustains **42.7–36.3 tok/s** single-stream across `0.5k–60k` prompts (**44.6 tok/s** per-stream C1, **54.7 tok/s** C2 aggregate; **4/6** contract checks pass — `thinking_on`, `tool_call`, `json_schema`, `56k` retrieval pass; `thinking_off` fails as always-on reasoning and `prefix_cache` turn-2 hit the 64-token budget inside reasoning; benchmarked under alias `mistral-5-nano-mxfp4-24gib-static`) — **15× faster at `16k`** than dynamic `--moe-cache-mib` on the same GPU (`2.75 tok/s`).
 
-Other tiers in this Mistral-5-Nano ladder: [8 GiB (`--cpu-moe`, `1×32k`)](../mistral-5-nano-mxfp4-8gib/) (`25.6–23.6 tok/s`, `5.89 GiB`) · [12–16 GiB (`--n-cpu-moe 36`, `2×64k`)](../mistral-5-nano-mxfp4-16gib/) (`21.5–23.6 tok/s`, `9.83 GiB`) · [24 GiB (this recipe)](.).
+Other tiers in this Mistral-5-Nano ladder: [8 GiB (`--cpu-moe`, `1×32k`)](../mistral-5-nano-mxfp4-8gib/) (`25.6–23.6 tok/s`, `5.89 GiB`) · [12–16 GiB (`--n-cpu-moe 36`, `2×64k`)](../mistral-5-nano-mxfp4-16gib/) (`15.0–23.6 tok/s`, `9.83 GiB`) · [24 GiB (this recipe)](.).
 
 | | |
 |---|---|
@@ -54,7 +54,7 @@ Full `shardiolabs-bench 0.3.2` output: [bench/summary.md](bench/summary.md) · [
 
 ## Serving contract
 
-Checked 2026-12-24 through Keystone 0.6.0 with [verify_chat_contract.py](../../tools/chat-contract/):
+Checked 2026-12-24 through Keystone 0.6.0 with [verify_chat_contract.py](../../tools/chat-contract/) (**4/6 PASS**):
 
 | Manifest | Thinking on | Thinking off (`always_on` model) | Tool call | JSON schema | Prefix cache (cold → cached) | Retrieval | Raw |
 |---|---|---|---|---|---|---|---|

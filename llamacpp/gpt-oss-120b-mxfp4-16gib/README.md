@@ -1,8 +1,8 @@
 # GPT-OSS-120B Native MXFP4 on llama.cpp 1.2.0-dev, 16 GiB MoE-cache (2×32k)
 
-Measured through Keystone 0.6.0 on a single NVIDIA GeForce RTX 5060 Ti (16 GiB GDDR7). Serves the **lossless official native MXFP4** 117B MoE checkpoint ([`ggml-org/gpt-oss-120b-GGUF`](https://huggingface.co/ggml-org/gpt-oss-120b-GGUF), `59.03 GiB`) on a 16 GiB consumer GPU using dynamic GPU MoE LRU caching (`--cpu-moe --moe-cache-mib 10240 --moe-cache-cpu-share 0`), keeping all attention/trunk weights, **two 32,768-token `q8_0` KV slots**, and `10 GiB` of hot routed experts resident in **13.7 GiB** VRAM (`14,038 MiB` post-benchmark `nvidia-smi`; `resources.gpu: 14.5GiB` clears Keystone 0.6.0's 8% standalone reserve of `14.7 GiB`). Reaches **9.57–10.6 tok/s** warmed single-stream decode (**6/6 serving contract PASS**, `99.71%` prefix cache, `22.54×` TTFT speedup) with zero weight degradation relative to the official MXFP4 checkpoint (`GSM8K 240/250`, `Tools 30/30` established on the identical weights in [vllm/gpt-oss-120b-mxfp4-80gib](../../vllm/gpt-oss-120b-mxfp4-80gib/)).
+Measured through Keystone 0.6.0 on a single NVIDIA GeForce RTX 5060 Ti (16 GiB GDDR7). Serves the **lossless official native MXFP4** 117B MoE checkpoint ([`ggml-org/gpt-oss-120b-GGUF`](https://huggingface.co/ggml-org/gpt-oss-120b-GGUF), `59.03 GiB`) on a 16 GiB consumer GPU using dynamic GPU MoE LRU caching (`--cpu-moe --moe-cache-mib 10240 --moe-cache-cpu-share 0`), keeping all attention/trunk weights, **two 32,768-token `q8_0` KV slots**, and `10 GiB` of hot routed experts resident in **13.7 GiB** VRAM (`14,038 MiB` post-benchmark `nvidia-smi`; `resources.gpu: 14.5GiB` clears Keystone 0.6.0's 8% standalone reserve of `14.7 GiB`). Delivers **5.77–9.57 tok/s** across `0.5k–30k` context (`10.6 tok/s` C1 per-stream, `9.83` C1 agg; note C2 agg drops to `5.69 tok/s` under MoE-cache contention) (**6/6 serving contract PASS**, `99.71%` prefix cache, `22.54×` TTFT speedup) with zero weight degradation relative to the official MXFP4 checkpoint (`GSM8K 240/250`, `Tools 30/30` established on the identical weights in [vllm/gpt-oss-120b-mxfp4-80gib](../../vllm/gpt-oss-120b-mxfp4-80gib/)).
 
-Other tiers in this GPT-OSS-120B discrete-GPU ladder: [16 GiB llama.cpp MoE-cache (this recipe)](.) · [24 GiB llama.cpp MoE-cache](../gpt-oss-120b-mxfp4-24gib/) (`30.1–32.4 tok/s`) · [80 GiB vLLM BF16 KV](../../vllm/gpt-oss-120b-mxfp4-80gib/).
+Other tiers in this GPT-OSS-120B discrete-GPU ladder: [8 GiB llama.cpp MoE-cache](../gpt-oss-120b-mxfp4-8gib/) (`4.94–5.10 tok/s`, `6.06 GiB`) · [16 GiB llama.cpp MoE-cache (this recipe)](.) · [24 GiB llama.cpp MoE-cache](../gpt-oss-120b-mxfp4-24gib/) (`29.2–32.4 tok/s`) · [80 GiB vLLM BF16 KV](../../vllm/gpt-oss-120b-mxfp4-80gib/).
 
 | | |
 |---|---|
@@ -53,7 +53,7 @@ Full `shardiolabs-bench 0.3.2` output: [bench/summary.md](bench/summary.md) · [
 
 ## Serving contract
 
-Checked 2026-12-24 through Keystone 0.6.0 with [verify_chat_contract.py](../../tools/chat-contract/) (**6/6 PASS**):
+Checked 2026-12-24 through Keystone 0.6.0 with [verify_chat_contract.py](../../tools/chat-contract/) (**6/6 contract checks PASS**, **2/4** optional replay probes):
 
 | Manifest | Thinking on | Thinking off (`reasoning_effort_low`) | Tool call | JSON schema | Prefix cache (cold → cached) | Retrieval | Raw |
 |---|---|---|---|---|---|---|---|

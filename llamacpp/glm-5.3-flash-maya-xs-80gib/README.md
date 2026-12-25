@@ -4,7 +4,7 @@ Measured through Keystone 0.6.0 on a single NVIDIA A100-SXM4-80GB (SM80 Ampere, 
 
 | | |
 |---|---|
-| Target hardware | Single 80 GiB discrete GPU (A100-80GB / H100-80GB / RTX PRO 6000 96GB) + 16 GiB host RAM |
+| Target hardware | Single 80 GiB discrete GPU (A100-80GB / H100-80GB / RTX PRO 6000 96GB) + 8 GiB host RAM |
 | Measured on | 1x NVIDIA A100-SXM4-80GB (SM80 Ampere, 80 GiB HBM2e), AMD EPYC 7742, x86_64 |
 | System | Ubuntu 24.04.5 LTS, NVIDIA driver 595.112.13, CUDA 13.2 |
 | Engine | Native `engine: llamacpp`, `llama.cpp 1.2.0-dev` (commit `d5805a3`, `-DGGML_CUDA=ON`) |
@@ -57,7 +57,7 @@ Full `shardiolabs-bench 0.3.2` output: [bench/summary.md](bench/summary.md) · [
 
 ## Serving contract
 
-Checked 2026-12-24 through Keystone 0.6.0 with [verify_chat_contract.py](../../tools/chat-contract/) (**6/6 PASS**):
+Checked 2026-12-24 through Keystone 0.6.0 with [verify_chat_contract.py](../../tools/chat-contract/) (**6/6 contract checks PASS**, **0/4** optional replay probes — `stop_clipping` returned empty reference content):
 
 | Manifest | Thinking on | Thinking off (`always_on`) | Tool call | JSON schema | Prefix cache (cold → cached) | Retrieval | Raw |
 |---|---|---|---|---|---|---|---|

@@ -14,7 +14,7 @@ Other small-card tiers using the same pinned QAT checkpoint: [16 GiB 1×32k](../
 | Context & KV | `1×32,768` tokens, `q8_0` KV cache, `--flash-attn on` |
 | MoE cache | `--cpu-moe --moe-cache-mib 4096 --moe-cache-cpu-share 0` (`resources: {gpu: 7GiB, ram: 20GiB}`) |
 | Keystone | `0.6.0`, `keystone start standalone` |
-| Measured | 2026-12-24 (`shardiolabs-bench 0.3.2` & `--replay-probes` contract); accuracy inherited from identical QAT `Q4_0` checkpoint |
+| Measured | 2026-12-24 (`shardiolabs-bench 0.3.2` & `--replay-probes` contract; benchmarked under alias `gemma4-26b-8gib-moecache`); accuracy inherited from identical QAT `Q4_0` checkpoint |
 
 ## Run it
 

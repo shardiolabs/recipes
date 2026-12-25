@@ -1,6 +1,6 @@
 # MiniMax-M3.1-Flash Maya-XS + DSpark on llama.cpp 1.2.0-dev, 80 GiB MoE-cache (2×64k)
 
-Measured through Keystone 0.6.0 on a single NVIDIA A100-SXM4-80GB (SM80 Ampere, 80 GiB HBM2e). Brings **428B-parameter MiniMax-M3.1-Flash** ([`peasantsmith/MiniMax-M3.1-Flash-Maya-GGUF`](https://huggingface.co/peasantsmith/MiniMax-M3.1-Flash-Maya-GGUF), `Maya-XS` `IQ1_S`, `86.60 GiB`) plus the `1.95 GiB` **DSpark `k=7`** speculative drafter ([`unsloth/MiniMax-M3.1-Flash-GGUF`](https://huggingface.co/unsloth/MiniMax-M3.1-Flash-GGUF)) to a **single 80 GiB discrete GPU** with **two 65,536-token `q8_0` KV slots** (`131,072` total context) using dynamic GPU MoE LRU caching (`--cpu-moe --moe-cache-mib 58000 --moe-cache-cpu-share 0`). Peaks at **79.1 GiB** VRAM (`80,991 MiB` post-benchmark `nvidia-smi` on 80 GiB HBM2e; reduce `--moe-cache-mib` to `54000` if extra VRAM headroom is needed), delivering **34.9–27.0 tok/s** across **`0.5k–60k`** (**37.8 tok/s** at `2k`, **32.6 tok/s** per-stream C1, **32.1 tok/s** C2 aggregate, DSpark **$\tau = 2.87$** — **~2× faster** and **2× longer context** than [1× GB10](../minimax-m3.1-flash-maya-xs-gb10/)) while passing **6/6 serving contract checks** (`99.70%` prefix cache, `18.44×` TTFT speedup, `56k` retrieval PASS).
+Measured through Keystone 0.6.0 on a single NVIDIA A100-SXM4-80GB (SM80 Ampere, 80 GiB HBM2e). Brings **428B-parameter MiniMax-M3.1-Flash** ([`peasantsmith/MiniMax-M3.1-Flash-Maya-GGUF`](https://huggingface.co/peasantsmith/MiniMax-M3.1-Flash-Maya-GGUF), `Maya-XS` `IQ1_S`, `86.60 GiB`) plus the `1.95 GiB` **DSpark `k=7`** speculative drafter ([`unsloth/MiniMax-M3.1-Flash-GGUF`](https://huggingface.co/unsloth/MiniMax-M3.1-Flash-GGUF)) to a **single 80 GiB discrete GPU** with **two 65,536-token `q8_0` KV slots** (`131,072` total context) using dynamic GPU MoE LRU caching (`--cpu-moe --moe-cache-mib 58000 --moe-cache-cpu-share 0`). Peaks at **79.1 GiB** VRAM (`80,991 MiB` post-benchmark `nvidia-smi` of `81,920 MiB` — uses the full 80 GiB card and exceeds an 8% managed reserve of `73.6 GiB`; lower `--moe-cache-mib` to `51500`–`54000` for tighter reserve headroom or target a 96 GiB card), delivering **34.9–27.0 tok/s** across **`0.5k–60k`** (**37.8 tok/s** at `2k`, **32.6 tok/s** per-stream C1, **32.1 tok/s** C2 aggregate, DSpark **$\tau = 2.87$** — **~2× faster** and **2× longer context** than [1× GB10](../minimax-m3.1-flash-maya-xs-gb10/)) while passing **6/6 serving contract checks** (`99.70%` prefix cache, `18.44×` TTFT speedup, `49.6k` retrieval PASS).
 
 | | |
 |---|---|
@@ -53,7 +53,7 @@ Full `shardiolabs-bench 0.3.2` output: [bench/summary.md](bench/summary.md) · [
 
 ## Serving contract
 
-Checked 2026-12-24 through Keystone 0.6.0 with [verify_chat_contract.py](../../tools/chat-contract/) (**6/6 PASS**):
+Checked 2026-12-24 through Keystone 0.6.0 with [verify_chat_contract.py](../../tools/chat-contract/) (**6/6 contract checks PASS**, **1/4** optional replay probes):
 
 | Manifest | Thinking on | Thinking off (`enable_thinking`) | Tool call | JSON schema | Prefix cache (cold → cached) | Retrieval | Raw |
 |---|---|---|---|---|---|---|---|

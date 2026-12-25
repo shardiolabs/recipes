@@ -2,7 +2,7 @@
 
 Measured through published Keystone `0.6.0` on a physical **12 GB NVIDIA GeForce RTX 3060** using stock `llama.cpp` `1.2.0-dev` (`d5805a3`) with dynamic GPU MoE LRU caching (`--cpu-moe --moe-cache-mib 7680 --moe-cache-cpu-share 0`).
 
-Upgrades the 12 GiB recipe from static layer offloading (`--n-cpu-moe 10`, `41.5–40.5 tok/s` context / `23.4 tok/s` C1 measured on an RTX 4090 Laptop under a 12 GiB cap) to dynamic MoE GPU caching: fits the untouched official Google QAT `Q4_0` checkpoint and a full `1×32,768` `q8_0` KV cache in **`10.1 GiB` peak VRAM** (`0.60 GiB` less than static), raising decode to **`66.2 / 68.4 / 65.1 / 59.2 / 52.4 tok/s`** across `0.5k–30k` context and **`55.3 tok/s` C1 aggregate (`58.9` per stream — `2.46×` faster)** on a real 12 GB consumer card with zero quantization loss.
+Upgrades the 12 GiB recipe from static layer offloading (`--n-cpu-moe 10`, `41.5–40.5 tok/s` context / `23.4 tok/s` C1 measured on an RTX 4090 Laptop under a 12 GiB cap) to dynamic MoE GPU caching: fits the untouched official Google QAT `Q4_0` checkpoint and a full `1×32,768` `q8_0` KV cache in **`10.1 GiB` peak VRAM** (`0.60 GiB` less than static), raising decode to **`66.2 / 68.4 / 65.1 / 59.2 / 52.4 tok/s`** across `0.5k–30k` context and **`55.3 tok/s` C1 aggregate (`58.9` per stream — `2.36×` higher aggregate vs. `23.4` static on RTX 4090 Laptop, `1.3–1.6×` context decode)** on a real 12 GB consumer card with zero quantization loss.
 
 Other small-card tiers using the same pinned QAT checkpoint: [16 GiB 1×32k](../gemma-4-26b-a4b-qat-16gib/) · [16 GiB 8×16k](../gemma-4-26b-a4b-qat-16gib-8x16k/) · [12 GiB 8×16k](../gemma-4-26b-a4b-qat-12gib-8x16k/) · [8 GiB 1×32k](../gemma-4-26b-a4b-qat-8gib/) · [8 GiB 8×16k](../gemma-4-26b-a4b-qat-8gib-8x16k/) · [side-by-side comparison](../../comparisons/gemma-4-26b-a4b-llamacpp-small-cards/).
 
@@ -14,7 +14,7 @@ Other small-card tiers using the same pinned QAT checkpoint: [16 GiB 1×32k](../
 | Context & KV | `1×32,768` tokens, `q8_0` KV cache, `--flash-attn on` |
 | MoE cache | `--cpu-moe --moe-cache-mib 7680 --moe-cache-cpu-share 0` (`resources: {gpu: 10.5GiB, ram: 20GiB}`) |
 | Keystone | `0.6.0`, `keystone start standalone` |
-| Measured | 2026-12-24 (`shardiolabs-bench 0.3.2` & `--replay-probes` contract); accuracy inherited from identical QAT `Q4_0` checkpoint |
+| Measured | 2026-12-24 (`shardiolabs-bench 0.3.2` & `--replay-probes` contract; benchmarked under alias `gemma4-26b-12gib-moecache`); accuracy inherited from identical QAT `Q4_0` checkpoint |
 
 ## Run it
 
@@ -40,7 +40,7 @@ All benchmarks use `temperature: 0` with `--reasoning off` (matching Gemma 4's s
 | Decode, `0.5k / 2k / 8k / 16k / 30k` prompt | **66.2 / 68.4 / 65.1 / 59.2 / 52.4** tokens/s *(vs. 41.5–40.5 static `--n-cpu-moe 10`)* |
 | Prompt processing, `0.5k / 2k / 8k / 16k / 30k` | 611 / 719 / 879 / 932 / 950 tokens/s |
 | TTFT, `0.5k / 2k / 8k / 16k / 30k` | 0.804 / 2.81 / 9.10 / 17.2 / 31.8 s |
-| Concurrency C1 (512 tok, 5 rounds) | **55.3** tok/s aggregate (**58.9** tok/s per stream — **`2.46×`** vs. `23.9` static; TTFT p50 `0.643 s`, p95 `0.743 s`) |
+| Concurrency C1 (512 tok, 5 rounds) | **55.3** tok/s aggregate (**58.9** tok/s per stream — **`2.46×`** vs. `23.4` static aggregate; TTFT p50 `0.643 s`, p95 `0.743 s`) |
 | Peak GPU VRAM (`nvidia-smi`) | **10.1 GiB** (`10,355 MiB`, `0.60 GiB` lower than static) |
 
 Full `shardiolabs-bench 0.3.2` output: [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).

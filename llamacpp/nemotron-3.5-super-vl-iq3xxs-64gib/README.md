@@ -1,8 +1,8 @@
-# Nemotron-3.5-Super-VL-120B-A12B UD-IQ3_XXS + LiLiCorr on llama.cpp 1.2.0-dev, 64–80 GiB All-GPU (4×128k)
+# Nemotron-3.5-Super-VL-120B-A12B UD-IQ3_XXS + LiLiCorr on llama.cpp 1.2.0-dev, 80 GiB All-GPU (4×128k)
 
 Measured through Keystone 0.6.0 on a single NVIDIA A100-SXM4-80GB (SM80 Ampere, 80 GiB HBM2e). Keeps all 120B parameters of [`unsloth/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-GGUF`](https://huggingface.co/unsloth/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-GGUF) (`UD-IQ3_XXS`, `55.66 GiB`), the `1.20 GiB` **LiLiCorr NVFP4** speculative drafter (`--spec-type draft-lilicorr --spec-draft-n-max 5`), and **four 131,072-token `q8_0` KV slots** (`524,288` total context tokens) **100% GPU-resident** at **63.6 GiB** peak VRAM (`65,109 MiB` post-benchmark `nvidia-smi`). Delivers **115–78.9 tok/s** single-stream decode across **`0.5k–110k`** context (**108 / 120 / 130 tok/s** aggregate across `1/2/4` streams, **54.7% acceptance**, **$\tau = 3.70$ tokens/verify**), passes **6/6 serving contract checks + 3/4 probes** (`99.76%` prefix cache, `21.26×` TTFT speedup, **101,741-token `96k` retrieval PASS**), and scores **242/250 (96.8%)** on GSM8K and **30/30 (100.0%)** on Tools-30.
 
-Other discrete-GPU tiers for Nemotron-3.5-Super-VL: [16 GiB `UD-IQ2_M` MoE-cache](../nemotron-3.5-super-vl-iq2m-16gib/) (`7.16–9.50 tok/s`, `14.0 GiB`) · [24 GiB `UD-IQ3_XXS` MoE-cache](../nemotron-3.5-super-vl-iq3xxs-24gib/) (`12.2–12.1 tok/s`, `18.4 GiB`) · [64–80 GiB All-GPU LiLiCorr (this recipe)](.) · [GB10 SGLang NVFP4](../../sglang/nemotron-3.5-super-vl-120b-a12b-mtp-gb10/).
+Other discrete-GPU tiers for Nemotron-3.5-Super-VL: [16 GiB `UD-IQ2_M` MoE-cache](../nemotron-3.5-super-vl-iq2m-16gib/) (`7.16–9.50 tok/s`, `14.0 GiB`) · [24 GiB `UD-IQ3_XXS` MoE-cache](../nemotron-3.5-super-vl-iq3xxs-24gib/) (`9.62–12.3 tok/s`, `18.4 GiB`) · [64–80 GiB All-GPU LiLiCorr (this recipe)](.) · [GB10 SGLang NVFP4](../../sglang/nemotron-3.5-super-vl-120b-a12b-mtp-gb10/).
 
 | | |
 |---|---|
