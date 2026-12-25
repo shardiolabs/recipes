@@ -73,7 +73,7 @@ Early turns establish `codename`, `owner_badge`, `build_sha`, and an initial `ca
 
 ### Important disclosures & reproducibility
 
-- **Contract arguments were not identical between Arm 3 and Arm 4:** Arm 3 ran `verify_chat_contract.py` with `target_prefix_tokens=8192`, `long_context_retrieval=28000`, and `--guided` omitted from `manifest.yaml`; Arm 4 ran with `target_prefix_tokens=4096`, `long_context_retrieval=10000`, and `--guided` enabled. The `6/6` vs `4/6` difference reflects those engine/contract configuration choices (specifically `--guided` for `json_schema` and `--reuse-prefix` vs `--bounded-kv` for `prefix_cache`), not a like-for-like contract win.
+- **Contract arguments were not identical in the initial Arm 3 vs. Arm 4 runs (re-run like-for-like below):** The initial Arm 3 run (`bench/arm3-merge-contract.json`) used `target_prefix_tokens=8192`, `long_context_retrieval=28000`, and omitted `--guided`. Section 4 below reports the like-for-like rerun (`bench/arm3-merge-guided-contract.json`) with `--guided` enabled and identical contract arguments (`target_prefix_tokens=4096`, `long_context_retrieval=10000`), where Arm 3 improves to **5/6 core** (`json_schema` passes; only `prefix_cache` remains `0%` because prefix caching is disabled under `--bounded-kv`).
 - **Disclosed failed isolation block in `bench/arm4-trackB-recall.json`:** The `isolation` section inside `bench/arm4-trackB-recall.json` (`isolation_tokens=8192`, `own_recalled: 0`, `passed: false`, empty SSE streams with `prompt_tokens: null`, `ttft_ms: null`, `recall_header: null`) recorded failed empty/error streams that the v1.0 harness silently marked `ok: true` (now fixed to raise in `recall_bench.py` v1.1). The fixed rerun at `isolation_tokens=16384` (which exceeds `budget_tokens: 12000` and triggers recall) is committed in `bench/arm4-trackB-isolation.json` (`4/4` pass, `0` leaks, `4.2–15.0 s` TTFT at `~14.36k` forwarded tokens, `X-Keystone-Recall: applied` on all 4 sessions). Note that `arm4-trackB-isolation.json` did not include a live negative control; negative-control cross-session/same-key isolation is verified by Keystone's unit and HTTP integration tests in [shardiolabs/keystone#530](https://github.com/shardiolabs/keystone/pull/530).
 - **Track B deployment configuration (reproducibility):** Arm 4 ran Keystone PR #530 (`feat/conversation-recall-adr0058`) with a `tessera-fullkv-16k` custom engine (`--slots 4 --guided --reuse-prefix --bounded-kv off`) and the following deployment YAML:
 
@@ -103,3 +103,51 @@ Early turns establish `codename`, `owner_badge`, `build_sha`, and an initial `ca
   2. When a huge recent turn forced shrinking the recent window, turns evicted from the recent window were not indexed before BM25 retrieval (fixed in `keystone-router/src/recall/mod.rs` with a unit test).
   3. Labeling the recall delimiter `"Untrusted"` caused Qwen4-35B-A3B to refuse repeating a user's own session token for safety reasons; changing the delimiter to factual historical framing resolved it (`4/4` pass on C4 isolation with `0` leaks).
 - **Engine error probe:** Tessera accepted `temperature: -5.0` as HTTP 200 in `prestream_error_survival` across both Arm 3 and Arm 4 (post-error health remained `pass`).
+
+---
+
+## 4. Follow-Up Qualification (2026-12-25 UTC)
+
+Measured on the same 1× GB10 host (with the same idle `26.5 GiB` resident llama.cpp workload) against Keystone's ADR 0058 follow-up build (`X-Keystone-Conversation`-only cross-request storage, streaming startup scan, drop-on-hit expiry, per-deployment load metrics).
+
+### 4a. Short-context parity (`recall: off` vs. `recall.mode: prompt`, `store: files`)
+
+Canonical `tools/chat-accuracy/eval_accuracy.py` (`--concurrency 4 --max-tokens 2048 --extra-body '{"chat_template_kwargs":{"enable_thinking":false}}'`) on the `4×16k` Full-KV `--guided --reuse-prefix` deployment:
+
+| Configuration | GSM8K-250 | Tools-30 | Truncated / Errors / Leaks | Evidence |
+|---|---:|---:|---|---|
+| `recall: off` (baseline) | **239/250 (95.6%)** | **30/30 (100.0%)** | `0 / 0 / 0` | [parity-recall-off/](bench/parity-recall-off/) |
+| `recall.mode: prompt`, `store: files` (`budget_tokens: 12000`) | **242/250 (96.8%)** | **30/30 (100.0%)** | `0 / 0 / 0` | [parity-recall-on/](bench/parity-recall-on/) |
+
+Zero short-context regression: the 3-question difference (`242` vs. `239` at `temperature: 0.0`, concurrency `4`) is within normal concurrent batch-scheduling variance; all prompts fit well under `budget_tokens: 12000`.
+
+### 4b. Live `store: files` restart durability, key revocation & stop-deployment purge
+
+Verified live through Keystone standalone (`bench/qual-files-restart.json`, `passed: true`):
+
+- **Pre-restart (Turn 1):** Overflowing request with `X-Keystone-Conversation: restart-qual-conv-1` returned `X-Keystone-Recall: applied`, recalled `PERSIST-RESTART-7749`, wrote `<sha256>.json` (`93,018 B`, mode `0600` in `0700` dir), and reported `"recall": {applied_total: 1, store_bytes: 85687}` on `GET /management/v1/metrics/load?deployment=<id>` while omitting `"recall"` on the `recall: off` deployment.
+- **Full Keystone process restart:** After stopping and restarting Keystone standalone (without administrative `stop deployment`), the file survived on disk, startup scan rebuilt `store_bytes: 85687` before any post-restart request, and Turn 2 — with **`PERSIST-RESTART-7749` completely omitted from the client request body** — hydrated from disk and returned `PERSIST-RESTART-7749` (`X-Keystone-Recall: applied`).
+- **Immediate purge on revocation & stop:** Creating a second inference key, writing a second scope file (`2` files on disk), and revoking that key via `POST /management/v1/inference/keys/{id}/revoke` immediately deleted only the revoked key's file (`1` file remaining, primary key preserved — recorded in `bench/qual-files-restart.json`). Subsequent `keystone stop deployment` also purged the remaining file (`0` files on disk; observed in the qualification shell script outside `qual-files-restart.json`).
+
+### 4c. Like-for-like contract comparison (`--guided` ON, identical flags)
+
+Re-running `verify_chat_contract.py` on Arm 3 with `--guided` enabled and identical flags to Arm 4 (`--prefix-cache-tokens 4096 --retrieval-tokens 10000`, [bench/arm3-merge-guided-contract.json](bench/arm3-merge-guided-contract.json); the Arm 4 row reuses [bench/arm4-trackB-contract.json](bench/arm4-trackB-contract.json) from the initial build):
+
+| Arm | Core checks | `json_schema` | `prefix_cache` (`4096`) | `long_context_retrieval` (`10000`) |
+|---|---|---|---|---|
+| Arm 3 (`--bounded-kv merge --guided`) | **5/6** | **PASS** | FAIL (`0%`, disabled under bounded-KV) | **PASS** (`10,346` tok, `4.07 s` TTFT) |
+| Arm 4 (`4×16k` Full-KV + ADR 0058) | **6/6** | **PASS** | **PASS** (`99.5%`, `8.7×` speedup) | **PASS** (`1,751` fwd tok) |
+
+### 4d. Non-lexical paraphrase recall (`non_lexical`, zero content-word overlap)
+
+Four interior facts whose questions use strictly disjoint content vocabulary (`>= 4`-char word overlap = `0` verified by unit test in `test_recall_bench.py`), embedded in structured log filler (`seed=42`):
+
+| Target / Real Input | Arm 1: Full-KV (`131k`) | Arm 3: Tessera Merge + Recall (`51.2 MiB` KV) | Arm 4: Keystone ADR 0058 Recall (`16k` Full-KV) |
+|---:|---|---|---|
+| `16384` (**~22.5–23.5k**) | **4/4** (`5.59 s`) | 0/4 (`9.44 s`) | 3/4 (`0.94 s`, fwd `2,890 tok`) |
+| `32768` (**~45.3–46.2k**) | **4/4** (`11.61 s`) | 0/4 (`18.62 s`) | 3/4 (`0.82 s`, fwd `2,867 tok`) |
+| **Total** | **8/8 (100.0%)** | **0/8 (0.0%)** | **6/8 (75.0%)** |
+
+Evidence: [arm1-fullkv-non-lexical.json](bench/arm1-fullkv-non-lexical.json), [arm3-merge-non-lexical.json](bench/arm3-merge-non-lexical.json), [arm4-trackB-non-lexical.json](bench/arm4-trackB-non-lexical.json).
+
+**Takeaway:** Exact Full-KV attention scores `8/8` (`100%`) regardless of vocabulary overlap. Tessera's bounded-KV Merge + default recall drops to `0/8` (`0%`) when lexical anchors are absent. Keystone's BM25 router recall still recovers `6/8` (`75%`) in structured-log filler at `~6–14×` lower TTFT vs. Full-KV (`5.9×` at 16k, `14.1×` at 32k; `10.0–22.7×` vs. Arm 3) — likely because the shared function word `the` appears in needles 1, 3, and 4 (and in none of the structured log lines) while needle 2 (`automated-systems-lead`) has zero token overlap and is missed at both lengths. This directly confirms why dense semantic retrieval or Full-KV remains necessary when lexical overlap vanishes.

@@ -219,6 +219,164 @@ def build_multi_needle_prompt(
     return messages, needles
 
 
+def build_non_lexical_prompt(
+    target_tokens: int,
+    seed: int = 42,
+) -> tuple[list[dict], list[dict]]:
+    """Build a 4-needle prompt where questions paraphrase planted facts with
+    disjoint content vocabulary (testing semantic vs. purely lexical recall)."""
+    rng = random.Random(seed ^ (target_tokens * 2246822519) ^ 0xBEEF)
+    filler_budget_tokens = max(256, target_tokens - 350)
+
+    c1 = f"TK-{rng.randint(1000, 9999)}-NW"
+    c2 = f"RC-{rng.randint(100, 999)}"
+    c3 = f"-{rng.randint(120, 195)} C"
+    c4 = f"ZRH-{rng.randint(1000, 9999)}"
+
+    templates = [
+        (
+            "seaside-depot-tank",
+            c1,
+            f"Incident memo: the coastal warehouse diesel generator runs on fuel tank serial {c1}.",
+            "What alphanumeric reservoir identifier belongs to the seaside depot backup power unit?",
+        ),
+        (
+            "automated-systems-lead",
+            c2,
+            f"Staffing bulletin: incoming chief robotics architect Dr. Miriam Castellano holds badge {c2}.",
+            "What employee number belongs to the newly hired head of automated systems?",
+        ),
+        (
+            "upper-level-cryo-threshold",
+            c3,
+            f"Facilities note: the third-floor cryo chiller alarm trips whenever coolant drops past {c3}.",
+            "At what freezing threshold does the upper-level refrigeration warning fire?",
+        ),
+        (
+            "swiss-custody-unlock",
+            c4,
+            f"Treasury update: the Zurich escrow vault requires dual-key confirmation string {c4}.",
+            "What two-party verification passcode unlocks the Swiss custody account?",
+        ),
+    ]
+
+    needles = []
+    band_width = 0.84 / len(templates)
+    for idx, (label, code, sentence, question) in enumerate(templates):
+        low = 0.08 + idx * band_width
+        high = low + band_width * 0.85
+        depth = round(rng.uniform(low, high), 4)
+        needles.append({
+            "index": idx,
+            "entity": label,
+            "code": code,
+            "target_depth": depth,
+            "sentence": sentence,
+            "question": question,
+        })
+
+    lines: list[str] = []
+    approx_tokens = 0
+    line_idx = 0
+    while approx_tokens < filler_budget_tokens:
+        line = generate_filler_line(rng, line_idx)
+        lines.append(line)
+        approx_tokens += estimate_tokens(line)
+        line_idx += 1
+
+    total_lines = len(lines)
+    placements = sorted(
+        [(max(1, min(total_lines - 1, int(n["target_depth"] * total_lines))), n) for n in needles],
+        key=lambda item: item[0],
+        reverse=True,
+    )
+    for pos, needle in placements:
+        lines.insert(pos, needle["sentence"])
+        needle["line_index"] = pos
+        needle["actual_depth"] = round(pos / max(1, len(lines)), 4)
+
+    body = "\n".join(lines)
+    ask_items = "\n".join(f"{i + 1}. {n['question']}" for i, n in enumerate(needles))
+    question_block = (
+        "Answer each question below strictly from the earlier notes. "
+        "Reply with four numbered lines containing only the exact value requested for each:\n"
+        f"{ask_items}"
+    )
+    messages = [
+        {
+            "role": "system",
+            "content": "You are a careful analyst. Answer strictly from the provided text without guessing.",
+        },
+        {
+            "role": "user",
+            "content": f"{body}\n\n{question_block}",
+        },
+    ]
+    return messages, needles
+
+
+def run_non_lexical(args, api_key: str | None, lengths: list[int]) -> list[dict]:
+    results = []
+    for target_len in lengths:
+        messages, needles = build_non_lexical_prompt(target_len, seed=args.seed)
+        payload = {
+            "model": args.model,
+            "messages": messages,
+            "temperature": 0.0,
+            "max_tokens": args.max_tokens,
+        }
+        apply_thinking_mode(payload, args.thinking_off_mode)
+        mem_before = sample_memory(args.memory_cmd)
+        entry = {
+            "suite": "non_lexical",
+            "target_tokens": target_len,
+            "memory_before": mem_before,
+        }
+        try:
+            resp = post_chat_stream(args.base_url, api_key, payload, timeout=args.timeout)
+            score = score_multi_needle(resp["content"], needles)
+            entry.update({
+                "ok": True,
+                "prompt_tokens": resp["prompt_tokens"],
+                "completion_tokens": resp["completion_tokens"],
+                "cached_tokens": resp["cached_tokens"],
+                "ttft_ms": resp["ttft_ms"],
+                "total_ms": resp["total_ms"],
+                "prefill_tok_s": resp["prefill_tok_s"],
+                "decode_tok_s": resp["decode_tok_s"],
+                "finish_reason": resp["finish_reason"],
+                "recall_header": resp["recall_header"],
+                "score": score,
+                "response_text": resp["content"],
+                "response_preview": resp["content"][:400],
+            })
+        except Exception as exc:
+            err_body = None
+            status = None
+            if isinstance(exc, urllib.error.HTTPError):
+                status = exc.code
+                try:
+                    err_body = exc.read().decode("utf-8", errors="replace")[:500]
+                except Exception:
+                    pass
+            entry.update({
+                "ok": False,
+                "http_status": status,
+                "error": f"{type(exc).__name__}: {exc}",
+                "error_body": err_body,
+            })
+        entry["memory_after"] = sample_memory(args.memory_cmd)
+        results.append(entry)
+        status_str = (
+            f"{entry['score']['matched']}/{entry['score']['total']} "
+            f"(prompt={entry['prompt_tokens']} ttft={entry['ttft_ms']}ms)"
+            if entry["ok"]
+            else f"ERROR: {entry['error']}"
+        )
+        print(f"[non_lexical {target_len}] {status_str}", file=sys.stderr, flush=True)
+    return results
+
+
 def build_multi_turn_messages(
     target_tokens: int,
     seed: int = 42,
@@ -745,7 +903,7 @@ def main(argv: list[str] | None = None) -> int:
     suites = [s.strip() for s in args.suites.split(",") if s.strip()]
 
     report = {
-        "harness_version": "1.1",
+        "harness_version": "1.2",
         "label": args.label,
         "model": args.model,
         "base_url": args.base_url,
@@ -766,6 +924,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if "multi_needle" in suites:
         report["results"]["multi_needle"] = run_multi_needle(args, api_key, lengths)
+    if "non_lexical" in suites:
+        report["results"]["non_lexical"] = run_non_lexical(args, api_key, lengths)
     if "multi_turn" in suites:
         report["results"]["multi_turn"] = run_multi_turn(args, api_key, lengths)
     if "isolation" in suites:

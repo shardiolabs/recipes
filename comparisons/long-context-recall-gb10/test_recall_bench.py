@@ -2,6 +2,7 @@
 """Unit tests for recall_bench.py (deterministic generation, SSE errors, and scoring)."""
 
 import io
+import re
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -112,6 +113,20 @@ class TestRecallBench(unittest.TestCase):
         with mock.patch("urllib.request.urlopen", return_value=err_resp):
             with self.assertRaises(RuntimeError):
                 rb.post_chat_stream("http://127.0.0.1:8080", None, {"model": "m", "messages": []})
+
+    def test_non_lexical_prompt_has_disjoint_content_words(self):
+        msgs, needles = rb.build_non_lexical_prompt(8192, seed=42)
+        self.assertEqual(len(needles), 4)
+        for n in needles:
+            s_words = set(re.findall(r"[a-z0-9]{4,}", n["sentence"].lower()))
+            q_words = set(re.findall(r"[a-z0-9]{4,}", n["question"].lower()))
+            # Strictly zero >= 4-char alphanumeric token overlap (splitting hyphens too).
+            self.assertEqual(
+                s_words & q_words,
+                set(),
+                f"unexpected lexical overlap for {n['entity']}: {s_words & q_words}",
+            )
+            self.assertIn(n["code"], msgs[1]["content"])
 
 
 if __name__ == "__main__":
