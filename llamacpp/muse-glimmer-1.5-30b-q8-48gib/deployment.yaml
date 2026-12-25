@@ -3,18 +3,19 @@
 # OpenEvals Local LLM Leaderboard #6 (74.95 index: 69.2 DeepSWE / 80.7 Terminal-Bench 2.1) — the
 # highest-scoring <=48 GiB all-GPU checkpoint on the leaderboard (+3.0 pts over NVFP4 vLLM).
 # Full Q8_0 weights (27.58 GiB) + Q8_0 vision projector (1.91 GiB) + GPU-resident DFlash-2 +
-# 4x64k (262,144 total) Q8_0 KV run in 33.70 GiB idle / 33.73 GiB peak VRAM, fitting 48 GiB cards
+# 4x64k (262,144 total) Q8_0 KV run in 33.73 GiB sampled peak VRAM, fitting 48 GiB cards
 # with >10 GiB headroom.
 #
 # Measured through published Keystone 0.6.0 on 1x NVIDIA RTX PRO 6000 Blackwell Workstation Edition
 # (2026-12-25, llama.cpp 1.2.0-dev+237d044, CUDA 12.8 SM120a, projected 48 GiB fit):
-#   - 33.70 GiB idle / 33.73 GiB peak VRAM (34,504 MiB idle)
+#   - 33.73 GiB sampled peak VRAM (34,542 MiB; text benchmarks with mmproj loaded)
 #   - Context sweep (0.5k / 2k / 8k / 16k / 30k / 60k): 1,005 / 988 / 673 / 596 / 576 / 559 tok/s (16.1 s 60k TTFT)
 #   - Workloads (prompts-workloads.json): 125 C1 / 154 C2 / 219 C3 / 209 C4 median (up to 262.1 C3 peak)
 #   - Code Edits (prompts-code-edits.json): 607.1 tok/s median (157.2-769.6 peak)
 #   - Accuracy: GSM8K-250 242/250 (96.8%, 4 trunc, 0 err), Tools-30 30/30 (100%, 0 markup leaks)
-#   - Contract: 4/6 core (thinking_on, tool_call, json_schema, 12k retrieval PASS; prefix_cache 99.73% hit /
-#     7.76x TTFT speedup) + 5/5 tool probes PASS
+#   - Contract: 4/6 core (thinking_on, tool_call, json_schema, 12k retrieval PASS; thinking_off and
+#     prefix_cache FAIL under --thinking-off-mode enable_thinking, with prefix_cache recording 99.73% hit /
+#     7.76x TTFT speedup before hitting the 128-tok cap in <thought>) + 5/9 probes (5/5 tool probes PASS)
 #
 # Prerequisites:
 #   1. Download the pinned DFlash-2 GGUF drafter:

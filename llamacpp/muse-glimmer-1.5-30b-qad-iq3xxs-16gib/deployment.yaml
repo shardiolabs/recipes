@@ -1,19 +1,20 @@
 # Muse-Glimmer-1.5-30B Magnitude QAD IQ3_XXS + DFlash-2 + Chained N-Gram on llama.cpp (16 GiB GPU, All-GPU)
 #
 # OpenEvals Local LLM Leaderboard #14 (69.30 index: 62.5 DeepSWE / 76.1 Terminal-Bench 2.1).
-# All 52 layers + GPU-resident DFlash-2 + 4x32k (131,072 total) Q8_0 KV run in 14.22 GiB idle /
-# 14.23 GiB peak VRAM (zero CPU offload), fitting inside Keystone's default 14.72 GiB 16 GiB budget
+# All 52 layers + GPU-resident DFlash-2 + 4x32k (131,072 total) Q8_0 KV run in 14.19-14.23 GiB
+# sampled VRAM (zero CPU offload), fitting inside Keystone's default 14.72 GiB 16 GiB budget
 # with 2x the concurrency of GSQ-RCO IQ3_S.
 #
 # Measured through published Keystone 0.6.0 on 1x NVIDIA RTX PRO 6000 Blackwell Workstation Edition
 # (2026-12-25, llama.cpp 1.2.0-dev+237d044, CUDA 12.8 SM120a, projected 16 GiB fit):
-#   - 14.22 GiB idle / 14.23 GiB peak VRAM (14,568 MiB peak)
+#   - 14.19-14.23 GiB sampled VRAM (14,532-14,568 MiB)
 #   - Context sweep (0.5k / 2k / 8k / 16k / 30k): 1,122 / 1,108 / 772 / 693 / 606 tok/s (7.43 s 30k TTFT)
 #   - Workloads (prompts-workloads.json): 168 C1 / 183 C2 / 246 C3 / 241 C4 median (up to 393.2 C4 peak)
 #   - Code Edits (prompts-code-edits.json): 856.1 tok/s median (650.8-931.5 peak)
 #   - Accuracy: GSM8K-250 241/250 (96.4%, 3 trunc, 0 err), Tools-30 30/30 (100%, 0 markup leaks)
-#   - Contract: 4/6 core (thinking_on, tool_call, json_schema, 12k retrieval PASS; prefix_cache 99.73% hit /
-#     9.08x TTFT speedup) + 5/5 tool probes PASS
+#   - Contract: 4/6 core (thinking_on, tool_call, json_schema, 12k retrieval PASS; thinking_off and
+#     prefix_cache FAIL under --thinking-off-mode enable_thinking, with prefix_cache recording 99.73% hit /
+#     9.08x TTFT speedup before hitting the 128-tok cap in <thought>) + 5/9 probes (5/5 tool probes PASS)
 #
 # Prerequisites:
 #   1. Download the pinned DFlash-2 GGUF drafter:
