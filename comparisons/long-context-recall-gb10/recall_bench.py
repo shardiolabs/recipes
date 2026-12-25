@@ -113,9 +113,11 @@ def sample_memory(memory_cmd: str | None) -> str | None:
 
 
 def estimate_tokens(text: str) -> int:
-    # Calibrated against observed Qwen4 tokenization on this structured log
-    # filler (~2.7 chars/token).
-    return max(1, int(len(text) / 2.7))
+    # Kept at 3.8 chars/token so `--lengths` and `--seed` reproduce the
+    # committed bench/*.json prompts verbatim. On Qwen4, the structured log
+    # filler tokenizes denser (~2.7 chars/token), so actual prompt tokens are
+    # ~1.4x `target_tokens` (e.g. target 16384 -> ~22.8k real tokens).
+    return max(1, int(len(text) / 3.8))
 
 
 def generate_filler_line(rng: random.Random, line_idx: int) -> str:

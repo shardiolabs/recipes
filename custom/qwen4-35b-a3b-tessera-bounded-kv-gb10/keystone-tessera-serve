@@ -7,7 +7,11 @@ set -euo pipefail
 TESSERA_BIN="${TESSERA_BIN:?TESSERA_BIN must point to the tessera-serve executable}"
 : "${TESSERA_API_KEY:?TESSERA_API_KEY must be set}"
 
-RUNTIME_BASE="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}"
+if [ -n "${XDG_RUNTIME_DIR:-}" ] && [ -d "$XDG_RUNTIME_DIR" ]; then
+  RUNTIME_BASE="$XDG_RUNTIME_DIR"
+else
+  RUNTIME_BASE="${TMPDIR:-/tmp}"
+fi
 
 # Prune stale key directories left behind by dead wrapper/engine processes.
 for old_dir in "$RUNTIME_BASE"/tessera-key.*; do

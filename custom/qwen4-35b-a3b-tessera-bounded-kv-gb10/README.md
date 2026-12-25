@@ -13,11 +13,11 @@ Measured on `2026-12-25 UTC` (`2026-12-24` local) on an ARM64 DGX Spark GB10 (12
 | Metric | Value | Notes |
 |---|---|---|
 | Global KV cache frame | **51.2 MiB** | `Merge c_max=2624 (S=64 P=0 M=1024 W=512 H=1024, bias=1, pool=sysmem)` + QSA dense-frame override (`2048 -> 2624`) |
-| Peak memory (`22k -> 251k` tokens) | **18.33 GiB GPU / 19.59 GiB RSS** | Completely flat across `22k -> 251k` real tokens (`18,763–18,771 MiB` GPU, `20,057 MiB` RSS in `arm3-merge-recall.json`) |
+| Peak memory (`22k -> 251k` tokens) | **18.33 GiB GPU / 19.59 GiB RSS** | Completely flat across `22k -> 251k` real tokens (`18,757–18,771 MiB` GPU, `20,057 MiB` RSS in `arm3-merge-recall.json`) |
 | Prefill throughput (`24k -> 251k`) | **2,396–2,475 tok/s** | Constant across length (`104.7 s` TTFT at `250.8k` real tokens; includes `~0.9k` injected recall tokens) |
 | Loopback & auth | **Operator-verified** | Verified outside `bench/` via `ss -ltnp` (`127.0.0.1:<leased_port>`) and `/proc/<pid>/cmdline` (zero key exposed; passed via `0600` `--api-key-file`) |
 | Chat contract (`verify_chat_contract.py`) | **4/6 core + 1/2 probes** | Passed: `thinking_on`, `thinking_off`, `tool_call`, `long_context_retrieval` (`28.3k`), `stop_clipping`. Failed: `json_schema` (`--guided` omitted in `manifest.yaml`; add `--guided` to enable), `prefix_cache` (`0%` at `8192`-token prefix; disabled under `--bounded-kv`), `prestream_error_survival` (accepts `temperature: -5.0` as HTTP 200) |
-| Multi-turn recall (`22k -> 235k` tokens) | **23/24 substring hits** (`0` stale ports) | `4/4` at `22k`, `43k`, `118k`, `171k`, `235k`; `3/4` at `86k`. **Caveat:** the `235k` turn looped on self-corrections, emitted a wrong `build_sha` (`941240d`), and hit `finish_reason: "length"` (256 tokens); the `118k` turn also self-corrected (`ENG-8945` -> `ENG-8295`) |
+| Multi-turn recall (`22k -> 235k` tokens) | **23/24 substring hits** (`0` stale in `22k–171k`) | `4/4` at `22k`, `43k`, `118k`, `171k`, `235k`; `3/4` at `86k`. **Caveat:** the `235k` turn looped on self-corrections, emitted a wrong `build_sha` (`941240d`), and hit `finish_reason: "length"` (256 tokens; strict stale check beyond the 400-char preview is not verifiable from that JSON); the `118k` turn also self-corrected (`ENG-8945` -> `ENG-8295`) |
 | Multi-needle interior NIAH (4 needles, `24k -> 251k`) | **6/24 (25.0%)** | `1/4` @ `24k`, `1/4` @ `46k`, `0/4` @ `92k`, `0/4` @ `126k`, `2/4` @ `183k`, `2/4` @ `251k` — see [comparison](../../comparisons/long-context-recall-gb10/) for why Keystone's opt-in router recall (Keystone PR #530 / ADR 0058, `budget_tokens: 12000`) scored **24/24 (100%)** on this lexical-anchor benchmark |
 
 ## Prerequisites
