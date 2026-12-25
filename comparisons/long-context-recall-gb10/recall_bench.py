@@ -113,8 +113,9 @@ def sample_memory(memory_cmd: str | None) -> str | None:
 
 
 def estimate_tokens(text: str) -> int:
-    # Conservative Qwen-like BPE approximation (~3.8 chars/token for English logs).
-    return max(1, int(len(text) / 3.8))
+    # Calibrated against observed Qwen4 tokenization on this structured log
+    # filler (~2.7 chars/token).
+    return max(1, int(len(text) / 2.7))
 
 
 def generate_filler_line(rng: random.Random, line_idx: int) -> str:
@@ -374,6 +375,8 @@ def post_chat_stream(
             if chunk_str == "[DONE]":
                 break
             chunk = json.loads(chunk_str)
+            if isinstance(chunk, dict) and chunk.get("error"):
+                raise RuntimeError(f"SSE error chunk: {chunk['error']}")
             chunks += 1
             if chunk.get("usage"):
                 usage = chunk["usage"]
@@ -395,6 +398,8 @@ def post_chat_stream(
     total_s = time.perf_counter() - t0
     content = "".join(content_parts)
     reasoning = "".join(reasoning_parts)
+    if not content and not reasoning and usage is None and finish_reason is None:
+        raise RuntimeError("empty SSE stream (no content, no usage, no finish_reason)")
     prompt_tokens = (usage or {}).get("prompt_tokens")
     completion_tokens = (usage or {}).get("completion_tokens")
     cached_tokens = ((usage or {}).get("prompt_tokens_details") or {}).get("cached_tokens")
@@ -447,21 +452,29 @@ def score_multi_needle(content: str, needles: list[dict]) -> dict:
     }
 
 
-def score_multi_turn(content: str, expected: dict) -> dict:
+def _has_exact_token(text: str, token: str) -> bool:
+    return re.search(rf"(?<![A-Za-z0-9_-]){re.escape(token)}(?![A-Za-z0-9_-])", text) is not None
+
+
+def score_multi_turn(
+    content: str, expected: dict, finish_reason: str | None = None
+) -> dict:
     checks = {
-        "codename": expected["codename"] in content,
-        "owner_badge": expected["owner_badge"] in content,
-        "build_sha": expected["build_sha"] in content,
-        "current_canary_port": expected["current_canary_port"] in content,
+        "codename": _has_exact_token(content, expected["codename"]),
+        "owner_badge": _has_exact_token(content, expected["owner_badge"]),
+        "build_sha": _has_exact_token(content, expected["build_sha"]),
+        "current_canary_port": _has_exact_token(content, expected["current_canary_port"]),
     }
-    stale_returned = expected["stale_canary_port"] in content and not checks["current_canary_port"]
+    stale_returned = _has_exact_token(content, expected["stale_canary_port"])
+    truncated = finish_reason is not None and finish_reason != "stop"
     matched = sum(1 for ok in checks.values() if ok)
     return {
         "matched": matched,
         "total": len(checks),
         "accuracy": round(matched / len(checks), 4),
-        "all_passed": matched == len(checks) and not stale_returned,
+        "all_passed": matched == len(checks) and not stale_returned and not truncated,
         "stale_port_returned": stale_returned,
+        "truncated": truncated,
         "details": checks,
     }
 
@@ -498,6 +511,7 @@ def run_multi_needle(args, api_key: str | None, lengths: list[int]) -> list[dict
                 "finish_reason": resp["finish_reason"],
                 "recall_header": resp["recall_header"],
                 "score": score,
+                "response_text": resp["content"],
                 "response_preview": resp["content"][:400],
             })
         except Exception as exc:
@@ -547,7 +561,7 @@ def run_multi_turn(args, api_key: str | None, lengths: list[int]) -> list[dict]:
         }
         try:
             resp = post_chat_stream(args.base_url, api_key, payload, timeout=args.timeout)
-            score = score_multi_turn(resp["content"], expected)
+            score = score_multi_turn(resp["content"], expected, finish_reason=resp["finish_reason"])
             entry.update({
                 "ok": True,
                 "prompt_tokens": resp["prompt_tokens"],
@@ -560,6 +574,7 @@ def run_multi_turn(args, api_key: str | None, lengths: list[int]) -> list[dict]:
                 "finish_reason": resp["finish_reason"],
                 "recall_header": resp["recall_header"],
                 "score": score,
+                "response_text": resp["content"],
                 "response_preview": resp["content"][:400],
             })
         except Exception as exc:
@@ -700,7 +715,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--api-key-file", default=None)
     p.add_argument("--no-auth", action="store_true")
     p.add_argument("--model", required=True)
-    p.add_argument("--lengths", default="16384,32768,65536,131072")
+    p.add_argument("--lengths", default="16384,32768,65536,90000")
     p.add_argument("--suites", default="multi_needle,multi_turn")
     p.add_argument("--needles", type=int, default=4)
     p.add_argument("--max-tokens", type=int, default=256)
@@ -728,12 +743,20 @@ def main(argv: list[str] | None = None) -> int:
     suites = [s.strip() for s in args.suites.split(",") if s.strip()]
 
     report = {
+        "harness_version": "1.1",
         "label": args.label,
         "model": args.model,
         "base_url": args.base_url,
         "seed": args.seed,
         "lengths": lengths,
         "suites": suites,
+        "needles": args.needles,
+        "max_tokens": args.max_tokens,
+        "concurrency": args.concurrency,
+        "isolation_tokens": args.isolation_tokens,
+        "send_cache_salt": args.send_cache_salt,
+        "send_conversation_header": args.send_conversation_header,
+        "memory_cmd": args.memory_cmd,
         "thinking_off_mode": args.thinking_off_mode,
         "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "results": {},

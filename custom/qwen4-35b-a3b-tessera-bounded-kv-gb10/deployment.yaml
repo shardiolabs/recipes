@@ -1,10 +1,22 @@
 # Qwen4-35B-A3B EXLR8 v2 (k4-small) on Tessera (9c903dd) with --bounded-kv merge + --recall-store memory,
 # 1x NVIDIA DGX Spark GB10 (128 GB unified memory), single slot (C1), up to 262k context.
 #
-# Measured through Keystone 0.6.0 on 2026-12-24:
-#   - 18.24 GiB GPU / 18.97 GiB RSS (51.2 MiB global KV frame; flat up to 250.8k real tokens)
-#   - Multi-turn variable-tracking recall (22k -> 235k tokens): 23/24 (95.8%), 0 stale updates
-#   - Multi-needle interior NIAH (4 needles, 24k -> 251k tokens): 0/4 - 2/4 (see comparison README)
+# Measured through Keystone 0.6.0 on 2026-12-25 UTC (2026-12-24 local):
+#   - 18.33 GiB GPU (18,771 MiB) / 19.59 GiB RSS (20,057 MiB) — 51.2 MiB global KV frame;
+#     flat across 22k -> 250.8k real tokens (see comparisons/long-context-recall-gb10/bench/arm3-merge-recall.json)
+#   - Multi-turn variable-tracking recall (22k -> 235k tokens): 23/24 substring hits (0 stale ports),
+#     with the 235k turn looping into finish_reason="length" with a wrong build_sha self-correction
+#   - Multi-needle interior NIAH (4 needles, 24k -> 251k tokens): 6/24 (0/4 - 2/4; see comparison README)
+#
+# Model pinning note:
+#   The upstream HF repo (kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4) bundles multiple quantization
+#   manifests (k2/k3/k4). Using a local model directory lets operators download only the ~29 GB
+#   `k4-small` manifest subset at pinned revision 1db144d0748bc8a427abed487f0b56e9d0081715 (see README.md).
+#
+# Resource sizing:
+#   `gpu: 22GiB` reserves headroom above the measured 18.33 GiB GPU process peak; `ram: 8GiB` covers
+#   host PLE buffers and Tessera's in-memory recall store. `initialize: 600s` covers cold SM121 JIT
+#   compilation (~166 s) plus 29 GB checkpoint load.
 #
 # Prerequisites (see README.md):
 #   1. Build tessera-serve at commit 9c903dded972b8a03fbeb6649f80803c1c56ffc7 with --features cuda,guided.
@@ -24,6 +36,6 @@ model: Qwen4-35B-A3B-exlr8-k4-small
 residency: restart_only
 devices: [{id: gpu0}]
 resources: {gpu: 22GiB, ram: 8GiB}
-timeouts: {initialize: 5m}
+timeouts: {initialize: 600s}
 engine_config:
   context_length: 262144
