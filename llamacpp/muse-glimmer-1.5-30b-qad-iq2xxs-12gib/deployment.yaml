@@ -1,0 +1,73 @@
+# Muse-Glimmer-1.5-30B Magnitude QAD IQ2_XXS + DFlash-2 + Chained N-Gram on llama.cpp (12 GiB GPU, All-GPU)
+#
+# OpenEvals Local LLM Leaderboard #21 (62.75 index: 56.2 DeepSWE / 69.3 Terminal-Bench 2.1).
+# All 52 layers + GPU-resident DFlash-2 + 2x32k Q8_0 KV run in 11.08 GiB idle / 11.12 GiB peak VRAM
+# (zero CPU layer offload), delivering 2x the concurrency of GSQ-RCO IQ2_XS in less VRAM.
+#
+# Measured through published Keystone 0.6.0 on 1x NVIDIA RTX PRO 6000 Blackwell Workstation Edition
+# (2026-12-25, llama.cpp 1.2.0-dev+237d044, CUDA 12.8 SM120a, projected 12 GiB fit):
+#   - 11.08 GiB idle / 11.12 GiB peak VRAM (11,350 / 11,388 MiB), ~8 s warm start
+#   - Context sweep (0.5k / 2k / 8k / 16k / 30k): 1,208 / 1,185 / 839 / 847 / 741 tok/s (7.06 s 30k TTFT)
+#   - Workloads (prompts-workloads.json): 175 tok/s C1 median (167-224) / 213 tok/s C2 agg median (198-249)
+#   - Code Edits (prompts-code-edits.json): 874.7 tok/s median (198.7-977.8 peak)
+#   - Accuracy: GSM8K-250 241/250 (96.4%, 3 trunc, 0 err), Tools-30 30/30 (100%, 0 markup leaks)
+#   - Contract: 4/6 core (thinking_on, tool_call, json_schema, 12k retrieval PASS; thinking_off answered 399
+#     under default enable_thinking mode; prefix_cache 99.73% hit / 6.82x TTFT speedup) + 5/5 tool probes PASS
+#
+# Note on 12 GiB Keystone reserve:
+#   Keystone's default 8% GPU free_reserve leaves 11.04 GiB on a 12 GiB card, 80 MiB below this recipe's
+#   11.12 GiB peak at 2x32k. On a 12 GiB host, either lower host `free_reserve` to 5% (11.40 GiB managed)
+#   or reduce `max_concurrent_requests` to 1 (1x32k fits below 10.5 GiB).
+#
+# Prerequisites:
+#   1. Download the pinned DFlash-2 GGUF drafter:
+#        hf download meta-models/Muse-Glimmer-1.5-30B-GGUF dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf \
+#          --revision 916bf4e6737f6e99751310a7d4c569f21da516aa --local-dir /home/me/drafters
+#   2. Register llama-server (1.2.0-dev+237d044 or newer):
+#        keystone engine add /path/to/llama-server --name llamacpp \
+#          --approve-option=--spec-draft-model --approve-path /home/me/drafters
+#   3. Deploy (replace /home/me/drafters below with your local drafter path):
+#        keystone deploy model --file llamacpp/muse-glimmer-1.5-30b-qad-iq2xxs-12gib/deployment.yaml --activate --wait
+schema_version: 1
+kind: deployment
+name: muse-glimmer-15-30b-qad-iq2xxs-12gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: magnitudedev/Muse-Glimmer-1.5-30B-GGUF
+    revision: a0b873f58bfa56735dbf948ca50f84178e1c7754
+    files:
+      - IQ2_XXS/Muse-Glimmer-1.5-30B-IQ2_XXS.gguf
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 11520MiB, ram: 8GiB}
+timeouts: {initialize: 600s}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 2
+  kv_cache_dtype: q8_0
+  llamacpp:
+    gguf_file: IQ2_XXS/Muse-Glimmer-1.5-30B-IQ2_XXS.gguf
+    n_gpu_layers: 999
+  accept_extra_args: true
+  extra_args:
+    - --spec-type
+    - ngram-mod,draft-dflash
+    - --spec-draft-model
+    - /home/me/drafters/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf
+    - --spec-draft-n-max
+    - "15"
+    - --spec-draft-ngl
+    - "999"
+    - --spec-ngram-mod-n-match
+    - "12"
+    - --spec-ngram-mod-n-min
+    - "16"
+    - --spec-ngram-mod-n-max
+    - "64"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto

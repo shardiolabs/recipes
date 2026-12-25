@@ -1,0 +1,72 @@
+# Muse-Glimmer-1.5-30B Unsloth Q8_0 + Vision + DFlash-2 + Chained N-Gram on llama.cpp (48 GiB GPU, All-GPU)
+#
+# OpenEvals Local LLM Leaderboard #6 (74.95 index: 69.2 DeepSWE / 80.7 Terminal-Bench 2.1) — the
+# highest-scoring <=48 GiB all-GPU checkpoint on the leaderboard (+3.0 pts over NVFP4 vLLM).
+# Full Q8_0 weights (27.58 GiB) + Q8_0 vision projector (1.91 GiB) + GPU-resident DFlash-2 +
+# 4x64k (262,144 total) Q8_0 KV run in 33.70 GiB idle / 33.73 GiB peak VRAM, fitting 48 GiB cards
+# with >10 GiB headroom.
+#
+# Measured through published Keystone 0.6.0 on 1x NVIDIA RTX PRO 6000 Blackwell Workstation Edition
+# (2026-12-25, llama.cpp 1.2.0-dev+237d044, CUDA 12.8 SM120a, projected 48 GiB fit):
+#   - 33.70 GiB idle / 33.73 GiB peak VRAM (34,504 MiB idle)
+#   - Context sweep (0.5k / 2k / 8k / 16k / 30k / 60k): 1,005 / 988 / 673 / 596 / 576 / 559 tok/s (16.1 s 60k TTFT)
+#   - Workloads (prompts-workloads.json): 125 C1 / 154 C2 / 219 C3 / 209 C4 median (up to 262.1 C3 peak)
+#   - Code Edits (prompts-code-edits.json): 607.1 tok/s median (157.2-769.6 peak)
+#   - Accuracy: GSM8K-250 242/250 (96.8%, 4 trunc, 0 err), Tools-30 30/30 (100%, 0 markup leaks)
+#   - Contract: 4/6 core (thinking_on, tool_call, json_schema, 12k retrieval PASS; prefix_cache 99.73% hit /
+#     7.76x TTFT speedup) + 5/5 tool probes PASS
+#
+# Prerequisites:
+#   1. Download the pinned DFlash-2 GGUF drafter:
+#        hf download unsloth/Muse-Glimmer-1.5-30B-GGUF dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf \
+#          --revision 3fd47b689ebdc2e160b537717cae869a85e1811a --local-dir /home/me/drafters
+#   2. Register llama-server (1.2.0-dev+237d044 or newer):
+#        keystone engine add /path/to/llama-server --name llamacpp \
+#          --approve-option=--spec-draft-model --approve-path /home/me/drafters
+#   3. Deploy (replace /home/me/drafters below with your local drafter path):
+#        keystone deploy model --file llamacpp/muse-glimmer-1.5-30b-q8-48gib/deployment.yaml --activate --wait
+schema_version: 1
+kind: deployment
+name: muse-glimmer-15-30b-q8-48gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: unsloth/Muse-Glimmer-1.5-30B-GGUF
+    revision: 3fd47b689ebdc2e160b537717cae869a85e1811a
+    files:
+      - Muse-Glimmer-1.5-30B-Q8_0.gguf
+      - mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 36GiB, ram: 12GiB}
+timeouts: {initialize: 600s}
+engine_config:
+  context_length: 65536
+  max_concurrent_requests: 4
+  kv_cache_dtype: q8_0
+  llamacpp:
+    gguf_file: Muse-Glimmer-1.5-30B-Q8_0.gguf
+    mmproj_file: mmproj-Muse-Glimmer-1.5-30B-Q8_0.gguf
+    n_gpu_layers: 999
+  accept_extra_args: true
+  extra_args:
+    - --spec-type
+    - ngram-mod,draft-dflash
+    - --spec-draft-model
+    - /home/me/drafters/dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf
+    - --spec-draft-n-max
+    - "15"
+    - --spec-draft-ngl
+    - "999"
+    - --spec-ngram-mod-n-match
+    - "12"
+    - --spec-ngram-mod-n-min
+    - "16"
+    - --spec-ngram-mod-n-max
+    - "64"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto
