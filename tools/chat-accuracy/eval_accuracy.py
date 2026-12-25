@@ -14,6 +14,7 @@ import hashlib
 import json
 import os
 import re
+import statistics
 import sys
 import time
 import urllib.error
@@ -24,6 +25,8 @@ HERE = Path(__file__).resolve().parent
 ASSETS = HERE / "assets"
 GSM8K_SHA256 = "687da67051177239f32b9e9fe602a753edd241824a627d59008c879b7e0bed80"
 TOOLS_SHA256 = "f28cb41662cc3b68be694b61afcdd28ac4acf23cf3df988ad562311fdf1d8bfd"
+MMLU_PRO_SHA256 = "ef4645c2d2b9fa68d21a46604e0534a33f1eafe61f8cb9927ef3957cfa8d0d61"
+OPTION_LETTERS = "ABCDEFGHIJ"
 MARKUP = (
     "<tool_call>",
     "</tool_call>",
@@ -83,6 +86,62 @@ def same_number(got: str | None, want: str) -> bool:
         return abs(float(got.replace(",", "").replace("$", "")) - float(want)) < 1e-6
     except (AttributeError, ValueError):
         return False
+
+
+def final_choice(text: str, valid_letters: str = OPTION_LETTERS) -> str | None:
+    """Extract the final multiple-choice option letter (A-J) from a response."""
+    if not text:
+        return None
+    valid = set(valid_letters.upper())
+    stripped = text.strip()
+
+    # 1. Explicit \boxed{...} (handles nested \text{}, \textbf{}, \mathrm{}, etc.).
+    boxed_matches = re.findall(r"\\boxed\{((?:[^{}]|\{[^{}]*\})*)\}", stripped)
+    for inner in reversed(boxed_matches):
+        cleaned = re.sub(r"\\(?:text|textbf|mathrm|mathbf|operatorname|mbox)\{([^{}]*)\}", r"\1", inner).strip()
+        m = re.match(r"^\s*\(?\s*([A-Ja-j])\s*\)?(?:[^A-Za-z].*)?$", cleaned)
+        if m and m.group(1).upper() in valid:
+            return m.group(1).upper()
+
+    # 2. Explicit answer/choice phrases and parenthesized trailing option:
+    # require uppercase A-J (avoiding lowercase article "a") and prefer the last match.
+    explicit_pats = (
+        r"(?i:final\s+answer|the\s+answer|answer|choice|option|final)\s*(?i:is|:|=)\s*\**\s*\(?([A-J])\)?(?=\s|\*|\.|,|;|\)|$)",
+        r"\(\s*([A-J])\s*\)\s*\.?\s*$",
+    )
+    candidates: list[tuple[int, str]] = []
+    for pat in explicit_pats:
+        for m in re.finditer(pat, stripped):
+            letter = m.group(1)
+            if letter in valid:
+                candidates.append((m.end(), letter))
+    if candidates:
+        candidates.sort(key=lambda item: item[0])
+        return candidates[-1][1]
+
+    # 3. Bare uppercase option on its own line or after a delimiter (avoids prose pronoun "I").
+    m = re.search(r"(?:^|[\n*:(])\s*([A-J])(?:\s*\*|\s*\.|\s*\))*\s*$", stripped)
+    if m and m.group(1) in valid:
+        return m.group(1)
+    return None
+
+
+def token_stats(records: list[dict]) -> dict:
+    """Summarize completion token usage across records to expose quantization thinking bloat."""
+    toks = [float(r["completion_tokens"]) for r in records if isinstance(r.get("completion_tokens"), (int, float))]
+    if not toks:
+        return {
+            "mean_completion_tokens": None,
+            "median_completion_tokens": None,
+            "max_completion_tokens": None,
+            "total_completion_tokens": 0,
+        }
+    return {
+        "mean_completion_tokens": round(float(statistics.mean(toks)), 1),
+        "median_completion_tokens": round(float(statistics.median(toks)), 1),
+        "max_completion_tokens": int(max(toks)),
+        "total_completion_tokens": int(sum(toks)),
+    }
 
 
 def message_parts(data: dict | None) -> dict:
@@ -156,6 +215,52 @@ def load_verified_assets(assets_dir: Path = ASSETS):
     return gsm, tools
 
 
+def load_mmlu_pro_assets(assets_dir: Path = ASSETS) -> list[dict]:
+    mmlu_bytes = (assets_dir / "mmlu-pro-140.jsonl").read_bytes()
+    if hashlib.sha256(mmlu_bytes).hexdigest() != MMLU_PRO_SHA256:
+        raise SystemExit("mmlu-pro-140.jsonl SHA-256 mismatch")
+    return [json.loads(line) for line in mmlu_bytes.splitlines() if line.strip()]
+
+
+def evaluate_mmlu_pro_item(endpoint: str, api_key: str | None, model: str, item: dict,
+                           *, max_tokens: int, temperature: float, extra_body: dict, timeout: float) -> dict:
+    options = item["options"]
+    valid = OPTION_LETTERS[: len(options)]
+    opts_block = "\n".join(f"({OPTION_LETTERS[i]}) {opt}" for i, opt in enumerate(options))
+    prompt = (
+        f"Question ({item['category']}):\n{item['question']}\n\n"
+        f"Options:\n{opts_block}\n\n"
+        f"Solve it step by step, then give the final answer letter ({valid[0]}-{valid[-1]}) in \\boxed{{}}."
+    )
+    body = {
+        "model": model,
+        "temperature": temperature,
+        "max_tokens": max_tokens,
+        "messages": [{"role": "user", "content": prompt}],
+    }
+    _merge(body, json.loads(json.dumps(extra_body)))
+    status, data, err_body, secs = post_chat(endpoint, api_key, body, timeout=timeout)
+    msg = message_parts(data)
+    got = final_choice(msg["content"], valid) if status == 200 else None
+    truncated = msg["finish_reason"] == "length"
+    correct = bool(status == 200 and not truncated and got == item["answer"].upper())
+    return {
+        "index": item["index"],
+        "question_id": item["question_id"],
+        "category": item["category"],
+        "answer": item["answer"].upper(),
+        "got": got,
+        "correct": correct,
+        "finish_reason": msg["finish_reason"],
+        "truncated": truncated,
+        "completion_tokens": msg["completion_tokens"],
+        "http_status": status,
+        "error_body": err_body,
+        "seconds": round(secs, 3),
+        "content_tail": msg["content"][-200:],
+    }
+
+
 def evaluate_gsm8k_item(endpoint: str, api_key: str | None, model: str, item: dict,
                         *, max_tokens: int, temperature: float, extra_body: dict, timeout: float) -> dict:
     body = {
@@ -224,6 +329,7 @@ def evaluate_tool_item(endpoint: str, api_key: str | None, model: str, item: dic
         "pass": passed,
         "finish_reason": msg["finish_reason"],
         "truncated": truncated,
+        "completion_tokens": msg["completion_tokens"],
         "seconds": round(secs, 3),
         "markup_in_content": [m for m in MARKUP if m in msg["content"]],
     }
@@ -240,13 +346,19 @@ def run_eval(args) -> dict:
     if not isinstance(extra_body, dict):
         raise SystemExit("--extra-body must be a JSON object")
     tasks = [t.strip().lower() for t in args.tasks.split(",") if t.strip()]
-    unknown = set(tasks) - {"gsm8k", "tools"}
+    unknown = set(tasks) - {"gsm8k", "tools", "mmlu_pro"}
     if not tasks or unknown:
-        raise SystemExit(f"unknown tasks: {sorted(unknown)}; choose from gsm8k, tools")
+        raise SystemExit(f"unknown tasks: {sorted(unknown)}; choose from gsm8k, tools, mmlu_pro")
 
-    gsm_all, tools_all = load_verified_assets(Path(args.assets_dir))
-    gsm_items = gsm_all[: args.limit] if args.limit else gsm_all
-    tools_items = tools_all[: args.limit] if args.limit else tools_all
+    assets_dir = Path(args.assets_dir)
+    gsm_items, tools_items, mmlu_items = [], [], []
+    if "gsm8k" in tasks or "tools" in tasks:
+        gsm_all, tools_all = load_verified_assets(assets_dir)
+        gsm_items = gsm_all[: args.limit] if args.limit else gsm_all
+        tools_items = tools_all[: args.limit] if args.limit else tools_all
+    if "mmlu_pro" in tasks:
+        mmlu_all = load_mmlu_pro_assets(assets_dir)
+        mmlu_items = mmlu_all[: args.limit] if args.limit else mmlu_all
 
     out_dir = Path(args.out)
     method = {
@@ -259,9 +371,13 @@ def run_eval(args) -> dict:
         "temperature": args.temperature,
         "extra_body": extra_body,
         "truncation_policy": "count every length-limited response as wrong",
-        "gsm8k_subset_sha256": GSM8K_SHA256,
-        "tools_sha256": TOOLS_SHA256,
     }
+    if "gsm8k" in tasks:
+        method["gsm8k_subset_sha256"] = GSM8K_SHA256
+    if "tools" in tasks:
+        method["tools_sha256"] = TOOLS_SHA256
+    if "mmlu_pro" in tasks:
+        method["mmlu_pro_subset_sha256"] = MMLU_PRO_SHA256
     save_json(out_dir / "method.json", method)
 
     summaries = {}
@@ -283,6 +399,7 @@ def run_eval(args) -> dict:
             "accuracy": round(correct / n, 4) if n else None,
             "truncated": sum(1 for r in recs if r["truncated"]),
             "errors": sum(1 for r in recs if r["http_status"] != 200),
+            **token_stats(recs),
         }
         save_json(out_dir / "gsm8k.json", {"model": args.model, "max_tokens": args.max_tokens, "records": recs, "summary": sm})
         summaries["gsm8k"] = sm
@@ -310,10 +427,42 @@ def run_eval(args) -> dict:
             "truncated": sum(1 for r in recs if r["truncated"]),
             "errors": sum(1 for r in recs if r["http_status"] != 200),
             "markup_leaks": sum(1 for r in recs if r["markup_in_content"]),
+            **token_stats(recs),
         }
         save_json(out_dir / "tools.json", {"model": args.model, "max_tokens": args.max_tokens, "records": recs, "summary": sm})
         summaries["tools"] = sm
         print(json.dumps({"task": "tools", **sm}), flush=True)
+
+    if "mmlu_pro" in tasks:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=args.concurrency) as pool:
+            recs = list(pool.map(
+                lambda item: evaluate_mmlu_pro_item(
+                    args.endpoint, api_key, args.model, item,
+                    max_tokens=args.max_tokens, temperature=args.temperature,
+                    extra_body=extra_body, timeout=args.timeout,
+                ),
+                mmlu_items,
+            ))
+        n = len(recs)
+        correct = sum(1 for r in recs if r["correct"])
+        by_cat = {}
+        for r in recs:
+            c = by_cat.setdefault(r["category"], {"n": 0, "correct": 0})
+            c["n"] += 1
+            if r["correct"]:
+                c["correct"] += 1
+        sm = {
+            "n": n,
+            "correct": correct,
+            "accuracy": round(correct / n, 4) if n else None,
+            "truncated": sum(1 for r in recs if r["truncated"]),
+            "errors": sum(1 for r in recs if r["http_status"] != 200),
+            **token_stats(recs),
+            "by_category": {k: f"{v['correct']}/{v['n']}" for k, v in sorted(by_cat.items())},
+        }
+        save_json(out_dir / "mmlu_pro.json", {"model": args.model, "max_tokens": args.max_tokens, "records": recs, "summary": sm})
+        summaries["mmlu_pro"] = sm
+        print(json.dumps({"task": "mmlu_pro", **sm}), flush=True)
 
     return summaries
 
@@ -324,8 +473,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--api-key", default=None, help="Bearer token (else --api-key-file or $KEYSTONE_API_KEY)")
     p.add_argument("--api-key-file", default=None, help="Keystone credentials file containing api_key")
     p.add_argument("--model", required=True, help="Served model / deployment name")
-    p.add_argument("--out", required=True, help="Output directory for method.json, gsm8k.json, tools.json")
-    p.add_argument("--tasks", default="gsm8k,tools", help="Comma-separated tasks: gsm8k,tools (default both)")
+    p.add_argument("--out", required=True, help="Output directory for method.json, gsm8k.json, tools.json, mmlu_pro.json")
+    p.add_argument("--tasks", default="gsm8k,tools", help="Comma-separated tasks: gsm8k,tools,mmlu_pro (default gsm8k,tools)")
     p.add_argument("--limit", type=int, default=0, help="Run only first N items per task (0 = full canonical set)")
     p.add_argument("--concurrency", type=int, default=8, help="Concurrent workers (use 1 for batch-1 engines)")
     p.add_argument("--max-tokens", type=int, default=4096, help="max_tokens per request (default 4096)")

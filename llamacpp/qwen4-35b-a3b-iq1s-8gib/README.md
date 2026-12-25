@@ -6,6 +6,8 @@ Switching from static layer offloading (`--n-cpu-moe 16`, `40.5–42.9 tok/s`) t
 
 For **8 concurrent streams** under the same 8 GiB cap, see the companion [8×16k C8 recipe](../qwen4-35b-a3b-iq1s-8gib-8x16k/) (`159.2 tok/s` C8 aggregate, `6.90 GiB` peak).
 
+> **Quality note for coding, science, and agentic workloads:** While `UD-IQ1_S` scores `243/250` on GSM8K and `29/30` on single-turn Tools, independent 5-benchmark evaluations ([Benjamin Marie / *The Kaitchup*, Dec 2026](https://kaitchup.substack.com/p/qwen4-35b-a3b-quantization-guide)) show `UD-IQ1_S` dropping steeply on hard reasoning/coding/long-horizon agentic tasks (`52.4` vs. `73.2` BF16) and generating `2.31×` as many thinking tokens (confirmed on our pinned `MMLU-Pro-140` at `99/140 = 70.7%`, `24` truncated, `mean 1,453.0` tok, [artifact](../qwen4-35b-a3b-iq1s-12gib/bench/accuracy/mmlu_pro.json)). For single-stream 8 GiB hosts with `28 GiB` RAM prefer [llamacpp/qwen4-35b-a3b-gsq-iq3xxs-8gib](../qwen4-35b-a3b-gsq-iq3xxs-8gib/) (`GSQ-RCO IQ3_XXS`, `73.8` Kaitchup, `80.7%` MMLU-Pro-140, `6.96 GiB` peak VRAM), or on `20 GiB` RAM hosts (matching this recipe's RAM footprint) prefer [llamacpp/qwen4-35b-a3b-dondon-q2ks-8gib](../qwen4-35b-a3b-dondon-q2ks-8gib/) (`dondon Q2_K_S`, `72.4` Kaitchup, `75.0%` MMLU-Pro-140, `6.90 GiB` peak VRAM).
+
 | | |
 |---|---|
 | Hardware | NVIDIA GeForce RTX 4090 Laptop GPU, 16 GB (8,186 MiB pinned externally → 7.28 GiB free VRAM before launch), 61 GiB RAM, x86_64 |

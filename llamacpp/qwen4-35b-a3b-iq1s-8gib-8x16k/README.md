@@ -6,6 +6,8 @@ Switching from static layer offloading (`--n-cpu-moe 26`, `47.5 tok/s` C8) to st
 
 For faster **single-stream 32k** interactive speed (`102.3–105.2 tok/s` across `0.5k–30k` context at `6.99 GiB` peak), see [llamacpp/qwen4-35b-a3b-iq1s-8gib](../qwen4-35b-a3b-iq1s-8gib/).
 
+> **Quality note for coding, science, and agentic workloads:** `UD-IQ1_S` sustains 8 concurrent slots in 8 GiB, but independent 5-benchmark evaluations ([Benjamin Marie / *The Kaitchup*, Dec 2026](https://kaitchup.substack.com/p/qwen4-35b-a3b-quantization-guide)) show steep accuracy loss (`52.4` vs. `73.2` BF16) and `2.31×` thinking-token inflation on hard reasoning and long-horizon agentic tasks (`99/140 = 70.7%` on `MMLU-Pro-140`, [artifact](../qwen4-35b-a3b-iq1s-12gib/bench/accuracy/mmlu_pro.json)). For single-stream 8 GiB quality, prefer [llamacpp/qwen4-35b-a3b-gsq-iq3xxs-8gib](../qwen4-35b-a3b-gsq-iq3xxs-8gib/) (`28 GiB` RAM, `80.7%` MMLU-Pro-140) or [llamacpp/qwen4-35b-a3b-dondon-q2ks-8gib](../qwen4-35b-a3b-dondon-q2ks-8gib/) (`20 GiB` RAM, `75.0%` MMLU-Pro-140).
+
 | | |
 |---|---|
 | Hardware | NVIDIA GeForce RTX 4090 Laptop GPU, 16 GB (8,186 MiB pinned externally → 7.28 GiB free VRAM before launch), 61 GiB RAM, x86_64 |

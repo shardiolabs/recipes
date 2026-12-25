@@ -4,6 +4,8 @@ Measured through published Keystone `0.6.0` on a physical **12 GB NVIDIA GeForce
 
 Upgrades the 12 GiB tier over `UD-IQ1_S` (`qwen4-35b-a3b-iq1s-12gib`) with ISTA-DASLab's **`GSQ-RCO IQ2_S`** (`12.47 GiB` backbone + `20.27 GiB` `Q8_0` PLE streamed lazily from NVMe): fits in **`9.83 GiB` peak VRAM**, decodes at **`76.9 / 64.6 / 69.5 / 70.1 / 70.1 tok/s`** across `0.5k–30k` context (`60.5 tok/s` C1 aggregate / `64.7 tok/s` per stream, `58.6%` MTP2 draft acceptance, $\tau = 2.16$), passes **6/6 serving contract** (`3/4` probes including branched prefix replay and long-context coherence), and matches the 16 GiB `Q3_K_XXS` quality tier with **243/250 (97.2%) GSM8K** and **29/30 (96.7%) Tools** (`0` truncated, `0` errors).
 
+> **Higher-accuracy 12 GiB successors:** Keep this recipe as the physical RTX 3060 12 GB measurement with MTP `n=2`. In independent 5-benchmark testing ([Benjamin Marie / *The Kaitchup*, Dec 2026](https://kaitchup.substack.com/p/qwen4-35b-a3b-quantization-guide)), `GSQ-RCO IQ2_S` drops to `67.6` (`1.26×` tokens) vs. `73.2` BF16; for BF16-level accuracy (`73.8`, `80.7%` MMLU-Pro-140) with `26 GiB` RAM prefer [llamacpp/qwen4-35b-a3b-gsq-iq3xxs-12gib](../qwen4-35b-a3b-gsq-iq3xxs-12gib/), or for `16 GiB` RAM hosts prefer [llamacpp/qwen4-35b-a3b-dondon-q2ks-12gib](../qwen4-35b-a3b-dondon-q2ks-12gib/) (`72.4` Kaitchup, `75.0%` MMLU-Pro-140).
+
 | | |
 |---|---|
 | Hardware | 1× NVIDIA GeForce RTX 3060 12 GB (SM86), x86_64 |
