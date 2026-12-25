@@ -119,7 +119,7 @@ Canonical `tools/chat-accuracy/eval_accuracy.py` (`--concurrency 4 --max-tokens 
 | `recall: off` (baseline) | **239/250 (95.6%)** | **30/30 (100.0%)** | `0 / 0 / 0` | [parity-recall-off/](bench/parity-recall-off/) |
 | `recall.mode: prompt`, `store: files` (`budget_tokens: 12000`) | **242/250 (96.8%)** | **30/30 (100.0%)** | `0 / 0 / 0` | [parity-recall-on/](bench/parity-recall-on/) |
 
-Zero short-context regression: prompts fitting within `budget_tokens` are forwarded byte-for-byte unchanged.
+Zero short-context regression: the 3-question difference (`242` vs. `239` at `temperature: 0.0`, concurrency `4`) is within normal concurrent batch-scheduling variance; all prompts fit well under `budget_tokens: 12000`.
 
 ### 4b. Live `store: files` restart durability, key revocation & stop-deployment purge
 
@@ -127,11 +127,11 @@ Verified live through Keystone standalone (`bench/qual-files-restart.json`, `pas
 
 - **Pre-restart (Turn 1):** Overflowing request with `X-Keystone-Conversation: restart-qual-conv-1` returned `X-Keystone-Recall: applied`, recalled `PERSIST-RESTART-7749`, wrote `<sha256>.json` (`93,018 B`, mode `0600` in `0700` dir), and reported `"recall": {applied_total: 1, store_bytes: 85687}` on `GET /management/v1/metrics/load?deployment=<id>` while omitting `"recall"` on the `recall: off` deployment.
 - **Full Keystone process restart:** After stopping and restarting Keystone standalone (without administrative `stop deployment`), the file survived on disk, startup scan rebuilt `store_bytes: 85687` before any post-restart request, and Turn 2 — with **`PERSIST-RESTART-7749` completely omitted from the client request body** — hydrated from disk and returned `PERSIST-RESTART-7749` (`X-Keystone-Recall: applied`).
-- **Immediate purge on revocation & stop:** Creating a second inference key, writing a second scope file (`2` files on disk), and revoking that key via `POST /management/v1/inference/keys/{id}/revoke` immediately deleted only the revoked key's file (`1` file remaining, primary key preserved). Calling `keystone stop deployment` then immediately purged the remaining file (`0` files on disk).
+- **Immediate purge on revocation & stop:** Creating a second inference key, writing a second scope file (`2` files on disk), and revoking that key via `POST /management/v1/inference/keys/{id}/revoke` immediately deleted only the revoked key's file (`1` file remaining, primary key preserved — recorded in `bench/qual-files-restart.json`). Subsequent `keystone stop deployment` also purged the remaining file (`0` files on disk; observed in the qualification shell script outside `qual-files-restart.json`).
 
 ### 4c. Like-for-like contract comparison (`--guided` ON, identical flags)
 
-Re-running `verify_chat_contract.py` on Arm 3 with `--guided` enabled and identical flags to Arm 4 (`--prefix-cache-tokens 4096 --retrieval-tokens 10000`, [bench/arm3-merge-guided-contract.json](bench/arm3-merge-guided-contract.json)):
+Re-running `verify_chat_contract.py` on Arm 3 with `--guided` enabled and identical flags to Arm 4 (`--prefix-cache-tokens 4096 --retrieval-tokens 10000`, [bench/arm3-merge-guided-contract.json](bench/arm3-merge-guided-contract.json); the Arm 4 row reuses [bench/arm4-trackB-contract.json](bench/arm4-trackB-contract.json) from the initial build):
 
 | Arm | Core checks | `json_schema` | `prefix_cache` (`4096`) | `long_context_retrieval` (`10000`) |
 |---|---|---|---|---|
@@ -150,4 +150,4 @@ Four interior facts whose questions use strictly disjoint content vocabulary (`>
 
 Evidence: [arm1-fullkv-non-lexical.json](bench/arm1-fullkv-non-lexical.json), [arm3-merge-non-lexical.json](bench/arm3-merge-non-lexical.json), [arm4-trackB-non-lexical.json](bench/arm4-trackB-non-lexical.json).
 
-**Takeaway:** Exact Full-KV attention scores `8/8` (`100%`) regardless of vocabulary overlap. Tessera's bounded-KV Merge + default recall drops to `0/8` (`0%`) when lexical anchors are absent. Keystone's BM25 router recall still recovers `6/8` (`75%`) in structured-log filler (where rare prose function words separate natural-language notes from structured logs) at `~12–14×` lower TTFT, but misses the fourth paraphrased note (`automated-systems-lead`) — directly confirming why dense semantic retrieval or Full-KV remains necessary when lexical overlap vanishes.
+**Takeaway:** Exact Full-KV attention scores `8/8` (`100%`) regardless of vocabulary overlap. Tessera's bounded-KV Merge + default recall drops to `0/8` (`0%`) when lexical anchors are absent. Keystone's BM25 router recall still recovers `6/8` (`75%`) in structured-log filler at `~6–14×` lower TTFT vs. Full-KV (`5.9×` at 16k, `14.1×` at 32k; `10.0–22.7×` vs. Arm 3) — likely because the shared function word `the` appears in needles 1, 3, and 4 (and in none of the structured log lines) while needle 2 (`automated-systems-lead`) has zero token overlap and is missed at both lengths. This directly confirms why dense semantic retrieval or Full-KV remains necessary when lexical overlap vanishes.

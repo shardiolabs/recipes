@@ -903,7 +903,7 @@ def main(argv: list[str] | None = None) -> int:
     suites = [s.strip() for s in args.suites.split(",") if s.strip()]
 
     report = {
-        "harness_version": "1.1",
+        "harness_version": "1.2",
         "label": args.label,
         "model": args.model,
         "base_url": args.base_url,

@@ -2,6 +2,7 @@
 """Unit tests for recall_bench.py (deterministic generation, SSE errors, and scoring)."""
 
 import io
+import re
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -116,19 +117,10 @@ class TestRecallBench(unittest.TestCase):
     def test_non_lexical_prompt_has_disjoint_content_words(self):
         msgs, needles = rb.build_non_lexical_prompt(8192, seed=42)
         self.assertEqual(len(needles), 4)
-        stopwords = {"the", "for", "and", "what", "does", "runs", "with", "that", "from", "into"}
         for n in needles:
-            s_words = {
-                w.strip(".,:?()-").lower()
-                for w in n["sentence"].split()
-                if len(w.strip(".,:?()-")) >= 4
-            } - stopwords
-            q_words = {
-                w.strip(".,:?()-").lower()
-                for w in n["question"].split()
-                if len(w.strip(".,:?()-")) >= 4
-            } - stopwords
-            # Strictly zero content-word overlap (>= 4 chars).
+            s_words = set(re.findall(r"[a-z0-9]{4,}", n["sentence"].lower()))
+            q_words = set(re.findall(r"[a-z0-9]{4,}", n["question"].lower()))
+            # Strictly zero >= 4-char alphanumeric token overlap (splitting hyphens too).
             self.assertEqual(
                 s_words & q_words,
                 set(),
