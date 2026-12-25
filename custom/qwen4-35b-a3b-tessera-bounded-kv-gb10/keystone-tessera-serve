@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Wrapper that passes Keystone's per-launch {api_key} via a 0600 file instead
+# of exposing it on /proc/<pid>/cmdline.
+set -euo pipefail
+
+TESSERA_BIN="${TESSERA_BIN:?TESSERA_BIN must point to the tessera-serve executable}"
+EXTRA_ARGS=()
+if [ -n "${TESSERA_API_KEY:-}" ]; then
+  KEY_DIR="$(mktemp -d "${TMPDIR:-/tmp}/tessera-key.XXXXXX")"
+  chmod 0700 "$KEY_DIR"
+  KEY_FILE="$KEY_DIR/api-key"
+  umask 0177
+  printf '%s' "$TESSERA_API_KEY" >"$KEY_FILE"
+  unset TESSERA_API_KEY
+  EXTRA_ARGS+=(--api-key-file "$KEY_FILE")
+fi
+
+exec "$TESSERA_BIN" "$@" "${EXTRA_ARGS[@]}"

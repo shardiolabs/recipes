@@ -1,0 +1,29 @@
+kind: custom_engine
+schema_version: 1
+api: chat
+version: "tessera 9c903dd"
+args:
+  - --model
+  - "{model_dir}"
+  - --manifest
+  - k4-small
+  - --host
+  - "{host}"
+  - --port
+  - "{port}"
+  - --served-model-name
+  - "{served_name}"
+  - --max-model-len
+  - "{context_length}"
+  - --slots
+  - "1"
+  - --bounded-kv
+  - merge
+  - --recall-store
+  - memory
+env:
+  # Edit TESSERA_BIN to the built tessera-serve binary path (see README.md).
+  TESSERA_BIN: /opt/tessera/bin/tessera-serve
+  # Per-launch engine key kept out of /proc/<pid>/cmdline by keystone-tessera-serve.
+  TESSERA_API_KEY: "{api_key}"
+health: /health
