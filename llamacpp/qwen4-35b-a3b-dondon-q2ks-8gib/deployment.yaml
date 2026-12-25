@@ -1,0 +1,46 @@
+# Qwen4-35B-A3B dondon Q2_K_S (BF16-level, lower-RAM 2-shard GGUF) on llama.cpp, 8 GiB (1x32k).
+# Measured through published Keystone 0.6.0 (llama.cpp 1.2.0-dev+5c9cd37) under a hard 7.28 GiB
+# free-VRAM cap on an RTX 4090 Laptop 16 GB: 93.8/92.7/92.2/93.3/91.9 tok/s across 0.5k-30k context
+# (81.2 tok/s C1 aggregate / 86.3 per stream), 6.90 GiB peak VRAM, 6/6 contract + replay/coherence pass.
+# Keeps the IQ4_NL PLE shard and BF16 token_embd on CPU and caches hot routed MoE experts in a 4,096 MiB GPU LRU pool.
+schema_version: 1
+kind: deployment
+name: qwen4-35b-a3b-dondon-q2ks-8gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: kaitchup/Qwen4-35B-A3B-dondon-GGUF
+    revision: c0e7b2d852e277dea59663d4234e32fd4415c8aa
+    files:
+      - Q2_K_S/Qwen4-35B-A3B-dondon-Q2_K_S-00001-of-00002.gguf
+      - Q2_K_S/Qwen4-35B-A3B-dondon-Q2_K_S-00002-of-00002.gguf
+residency: restart_only
+lmcache: "off"
+devices: [{id: gpu0}]
+resources: {gpu: 7GiB, ram: 20GiB}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 1
+  kv_cache_dtype: q8_0
+  llamacpp:
+    n_gpu_layers: all
+    gguf_file: Q2_K_S/Qwen4-35B-A3B-dondon-Q2_K_S-00001-of-00002.gguf
+  accept_extra_args: true
+  extra_args:
+    - --override-tensor
+    - per_layer_token_embd.weight=CPU,token_embd.weight=CPU
+    - --cpu-moe
+    - --moe-cache-mib
+    - "4096"
+    - --moe-cache-cpu-share
+    - "0"
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto

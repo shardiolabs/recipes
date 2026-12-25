@@ -6,6 +6,8 @@ Switching from static layer offloading (`--n-cpu-moe 16`, `40.5–42.9 tok/s`) t
 
 For **8 concurrent streams** under the same 8 GiB cap, see the companion [8×16k C8 recipe](../qwen4-35b-a3b-iq1s-8gib-8x16k/) (`159.2 tok/s` C8 aggregate, `6.90 GiB` peak).
 
+> **Quality note for coding, science, and agentic workloads:** While `UD-IQ1_S` scores `243/250` on GSM8K and `29/30` on single-turn Tools, independent hard-benchmark evaluations (Benjamin Marie / *The Kaitchup*, Dec 2026) show `UD-IQ1_S` dropping steeply on hard reasoning/coding/long-horizon agentic tasks (`52.4` vs. `73.2` BF16) and generating `2.31×` as many thinking tokens. For single-stream 8 GiB hosts with `28 GiB` host RAM, prefer [llamacpp/qwen4-35b-a3b-gsq-iq3xxs-8gib](../qwen4-35b-a3b-gsq-iq3xxs-8gib/) (`GSQ-RCO IQ3_XXS`, BF16-level `73.8`, `1.07×` tokens, `6.96 GiB` peak VRAM).
+
 | | |
 |---|---|
 | Hardware | NVIDIA GeForce RTX 4090 Laptop GPU, 16 GB (8,186 MiB pinned externally → 7.28 GiB free VRAM before launch), 61 GiB RAM, x86_64 |

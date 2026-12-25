@@ -6,6 +6,8 @@ Switching from static layer offloading (`--n-cpu-moe 26`, `47.5 tok/s` C8) to st
 
 For faster **single-stream 32k** interactive speed (`102.3–105.2 tok/s` across `0.5k–30k` context at `6.99 GiB` peak), see [llamacpp/qwen4-35b-a3b-iq1s-8gib](../qwen4-35b-a3b-iq1s-8gib/).
 
+> **Quality note for coding, science, and agentic workloads:** `UD-IQ1_S` sustains 8 concurrent slots in 8 GiB, but independent hard-benchmark evaluations (Benjamin Marie / *The Kaitchup*, Dec 2026) show steep accuracy loss (`52.4` vs. `73.2` BF16) and `2.31×` thinking-token inflation on hard reasoning and long-horizon agentic tasks. For single-stream 8 GiB quality (with `28 GiB` host RAM), prefer [llamacpp/qwen4-35b-a3b-gsq-iq3xxs-8gib](../qwen4-35b-a3b-gsq-iq3xxs-8gib/) (`GSQ-RCO IQ3_XXS`, BF16-level `73.8`, `6.96 GiB` peak VRAM).
+
 | | |
 |---|---|
 | Hardware | NVIDIA GeForce RTX 4090 Laptop GPU, 16 GB (8,186 MiB pinned externally → 7.28 GiB free VRAM before launch), 61 GiB RAM, x86_64 |

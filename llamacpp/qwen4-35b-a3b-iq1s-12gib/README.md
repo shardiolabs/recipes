@@ -2,6 +2,8 @@
 
 Measured through published Keystone 0.2.3 on a 16 GB RTX 4090 Laptop GPU with **4,334 MiB** pinned in a separate CUDA process (`cudaMalloc(4096 MiB)` + CUDA context), leaving **11,549 MiB (11.28 GiB)** of free physical VRAM before launch. Decode speed reflects the RTX 4090 Laptop's memory bandwidth rather than a physical 12 GB card's; the memory cap enforces the 12 GiB fit.
 
+> **Quality note for coding, science, and agentic workloads:** Keep this recipe for all-GPU 8-stream (`8×16k`) concurrency or low-RAM (`16 GiB`) 12 GiB hosts. On hard coding, science, and long-horizon agentic benchmarks (Benjamin Marie / *The Kaitchup*, Dec 2026), `UD-IQ1_S` degrades sharply (`52.4` vs. `73.2` BF16) and generates `2.31×` as many thinking tokens. For single-stream 12 GiB quality, prefer [llamacpp/qwen4-35b-a3b-gsq-iq3xxs-12gib](../qwen4-35b-a3b-gsq-iq3xxs-12gib/) (`GSQ-RCO IQ3_XXS`, BF16-level `73.8`, `1.07×` tokens, `10.58 GiB` peak VRAM).
+
 | | |
 |---|---|
 | Hardware | NVIDIA GeForce RTX 4090 Laptop GPU, 16 GB (4,334 MiB pinned externally → 11.28 GiB free VRAM before launch), 61 GiB RAM, x86_64 |

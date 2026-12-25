@@ -2,6 +2,8 @@
 
 Measured through published Keystone 0.2.3 on a 16 GB RTX 4090 Laptop GPU.
 
+> **Quality note:** For single-stream or `4×16k` quality on 16 GiB, prefer [llamacpp/qwen4-35b-a3b-gsq-q3kxxs-16gib](../qwen4-35b-a3b-gsq-q3kxxs-16gib/) (`GSQ-RCO IQ3_XXS` hits BF16-level `73.8` vs. `73.2` in independent hard-benchmark testing; `Q3_K_XXS` adds `4×16k` C4 and `1×32k + MTP n=2`). Keep `deployment-iq1s-8x32k.yaml` below only when `8×32k` C8 throughput matters more than hard-task accuracy (`UD-IQ1_S` drops to `52.4` with `2.31×` thinking-token inflation on hard coding/agentic benchmarks).
+
 | | |
 |---|---|
 | Hardware | NVIDIA GeForce RTX 4090 Laptop GPU, 16 GB (Keystone's limit for the card: 14.7 GiB), 61 GiB RAM, x86_64 |

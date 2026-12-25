@@ -25,8 +25,10 @@ class MockAccuracyServer:
     def __enter__(self):
         cfg = self
         gsm, tools = ea.load_verified_assets()
+        mmlu = ea.load_mmlu_pro_assets()
         answers = {item["question"]: item["answer"] for item in gsm}
         tool_expects = {item["prompt"]: item["expect"] for item in tools}
+        mmlu_answers = {item["question"]: item["answer"] for item in mmlu}
 
         class Handler(BaseHTTPRequestHandler):
             def log_message(self, fmt, *args):
@@ -67,6 +69,16 @@ class MockAccuracyServer:
                     })
 
                 prompt = body["messages"][0]["content"]
+                if prompt.startswith("Question ("):
+                    q = prompt.split("\n", 1)[1].split("\n\nOptions:\n", 1)[0]
+                    ans = mmlu_answers.get(q, "A")
+                    return self.send_json(200, {
+                        "choices": [{
+                            "finish_reason": "length" if cfg.truncate_gsm else "stop",
+                            "message": {"content": f"Reasoning...\nTherefore the answer is \\boxed{{{ans}}}."},
+                        }],
+                        "usage": {"completion_tokens": 120},
+                    })
                 q = prompt.split("\nSolve it step by step", 1)[0]
                 ans = answers.get(q, "0")
                 return self.send_json(200, {
@@ -101,8 +113,22 @@ class EvalAccuracyTest(unittest.TestCase):
 
     def test_verified_assets_load(self):
         gsm, tools = ea.load_verified_assets()
+        mmlu = ea.load_mmlu_pro_assets()
         self.assertEqual(len(gsm), 250)
         self.assertEqual(len(tools), 30)
+        self.assertEqual(len(mmlu), 140)
+
+    def test_choice_extraction_and_token_stats(self):
+        self.assertEqual(ea.final_choice("Therefore \\boxed{D}."), "D")
+        self.assertEqual(ea.final_choice("Therefore \\boxed{(J)}."), "J")
+        self.assertEqual(ea.final_choice("The final answer is **C**."), "C")
+        self.assertEqual(ea.final_choice("Option: (B)"), "B")
+        self.assertIsNone(ea.final_choice("No valid choice", "ABCD"))
+        stats = ea.token_stats([{"completion_tokens": 100}, {"completion_tokens": 200}, {"completion_tokens": 300}])
+        self.assertEqual(stats["mean_completion_tokens"], 200.0)
+        self.assertEqual(stats["median_completion_tokens"], 200.0)
+        self.assertEqual(stats["max_completion_tokens"], 300)
+        self.assertEqual(stats["total_completion_tokens"], 600)
 
     def test_gsm8k_and_tools_end_to_end(self):
         with MockAccuracyServer() as srv, tempfile.TemporaryDirectory() as tmp:
@@ -111,6 +137,7 @@ class EvalAccuracyTest(unittest.TestCase):
                 "--endpoint", srv.url,
                 "--api-key", "test-key",
                 "--model", "demo",
+                "--tasks", "gsm8k,tools,mmlu_pro",
                 "--limit", "3",
                 "--concurrency", "2",
                 "--out", str(out),
@@ -118,12 +145,18 @@ class EvalAccuracyTest(unittest.TestCase):
             self.assertEqual(rc, 0)
             gsm_res = json.loads((out / "gsm8k.json").read_text())
             tools_res = json.loads((out / "tools.json").read_text())
+            mmlu_res = json.loads((out / "mmlu_pro.json").read_text())
             self.assertEqual(gsm_res["summary"]["n"], 3)
             self.assertEqual(gsm_res["summary"]["correct"], 3)
             self.assertEqual(gsm_res["summary"]["errors"], 0)
+            self.assertEqual(gsm_res["summary"]["mean_completion_tokens"], 25.0)
             self.assertEqual(tools_res["summary"]["n"], 3)
             self.assertEqual(tools_res["summary"]["pass"], 3)
             self.assertEqual(tools_res["summary"]["errors"], 0)
+            self.assertEqual(tools_res["summary"]["mean_completion_tokens"], 12.0)
+            self.assertEqual(mmlu_res["summary"]["n"], 3)
+            self.assertEqual(mmlu_res["summary"]["correct"], 3)
+            self.assertEqual(mmlu_res["summary"]["mean_completion_tokens"], 120.0)
             self.assertTrue((out / "method.json").exists())
 
     def test_truncation_and_http_400_handling(self):
