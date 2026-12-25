@@ -113,6 +113,29 @@ class TestRecallBench(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 rb.post_chat_stream("http://127.0.0.1:8080", None, {"model": "m", "messages": []})
 
+    def test_non_lexical_prompt_has_disjoint_content_words(self):
+        msgs, needles = rb.build_non_lexical_prompt(8192, seed=42)
+        self.assertEqual(len(needles), 4)
+        stopwords = {"the", "for", "and", "what", "does", "runs", "with", "that", "from", "into"}
+        for n in needles:
+            s_words = {
+                w.strip(".,:?()-").lower()
+                for w in n["sentence"].split()
+                if len(w.strip(".,:?()-")) >= 4
+            } - stopwords
+            q_words = {
+                w.strip(".,:?()-").lower()
+                for w in n["question"].split()
+                if len(w.strip(".,:?()-")) >= 4
+            } - stopwords
+            # Strictly zero content-word overlap (>= 4 chars).
+            self.assertEqual(
+                s_words & q_words,
+                set(),
+                f"unexpected lexical overlap for {n['entity']}: {s_words & q_words}",
+            )
+            self.assertIn(n["code"], msgs[1]["content"])
+
 
 if __name__ == "__main__":
     unittest.main()
