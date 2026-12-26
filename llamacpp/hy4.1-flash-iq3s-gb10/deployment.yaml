@@ -1,0 +1,37 @@
+schema_version: 1
+kind: deployment
+name: hy41-flash-iq3s-gb10
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: Xylolabs/Hy4.1-flash-GGUF
+    revision: e9fbf4b5030c277a1937f899050700764953d44e
+    files:
+      - Hy4.1-flash-IQ3_S-00001-of-00002.gguf
+      - Hy4.1-flash-IQ3_S-00002-of-00002.gguf
+      - mmproj-Hy4.1-flash-BF16.gguf
+residency: restart_only
+lmcache: "off"
+devices: [{id: gpu0}]
+resources: {gpu: 98GiB, ram: 8GiB}
+timeouts: {initialize: 1200s}
+engine_config:
+  context_length: 131072
+  max_concurrent_requests: 1
+  kv_cache_dtype: q8_0
+  llamacpp:
+    n_gpu_layers: all
+    gguf_file: Hy4.1-flash-IQ3_S-00001-of-00002.gguf
+    mmproj_file: mmproj-Hy4.1-flash-BF16.gguf
+  accept_extra_args: true
+  extra_args:
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto

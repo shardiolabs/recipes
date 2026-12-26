@@ -1,0 +1,314 @@
+{
+  "model": "hy41-flash-int4-vllm-1xh200",
+  "checks": {
+    "thinking_on": {
+      "pass": true,
+      "http_status": 200,
+      "content": "391",
+      "reasoning_len": 192,
+      "reasoning_preview": "We need answer user asks arithmetic 17*23, reply number only. Need compute. 17*23 = 17*20 +17*3 =340+51=391. Need final only \"391\". Ensure no extra. Need maybe ",
+      "tag_leak": null,
+      "elapsed_s": 0.472,
+      "usage": {
+        "prompt_tokens": 35,
+        "total_tokens": 96,
+        "completion_tokens": 61,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "created_cache_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 58
+        }
+      }
+    },
+    "thinking_off": {
+      "pass": false,
+      "http_status": 400,
+      "error": "HTTP 400: 1 validation error:\n  {'type': 'literal_error', 'loc': 'body.reasoning_effort', 'msg': \"Input should be 'none', 'minimal', 'low', 'medium', 'high', 'xhigh' or 'max'\", 'input': 'no_think', 'ctx': {'expected': \"'none', 'minimal', 'low', 'medium', 'high', 'xhigh' or 'max'\"}}",
+      "error_body": "{\"code\":\"engine_rejected\",\"message\":\"1 validation error:\\n  {'type': 'literal_error', 'loc': 'body.reasoning_effort', 'msg': \\\"Input should be 'none', 'minimal', 'low', 'medium', 'high', 'xhigh' or 'max'\\\", 'input': 'no_think', 'ctx': {'expected': \\\"'none', 'minimal', 'low', 'medium', 'high', 'xhigh' or 'max'\\\"}}\"}",
+      "unsupported": true,
+      "mode": "reasoning_effort_no_think"
+    },
+    "tool_call": {
+      "pass": true,
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"city\": \"Lisbon\", \"unit\": \"celsius\"}",
+            "name": "get_weather"
+          },
+          "id": "chatcmpl-tool-8be48fd799eb2f05",
+          "type": "function"
+        }
+      ],
+      "parsed_args": {
+        "city": "Lisbon",
+        "unit": "celsius"
+      },
+      "tag_leak": null,
+      "elapsed_s": 0.959
+    },
+    "json_schema": {
+      "pass": true,
+      "http_status": 200,
+      "content": "{\n  \"name\": \"Capybara\",\n  \"score\": 95,\n  \"tags\": [\"fast\", \"calm\"]\n}",
+      "parsed": {
+        "name": "Capybara",
+        "score": 95,
+        "tags": [
+          "fast",
+          "calm"
+        ]
+      },
+      "elapsed_s": 2.983
+    },
+    "prefix_cache": {
+      "pass": false,
+      "http_status": 200,
+      "target_prefix_tokens": 8192,
+      "verification_method": "cached_tokens",
+      "cache_verified_by_usage": true,
+      "timing_inference_only": false,
+      "turn1_cold": {
+        "prompt_tokens": 8291,
+        "cached_tokens": 0,
+        "hit_rate": 0.0,
+        "ttft_s": 0.8134
+      },
+      "turn2_cached": {
+        "prompt_tokens": 8317,
+        "cached_tokens": 8192,
+        "hit_rate": 0.985,
+        "ttft_s": 0.277
+      },
+      "turn3_cached": {
+        "prompt_tokens": 8344,
+        "cached_tokens": 8192,
+        "hit_rate": 0.9818,
+        "ttft_s": 0.6334
+      },
+      "best_hit_rate": 0.985,
+      "ttft_speedup_t1_to_t2": 2.94,
+      "turn2_answer_has_needle": false
+    },
+    "long_context_retrieval": {
+      "target_tokens": 110000,
+      "pass": true,
+      "http_status": 200,
+      "content": "ORBIT-9481-COBALT",
+      "ttft_s": 9.139,
+      "total_s": 11.327,
+      "usage": {
+        "prompt_tokens": 111716,
+        "total_tokens": 112132,
+        "completion_tokens": 416,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "created_cache_tokens": 111616
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 406
+        }
+      },
+      "error": null
+    }
+  },
+  "probes": {
+    "stop_clipping": {
+      "pass": false,
+      "http_status": 400,
+      "error": "HTTP 400: 1 validation error:\n  {'type': 'literal_error', 'loc': 'body.reasoning_effort', 'msg': \"Input should be 'none', 'minimal', 'low', 'medium', 'high', 'xhigh' or 'max'\", 'input': 'no_think', 'ctx': {'expected': \"'none', 'minimal', 'low', 'medium', 'high', 'xhigh' or 'max'\"}}",
+      "error_body": "{\"code\":\"engine_rejected\",\"message\":\"1 validation error:\\n  {'type': 'literal_error', 'loc': 'body.reasoning_effort', 'msg': \\\"Input should be 'none', 'minimal', 'low', 'medium', 'high', 'xhigh' or 'max'\\\", 'input': 'no_think', 'ctx': {'expected': \\\"'none', 'minimal', 'low', 'medium', 'high', 'xhigh' or 'max'\\\"}}\"}",
+      "unsupported": true
+    },
+    "prestream_error_survival": {
+      "pass": false,
+      "cases": [
+        {
+          "name": "invalid_temperature",
+          "rejected_prestream": false,
+          "http_status": 200,
+          "content_type": "text/event-stream",
+          "error": "unexpected HTTP 200 for negative-control request"
+        }
+      ],
+      "post_error_health": {
+        "pass": false,
+        "http_status": 400,
+        "error": "HTTP 400: 1 validation error:\n  {'type': 'literal_error', 'loc': 'body.reasoning_effort', 'msg': \"Input should be 'none', 'minimal', 'low', 'medium', 'high', 'xhigh' or 'max'\", 'input': 'no_think', 'ctx': {'expected': \"'none', 'minimal', 'low', 'medium', 'high', 'xhigh' or 'max'\"}}",
+        "error_body": "{\"code\":\"engine_rejected\",\"message\":\"1 validation error:\\n  {'type': 'literal_error', 'loc': 'body.reasoning_effort', 'msg': \\\"Input should be 'none', 'minimal', 'low', 'medium', 'high', 'xhigh' or 'max'\\\", 'input': 'no_think', 'ctx': {'expected': \\\"'none', 'minimal', 'low', 'medium', 'high', 'xhigh' or 'max'\\\"}}\"}",
+        "unsupported": true
+      }
+    },
+    "tool_string_json_preservation": {
+      "pass": true,
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"path\": \"package.json\", \"content\": \"{\\\"port\\\": 8080, \\\"ok\\\": true}\"}",
+            "name": "write_file"
+          },
+          "id": "chatcmpl-tool-9299a305c84f8503",
+          "type": "function"
+        }
+      ],
+      "parsed_args": {
+        "path": "package.json",
+        "content": "{\"port\": 8080, \"ok\": true}"
+      },
+      "content_is_str": true,
+      "content_json_ok": true,
+      "tag_leak": null,
+      "elapsed_s": 0.703
+    },
+    "tool_stream_parallel": {
+      "pass": true,
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "tool_call_count": 2,
+      "tool_calls": [
+        {
+          "index": 0,
+          "id": "chatcmpl-tool-ba5a189d3c4480a5",
+          "type": "function",
+          "function": {
+            "name": "get_weather",
+            "arguments": "{\"city\": \"Lisbon\", \"unit\": \"celsius\"}"
+          }
+        },
+        {
+          "index": 1,
+          "id": "chatcmpl-tool-9af814b39d53e4b3",
+          "type": "function",
+          "function": {
+            "name": "get_weather",
+            "arguments": "{\"city\": \"Tokyo\", \"unit\": \"celsius\"}"
+          }
+        }
+      ],
+      "distinct_ids": true,
+      "split_tool_names": [],
+      "commentary_content": "",
+      "reasoning_len": 658,
+      "reasoning_tokens": 166,
+      "tag_leak": null,
+      "total_s": 1.116
+    },
+    "tool_zero_arg": {
+      "pass": true,
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{}",
+            "name": "get_current_time"
+          },
+          "id": "chatcmpl-tool-bf873fe67e3f2e3d",
+          "type": "function"
+        }
+      ],
+      "parsed_args": {},
+      "swallowed_in_reasoning": false,
+      "tag_leak": null,
+      "elapsed_s": 0.427
+    },
+    "tool_multiturn_roundtrip": {
+      "pass": true,
+      "http_status": 200,
+      "finish_reason": "stop",
+      "content": "It's currently **22\u00b0C** in Lisbon, and sunny.",
+      "repeated_tool_calls": 0,
+      "tag_leak": null,
+      "elapsed_s": 0.69
+    },
+    "tool_choice_none": {
+      "pass": false,
+      "http_status": 200,
+      "finish_reason": "length",
+      "content": "",
+      "tool_calls": [],
+      "tag_leak": null,
+      "elapsed_s": 1.8
+    },
+    "branched_prefix_replay": {
+      "pass": false,
+      "http_status": 200,
+      "target_prefix_tokens": 8192,
+      "fresh_has_needle": false,
+      "replay_has_needle": false,
+      "exact_match": false,
+      "empty_content": true,
+      "fresh_finish_reason": null,
+      "replay_finish_reason": null,
+      "cache_reused": null,
+      "replay_cache_ratio": null,
+      "tag_leak": null,
+      "fresh_b_cache": {
+        "prompt_tokens": 0,
+        "cached_tokens": null,
+        "hit_rate": null,
+        "ttft_s": null
+      },
+      "branch_a_cache": {
+        "prompt_tokens": 0,
+        "cached_tokens": null,
+        "hit_rate": null,
+        "ttft_s": null
+      },
+      "replay_b_cache": {
+        "prompt_tokens": 0,
+        "cached_tokens": null,
+        "hit_rate": null,
+        "ttft_s": null
+      },
+      "fresh_preview": "",
+      "replay_preview": ""
+    },
+    "long_context_coherence": {
+      "pass": false,
+      "http_status": 200,
+      "target_tokens": 110000,
+      "has_needle": false,
+      "word_count": 0,
+      "unique_4gram_ratio": null,
+      "tag_leak": null,
+      "ttft_s": null,
+      "total_s": 0.017,
+      "usage": null,
+      "content_preview": ""
+    }
+  },
+  "summary": {
+    "core_passed": 4,
+    "core_total": 6,
+    "contract_pass": false,
+    "passed_checks": [
+      "thinking_on",
+      "tool_call",
+      "json_schema",
+      "long_context_retrieval"
+    ],
+    "failed_checks": [
+      "thinking_off",
+      "prefix_cache"
+    ],
+    "unsupported_checks": [
+      "thinking_off"
+    ],
+    "probes_passed": 4,
+    "probes_total": 9,
+    "failed_probes": [
+      "stop_clipping",
+      "prestream_error_survival",
+      "tool_choice_none",
+      "branched_prefix_replay",
+      "long_context_coherence"
+    ]
+  }
+}
