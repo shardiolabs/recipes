@@ -16,8 +16,8 @@ Measured through Keystone 0.6.0 on a single 128 GiB NVIDIA GB10 unified-memory s
 
 ## Compatibility and sizing notes
 
-- **CUDA 13.0 `sm_121a` build on GB10:** `llama.cpp`'s `ggml-cuda` CMake rewrites `12X` targets to architecture-specific `12Xa` (`sm_120a` will not run on SM 12.1 GB10). Build `llama-server` with CUDA 12.9+ / 13.0+ targeting `-DCMAKE_CUDA_ARCHITECTURES="121a-real"`.
-- **Unified memory policy:** Keystone defaults to a 50% `system.managed_limit` on Linux unified-memory hosts unless configured. Set `managed_limit: 112GiB` and `free_reserve: 8GiB` under `host.resource_policy.memory.system` in your Keystone host/standalone config before starting the deployment.
+- **CUDA 13.0+ `sm_121a` build on GB10:** `llama.cpp`'s `ggml-cuda` CMake rewrites `12X` targets to architecture-specific `12Xa` (`sm_120a` will not run on SM 12.1 GB10). Build `llama-server` with CUDA 13.0+ targeting `-DCMAKE_CUDA_ARCHITECTURES="121a-real"`.
+- **Unified memory policy and 2-slot long-context bound:** Keystone defaults to a 50% `system.managed_limit` on Linux unified-memory hosts unless configured. Set `managed_limit: 112GiB` and `free_reserve: 8GiB` under `host.resource_policy.memory.system` in your Keystone host/standalone config. Note that `llama.cpp` faults KV pages lazily on unified memory (`~0.12 GiB/1k` tokens): the `111.38 GiB` peak was measured with one slot filled to `60k` plus short (`~217`-token) `C2` prompts. If you serve two simultaneous `>32k` long-context streams on a 128 GiB GB10, lower `context_length` to `32768` (`2×32k`) or `max_concurrent_requests` to `1` (`1×64k`) to stay inside `112 GiB`.
 
 ## Run it
 

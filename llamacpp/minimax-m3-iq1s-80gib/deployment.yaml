@@ -1,10 +1,11 @@
 # MiniMax-M3 IQ1_S (428B MoE / ~23B active, 84.31 GiB) + DSpark Q8_0 (2.05 GiB)
 # on stock llama.cpp 1.2.0-dev+e251ff1fd, sized for a single 80 GiB discrete GPU
 # with 2x64k (131,072 total) Q8_0 KV cache and 49,152 MiB (48.0 GiB) dynamic GPU MoE LRU cache.
-# Uses --load-mode none so GGUF shards stream directly into destination buffers within 96 GiB host RAM.
+# Uses --load-mode none so GGUF shards stream directly into destination buffers within 96 GiB host RAM
+# (24 GiB sibling with only 3 GiB GPU MoE-cache measured 77.58 GiB llama-server RSS; 80 GiB keeps more on GPU).
 #
 # Measured through Keystone 0.6.0 on 1x NVIDIA RTX PRO 6000 Blackwell Workstation Edition (2026-12-26):
-#   - 70.04 GiB lowest sampled / 70.65 GiB peak VRAM (72,364 MiB post-bench; clears 73.28 GiB 80 GiB managed limit)
+#   - 70.04 GiB lowest sampled / 70.65 GiB peak sampled VRAM (72,364 MiB / 70.67 GiB post-bench; clears 73.28 GiB 80 GiB managed limit)
 #   - Context sweep (0.5k / 2k / 8k / 16k / 30k / 60k): 80.4 / 78.6 / 73.2 / 62.8 / 50.7 / 45.9 tok/s
 #   - Prefill (0.5k / 2k / 8k / 16k / 30k / 60k): 580 / 658 / 684 / 641 / 590 / 447 tok/s
 #   - Concurrency aggregate (C1 / C2): 41.5 / 52.1 tok/s median (up to 63.6 tok/s C2; tau = 2.37-2.78)
