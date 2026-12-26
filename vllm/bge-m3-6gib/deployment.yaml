@@ -1,0 +1,29 @@
+# BAAI/bge-m3 lossless safetensors repack (shardiolabs/bge-m3-safetensors, 2.12 GiB) on stock vLLM 0.35.0,
+# 6 GiB discrete GPU tier (api: embeddings, full 8,192 ctx, C32, CLS pooling, deep park).
+# Measured through Keystone 0.6.0 on 1x NVIDIA GeForce RTX 3090 24 GB (2026-12-26):
+#   - 1.53 GiB idle / 1.72 GiB peak VRAM (4.96 GiB Keystone startup reservation, fits 6 GiB <= 5.00 GiB limit)
+#   - 191 s start; deep park drops VRAM to 428 MiB and auto-wakes in 6 s (HTTP 200)
+#   - 8/8 retrieval (MRR 1.0, margin 0.2264), gold reference (bit-exact repack of BAAI/bge-m3@5617a9f6, max_abs_diff=0.0)
+#   - 351.7 inputs/s @ 36t x 64; 69,781 tok/s uncached @ ~747t x 16 C4 (72,731 C8); 39,702 tok/s @ ~5.9k x 4
+#
+# Prerequisites:
+#   1. Register vLLM 0.35.0:
+#        keystone engine add /path/to/vllm-venv --name vllm
+#   2. Deploy and start:
+#        keystone deploy model --file vllm/bge-m3-6gib/deployment.yaml
+#        keystone start deployment bge-m3-vllm-6gib --wait
+schema_version: 1
+kind: deployment
+name: bge-m3-vllm-6gib
+engine: vllm
+api: embeddings
+model: {hf: shardiolabs/bge-m3-safetensors@4167b6cf1d3f3a0908635ec02caaf2aa8d6d89a3}
+residency: deep
+lmcache: "off"
+devices: [{id: gpu0}]
+timeouts: {initialize: 1800s}
+engine_config:
+  context_length: 8192
+  max_concurrent_requests: 32
+  memory:
+    request: 3800MiB

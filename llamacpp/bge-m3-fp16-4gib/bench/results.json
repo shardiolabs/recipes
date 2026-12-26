@@ -1,0 +1,298 @@
+{
+  "model": "bge-m3-llamacpp-fp16-4gib",
+  "engine": "llamacpp",
+  "native_dim": 1024,
+  "vram_idle_mib": 1224,
+  "vram_idle_gib": 1.2,
+  "vram_peak_mib": 1280,
+  "vram_peak_gib": 1.25,
+  "contract": {
+    "single_float": {
+      "pass": true,
+      "dim": 1024,
+      "norm": 1.0,
+      "model_echo": "bge-m3-llamacpp-fp16-4gib",
+      "latency_ms": 47.39,
+      "keystone_metrics": {
+        "input_tokens": {
+          "source": "engine",
+          "value": 6
+        },
+        "inputs": {
+          "source": "router",
+          "value": 1
+        },
+        "time_to_response_ms": {
+          "source": "router",
+          "value": 11.199
+        },
+        "total_ms": {
+          "source": "router",
+          "value": 13.852
+        }
+      }
+    },
+    "base64_parity": {
+      "pass": true,
+      "dim": 1024,
+      "cosine": 1.0
+    },
+    "batch_16_order": {
+      "pass": true,
+      "latency_ms": 89.51,
+      "prompt_tokens": 176
+    },
+    "token_ids_input": {
+      "pass": true,
+      "status": 200
+    },
+    "dimensions_mrl": {
+      "256": {
+        "status": 400,
+        "code": "invalid_request",
+        "message": "dimensions must be 1024: llama.cpp returns full vectors of the model's native dimension"
+      },
+      "1024": {
+        "status": 200,
+        "len": 1024,
+        "norm": 1.0,
+        "prefix_cosine": 1.0
+      }
+    },
+    "api_mismatch_chat": {
+      "pass": true,
+      "status": 400,
+      "code": "api_mismatch"
+    },
+    "reject_unknown_field": {
+      "pass": true,
+      "status": 400,
+      "code": "invalid_request"
+    }
+  },
+  "retrieval": {
+    "top1": "8/8",
+    "top1_acc": 1.0,
+    "mrr": 1.0,
+    "mean_margin": 0.227,
+    "per_query": [
+      {
+        "q": 0,
+        "rank": 1,
+        "pos_cos": 0.6774,
+        "best_neg_cos": 0.508
+      },
+      {
+        "q": 1,
+        "rank": 1,
+        "pos_cos": 0.6682,
+        "best_neg_cos": 0.457
+      },
+      {
+        "q": 2,
+        "rank": 1,
+        "pos_cos": 0.4691,
+        "best_neg_cos": 0.3615
+      },
+      {
+        "q": 3,
+        "rank": 1,
+        "pos_cos": 0.6838,
+        "best_neg_cos": 0.3846
+      },
+      {
+        "q": 4,
+        "rank": 1,
+        "pos_cos": 0.6535,
+        "best_neg_cos": 0.393
+      },
+      {
+        "q": 5,
+        "rank": 1,
+        "pos_cos": 0.7546,
+        "best_neg_cos": 0.4234
+      },
+      {
+        "q": 6,
+        "rank": 1,
+        "pos_cos": 0.6298,
+        "best_neg_cos": 0.4391
+      },
+      {
+        "q": 7,
+        "rank": 1,
+        "pos_cos": 0.6989,
+        "best_neg_cos": 0.4529
+      }
+    ],
+    "parity_vs_ref": {
+      "ref_file": "bge-m3-vllm-6gib (gold safetensors)",
+      "mean_cosine": 0.999987,
+      "min_cosine": 0.999979,
+      "max_cosine": 0.999992
+    }
+  },
+  "latency_matrix": [
+    {
+      "target_tokens": 32,
+      "batch_size": 1,
+      "actual_prompt_tokens": 36,
+      "tokens_per_input": 36.0,
+      "median_ms": 18.35,
+      "inputs_per_s": 54.5,
+      "tokens_per_s": 1962.4
+    },
+    {
+      "target_tokens": 32,
+      "batch_size": 16,
+      "actual_prompt_tokens": 576,
+      "tokens_per_input": 36.0,
+      "median_ms": 89.37,
+      "inputs_per_s": 179.0,
+      "tokens_per_s": 6445.2
+    },
+    {
+      "target_tokens": 32,
+      "batch_size": 64,
+      "actual_prompt_tokens": 2294,
+      "tokens_per_input": 35.8,
+      "median_ms": 364.19,
+      "inputs_per_s": 175.7,
+      "tokens_per_s": 6299.0
+    },
+    {
+      "target_tokens": 512,
+      "batch_size": 1,
+      "actual_prompt_tokens": 747,
+      "tokens_per_input": 747.0,
+      "median_ms": 32.82,
+      "inputs_per_s": 30.5,
+      "tokens_per_s": 22762.8
+    },
+    {
+      "target_tokens": 512,
+      "batch_size": 16,
+      "actual_prompt_tokens": 11952,
+      "tokens_per_input": 747.0,
+      "median_ms": 442.59,
+      "inputs_per_s": 36.2,
+      "tokens_per_s": 27004.7
+    },
+    {
+      "target_tokens": 512,
+      "batch_size": 64,
+      "actual_prompt_tokens": 47819,
+      "tokens_per_input": 747.2,
+      "median_ms": 1733.18,
+      "inputs_per_s": 36.9,
+      "tokens_per_s": 27590.4
+    },
+    {
+      "target_tokens": 4096,
+      "batch_size": 1,
+      "actual_prompt_tokens": 5899,
+      "tokens_per_input": 5899.0,
+      "median_ms": 459.51,
+      "inputs_per_s": 2.2,
+      "tokens_per_s": 12837.6
+    },
+    {
+      "target_tokens": 4096,
+      "batch_size": 4,
+      "actual_prompt_tokens": 23596,
+      "tokens_per_input": 5899.0,
+      "median_ms": 1793.5,
+      "inputs_per_s": 2.2,
+      "tokens_per_s": 13156.4
+    },
+    {
+      "target_tokens": 7600,
+      "batch_size": 1,
+      "error": "HTTP 400: {'code': 'engine_rejected', 'message': 'input (10958 tokens) is too large to process. increase the physical batch size (current batch size: 8192)'}"
+    },
+    {
+      "target_tokens": 7600,
+      "batch_size": 4,
+      "error": "HTTP 400: {'code': 'engine_rejected', 'message': 'input (10958 tokens) is too large to process. increase the physical batch size (current batch size: 8192)'}"
+    }
+  ],
+  "concurrency": [
+    {
+      "batch_size": 1,
+      "clients": 1,
+      "requests": 12,
+      "errors": 0,
+      "wall_s": 0.378,
+      "agg_inputs_per_s": 31.8,
+      "agg_tokens_per_s": 23979.6,
+      "p50_ms": 29.79,
+      "p95_ms": 34.54
+    },
+    {
+      "batch_size": 1,
+      "clients": 4,
+      "requests": 12,
+      "errors": 0,
+      "wall_s": 0.274,
+      "agg_inputs_per_s": 43.8,
+      "agg_tokens_per_s": 33075.5,
+      "p50_ms": 85.47,
+      "p95_ms": 97.23
+    },
+    {
+      "batch_size": 1,
+      "clients": 8,
+      "requests": 24,
+      "errors": 0,
+      "wall_s": 0.534,
+      "agg_inputs_per_s": 44.9,
+      "agg_tokens_per_s": 33955.8,
+      "p50_ms": 171.83,
+      "p95_ms": 175.25
+    },
+    {
+      "batch_size": 1,
+      "clients": 16,
+      "requests": 48,
+      "errors": 0,
+      "wall_s": 1.062,
+      "agg_inputs_per_s": 45.2,
+      "agg_tokens_per_s": 34178.2,
+      "p50_ms": 344.96,
+      "p95_ms": 348.53
+    },
+    {
+      "batch_size": 16,
+      "clients": 1,
+      "requests": 12,
+      "errors": 0,
+      "wall_s": 5.496,
+      "agg_inputs_per_s": 34.9,
+      "agg_tokens_per_s": 26404.8,
+      "p50_ms": 441.11,
+      "p95_ms": 453.59
+    },
+    {
+      "batch_size": 16,
+      "clients": 4,
+      "requests": 12,
+      "errors": 0,
+      "wall_s": 4.783,
+      "agg_inputs_per_s": 40.1,
+      "agg_tokens_per_s": 30338.1,
+      "p50_ms": 1556.67,
+      "p95_ms": 1601.63
+    },
+    {
+      "batch_size": 16,
+      "clients": 8,
+      "requests": 24,
+      "errors": 0,
+      "wall_s": 9.496,
+      "agg_inputs_per_s": 40.4,
+      "agg_tokens_per_s": 30604.8,
+      "p50_ms": 3119.22,
+      "p95_ms": 3131.28
+    }
+  ]
+}

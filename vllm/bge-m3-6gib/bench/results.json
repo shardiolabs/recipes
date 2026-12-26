@@ -1,0 +1,291 @@
+{
+  "model": "bge-m3-vllm-6gib",
+  "engine": "vllm",
+  "native_dim": 1024,
+  "vram_idle_mib": 1562,
+  "vram_idle_gib": 1.53,
+  "vram_peak_mib": 1764,
+  "vram_peak_gib": 1.72,
+  "contract": {
+    "single_float": {
+      "pass": true,
+      "dim": 1024,
+      "norm": 1.0,
+      "model_echo": "bge-m3-vllm-6gib",
+      "latency_ms": 63.82,
+      "keystone_metrics": {
+        "input_tokens": {
+          "source": "engine",
+          "value": 6
+        },
+        "inputs": {
+          "source": "router",
+          "value": 1
+        },
+        "time_to_response_ms": {
+          "source": "router",
+          "value": 18.14
+        },
+        "total_ms": {
+          "source": "router",
+          "value": 21.408
+        }
+      }
+    },
+    "base64_parity": {
+      "pass": true,
+      "dim": 1024,
+      "cosine": 1.0
+    },
+    "batch_16_order": {
+      "pass": true,
+      "latency_ms": 75.37,
+      "prompt_tokens": 176
+    },
+    "token_ids_input": {
+      "pass": true,
+      "status": 200
+    },
+    "dimensions_mrl": {
+      "256": {
+        "status": 400,
+        "code": "engine_rejected",
+        "message": "Model 'bge-m3-vllm-6gib' does not support Matryoshka embeddings; dimensions must be unset (received dimensions=256)."
+      },
+      "1024": {
+        "status": 400,
+        "code": "engine_rejected",
+        "message": "Model 'bge-m3-vllm-6gib' does not support Matryoshka embeddings; dimensions must be unset (received dimensions=1024)."
+      }
+    },
+    "api_mismatch_chat": {
+      "pass": true,
+      "status": 400,
+      "code": "api_mismatch"
+    },
+    "reject_unknown_field": {
+      "pass": true,
+      "status": 400,
+      "code": "invalid_request"
+    }
+  },
+  "retrieval": {
+    "top1": "8/8",
+    "top1_acc": 1.0,
+    "mrr": 1.0,
+    "mean_margin": 0.2264,
+    "per_query": [
+      {
+        "q": 0,
+        "rank": 1,
+        "pos_cos": 0.6778,
+        "best_neg_cos": 0.5092
+      },
+      {
+        "q": 1,
+        "rank": 1,
+        "pos_cos": 0.6684,
+        "best_neg_cos": 0.4575
+      },
+      {
+        "q": 2,
+        "rank": 1,
+        "pos_cos": 0.4698,
+        "best_neg_cos": 0.3629
+      },
+      {
+        "q": 3,
+        "rank": 1,
+        "pos_cos": 0.6845,
+        "best_neg_cos": 0.3856
+      },
+      {
+        "q": 4,
+        "rank": 1,
+        "pos_cos": 0.6538,
+        "best_neg_cos": 0.3939
+      },
+      {
+        "q": 5,
+        "rank": 1,
+        "pos_cos": 0.7544,
+        "best_neg_cos": 0.4244
+      },
+      {
+        "q": 6,
+        "rank": 1,
+        "pos_cos": 0.6311,
+        "best_neg_cos": 0.4401
+      },
+      {
+        "q": 7,
+        "rank": 1,
+        "pos_cos": 0.6994,
+        "best_neg_cos": 0.4543
+      }
+    ]
+  },
+  "latency_matrix": [
+    {
+      "target_tokens": 32,
+      "batch_size": 1,
+      "actual_prompt_tokens": 36,
+      "tokens_per_input": 36.0,
+      "median_ms": 21.41,
+      "inputs_per_s": 46.7,
+      "tokens_per_s": 1681.3
+    },
+    {
+      "target_tokens": 32,
+      "batch_size": 16,
+      "actual_prompt_tokens": 576,
+      "tokens_per_input": 36.0,
+      "median_ms": 89.28,
+      "inputs_per_s": 179.2,
+      "tokens_per_s": 6451.8
+    },
+    {
+      "target_tokens": 32,
+      "batch_size": 64,
+      "actual_prompt_tokens": 2294,
+      "tokens_per_input": 35.8,
+      "median_ms": 181.97,
+      "inputs_per_s": 351.7,
+      "tokens_per_s": 12606.4
+    },
+    {
+      "target_tokens": 512,
+      "batch_size": 1,
+      "actual_prompt_tokens": 747,
+      "tokens_per_input": 747.0,
+      "median_ms": 38.95,
+      "inputs_per_s": 25.7,
+      "tokens_per_s": 19179.2
+    },
+    {
+      "target_tokens": 512,
+      "batch_size": 16,
+      "actual_prompt_tokens": 11952,
+      "tokens_per_input": 747.0,
+      "median_ms": 261.29,
+      "inputs_per_s": 61.2,
+      "tokens_per_s": 45743.0
+    },
+    {
+      "target_tokens": 512,
+      "batch_size": 64,
+      "actual_prompt_tokens": 47819,
+      "tokens_per_input": 747.2,
+      "median_ms": 872.7,
+      "inputs_per_s": 73.3,
+      "tokens_per_s": 54794.2
+    },
+    {
+      "target_tokens": 4096,
+      "batch_size": 1,
+      "actual_prompt_tokens": 5899,
+      "tokens_per_input": 5899.0,
+      "median_ms": 177.43,
+      "inputs_per_s": 5.6,
+      "tokens_per_s": 33247.1
+    },
+    {
+      "target_tokens": 4096,
+      "batch_size": 4,
+      "actual_prompt_tokens": 23596,
+      "tokens_per_input": 5899.0,
+      "median_ms": 594.32,
+      "inputs_per_s": 6.7,
+      "tokens_per_s": 39702.5
+    },
+    {
+      "target_tokens": 7600,
+      "batch_size": 1,
+      "error": "HTTP 400: {'code': 'engine_rejected', 'message': \"This model's maximum context length is 8192 tokens. However, your prompt contains at least 8193 input tokens, which exceeds this limit even without any output tokens. Please reduce the length of the input prompt. (parameter=input_tokens, value=8193)\"}"
+    },
+    {
+      "target_tokens": 7600,
+      "batch_size": 4,
+      "error": "HTTP 400: {'code': 'engine_rejected', 'message': \"This model's maximum context length is 8192 tokens. However, your prompt contains at least 8193 input tokens, which exceeds this limit even without any output tokens. Please reduce the length of the input prompt. (parameter=input_tokens, value=8193)\"}"
+    }
+  ],
+  "concurrency": [
+    {
+      "batch_size": 1,
+      "clients": 1,
+      "requests": 12,
+      "errors": 0,
+      "wall_s": 0.42,
+      "agg_inputs_per_s": 28.5,
+      "agg_tokens_per_s": 21542.2,
+      "p50_ms": 33.49,
+      "p95_ms": 37.33
+    },
+    {
+      "batch_size": 1,
+      "clients": 4,
+      "requests": 12,
+      "errors": 0,
+      "wall_s": 0.208,
+      "agg_inputs_per_s": 57.8,
+      "agg_tokens_per_s": 43652.1,
+      "p50_ms": 60.03,
+      "p95_ms": 75.21
+    },
+    {
+      "batch_size": 1,
+      "clients": 8,
+      "requests": 24,
+      "errors": 0,
+      "wall_s": 0.341,
+      "agg_inputs_per_s": 70.3,
+      "agg_tokens_per_s": 53145.1,
+      "p50_ms": 98.58,
+      "p95_ms": 139.34
+    },
+    {
+      "batch_size": 1,
+      "clients": 16,
+      "requests": 48,
+      "errors": 0,
+      "wall_s": 0.546,
+      "agg_inputs_per_s": 87.9,
+      "agg_tokens_per_s": 66450.3,
+      "p50_ms": 166.51,
+      "p95_ms": 202.42
+    },
+    {
+      "batch_size": 16,
+      "clients": 1,
+      "requests": 12,
+      "errors": 0,
+      "wall_s": 3.224,
+      "agg_inputs_per_s": 59.5,
+      "agg_tokens_per_s": 45006.6,
+      "p50_ms": 262.23,
+      "p95_ms": 281.37
+    },
+    {
+      "batch_size": 16,
+      "clients": 4,
+      "requests": 12,
+      "errors": 0,
+      "wall_s": 2.08,
+      "agg_inputs_per_s": 92.3,
+      "agg_tokens_per_s": 69781.0,
+      "p50_ms": 602.76,
+      "p95_ms": 837.61
+    },
+    {
+      "batch_size": 16,
+      "clients": 8,
+      "requests": 24,
+      "errors": 0,
+      "wall_s": 3.996,
+      "agg_inputs_per_s": 96.1,
+      "agg_tokens_per_s": 72731.2,
+      "p50_ms": 1304.62,
+      "p95_ms": 1324.18
+    }
+  ]
+}
