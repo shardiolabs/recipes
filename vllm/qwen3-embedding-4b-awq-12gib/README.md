@@ -1,8 +1,8 @@
-# Qwen3-Embedding-4B AWQ-INT4 on stock vLLM 0.35.0 (6–8 GiB tier, `api: embeddings`)
+# Qwen3-Embedding-4B AWQ-INT4 on stock vLLM 0.35.0 (8–12 GiB tier, `api: embeddings`)
 
 **Smallest physical VRAM footprint and highest short-text batching** across all tested `Qwen3-Embedding-4B` recipes:
-- **Primary (`16k` ctx, [deployment.yaml](deployment.yaml)):** `5.36 GiB` idle / **`5.61 GiB`** physical peak VRAM, **`173.0 inp/s`** (`32t×64`), **`8,422 tok/s`** uncached (`512t×16 C4`), Matryoshka `dimensions` PASS, **`deep` park `477 MiB` → `6 s` auto-wake**.
-- **Companion (`8k` ctx, [deployment-6gib.yaml](deployment-6gib.yaml)):** `4.19 GiB` idle / **`4.44 GiB`** physical peak VRAM (`6.33 GiB` Keystone startup reservation — strict `8 GiB` fit under default reserve, or `6 GiB` physically), **`166.8 inp/s`**, **`8,409 tok/s`**, **`deep` park `477 MiB` → `5 s` auto-wake**.
+- **Primary (`16k` ctx, 12 GiB tier, [deployment.yaml](deployment.yaml)):** `5.36 GiB` idle / **`5.61 GiB`** physical peak VRAM (`8.28 GiB` Keystone startup reservation, fits **12 GiB** default managed limit `11.00 GiB`), **`173.0 inp/s`** (`32t×64`), **`8,422 tok/s`** uncached (`512t×16 C4`), Matryoshka `dimensions` PASS, **`deep` park `477 MiB` → `6 s` auto-wake**.
+- **Companion (`8k` ctx, strict 8 GiB tier, [deployment-8gib.yaml](deployment-8gib.yaml)):** `4.19 GiB` idle / **`4.44 GiB`** physical peak VRAM (`6.33 GiB` Keystone startup reservation — fits **8 GiB** default managed limit `7.00 GiB` with `residency: deep` enabled), **`166.8 inp/s`**, **`8,409 tok/s`**, **`deep` park `477 MiB` → `5 s` auto-wake**.
 
 ## Exact Pins & Hardware
 
@@ -12,30 +12,30 @@
 | Engine | Stock `vLLM 0.35.0` (`torch 2.14.0+cu130`, CUDA `13.0`; `--runner pooling`, `--hf-overrides '{"is_matryoshka": true}'`) |
 | Checkpoint | [`drawais/Qwen3-Embedding-4B-AWQ-INT4`](https://huggingface.co/drawais/Qwen3-Embedding-4B-AWQ-INT4) @ `4bc9db2f5d926943543f006c4db400755c967553` (`2.47 GiB` W4A16 `compressed-tensors`, Apache-2.0) |
 | Hardware measured | 1× NVIDIA GeForce RTX 3090 `24 GB` (SM86, Ubuntu 24.04.5 LTS, Driver `595.99.02`, CUDA `13.2`) |
-| Target VRAM tier | **6–8 GiB** discrete (`4.44 GiB` peak at `8k`; `5.61 GiB` peak at `16k`; Keystone startup estimates `6.33 GiB` / `8.28 GiB`) |
+| Target VRAM tier | **8 GiB** (companion `8k`: `4.44 GiB` peak, `6.33 GiB` Keystone startup `<= 7.00 GiB` limit) and **12 GiB** (primary `16k`: `5.61 GiB` peak, `8.28 GiB` Keystone startup `<= 11.00 GiB` limit) |
 | Residency & parking | `deep`: parks down to **`477 MiB`**, auto-wakes in **`5–6 s`** (HTTP `200`) |
 | Quality | Retrieval Top-1 **`8/8`** (`MRR 1.0`, mean margin `0.3884`); `0.9605` mean cosine vs. BF16 (`min 0.9497`) |
 | Measured | `2026-12-26` |
 
-> **Cosine parity tradeoff:** W4A16 AWQ-INT4 scores `8/8` (`MRR 1.0`) on retrieval and delivers `2.9–3.0×` faster short-text batching than `llama.cpp`, plus Matryoshka truncation and `5–6 s` deep parking, at `0.9605` mean cosine vs. BF16. If your index requires near-lossless BF16 vector parity on an 8 GiB card, use [llamacpp/qwen3-embedding-4b-q8_0-8gib](../../llamacpp/qwen3-embedding-4b-q8_0-8gib/) (`0.9995` cosine) or [vllm/qwen3-embedding-4b-bf16-12gib](../qwen3-embedding-4b-bf16-12gib/) on 12 GiB (`0.99993` cosine).
+> **Cosine parity tradeoff:** W4A16 AWQ-INT4 scores `8/8` (`MRR 1.0`) on retrieval and delivers `2.6–3.0×` faster short-text batching than `llama.cpp` (`2.6–2.7×` vs. `Q4_K_M`, `2.9–3.0×` vs. `Q8_0`), plus Matryoshka truncation and `5–6 s` deep parking, at `0.9605` mean cosine vs. BF16. If your index requires near-lossless BF16 vector parity on an 8 GiB card, use [llamacpp/qwen3-embedding-4b-q8_0-8gib](../../llamacpp/qwen3-embedding-4b-q8_0-8gib/) (`0.9995` cosine); on a 16 GiB card, use [vllm/qwen3-embedding-4b-bf16-16gib](../qwen3-embedding-4b-bf16-16gib/) (`0.99993` cosine).
 
 ## Quickstart
 
 ```bash
 keystone engine add /path/to/vllm-venv --name vllm --approve-option=--hf-overrides
 
-# 16k ctx (5.61 GiB physical peak)
-keystone deploy model --file vllm/qwen3-embedding-4b-awq-8gib/deployment.yaml
-keystone start deployment qwen3-emb-4b-vllm-awq-8gib --wait
+# 12 GiB tier — 16k ctx (5.61 GiB physical peak, 8.28 GiB Keystone startup)
+keystone deploy model --file vllm/qwen3-embedding-4b-awq-12gib/deployment.yaml
+keystone start deployment qwen3-emb-4b-vllm-awq-12gib --wait
 
-# Or 8k ctx (4.44 GiB physical peak, 6.33 GiB Keystone startup — strict 8 GiB fit)
-keystone deploy model --file vllm/qwen3-embedding-4b-awq-8gib/deployment-6gib.yaml
-keystone start deployment qwen3-emb-4b-vllm-awq-6gib --wait
+# Or strict 8 GiB tier — 8k ctx (4.44 GiB physical peak, 6.33 GiB Keystone startup <= 7.00 GiB limit)
+keystone deploy model --file vllm/qwen3-embedding-4b-awq-12gib/deployment-8gib.yaml
+keystone start deployment qwen3-emb-4b-vllm-awq-8gib --wait
 ```
 
 ## Measured Performance (`16k` primary)
 
-Full data: [bench/results.json](bench/results.json) · [bench/park.json](bench/park.json) · [bench/results-6gib.json](bench/results-6gib.json) · [bench/park-6gib.json](bench/park-6gib.json) · [bench/parity-vs-bf16.json](bench/parity-vs-bf16.json).
+Full data: [bench/results.json](bench/results.json) · [bench/park.json](bench/park.json) · [bench/results-8gib.json](bench/results-8gib.json) · [bench/park-8gib.json](bench/park-8gib.json) · [bench/parity-vs-bf16.json](bench/parity-vs-bf16.json).
 
 ### Batch Size × Input Length (`16k`)
 
@@ -65,7 +65,7 @@ Full data: [bench/results.json](bench/results.json) · [bench/park.json](bench/p
 | `16` | `C4` | `16.7` | 8,422 | `3,813.6` | `4,018.4` | `0` |
 | `16` | `C8` | `16.8` | **8,468** | `7,441.9` | `7,687.4` | `0` |
 
-### Companion `8k` (`deployment-6gib.yaml`) Summary
+### Companion `8k` (`deployment-8gib.yaml`) Summary
 
 | Metric | Value |
 |---|---|

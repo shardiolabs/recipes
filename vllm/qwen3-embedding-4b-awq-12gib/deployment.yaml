@@ -1,7 +1,7 @@
 # Qwen3-Embedding-4B W4A16 AWQ-INT4 (2.47 GiB, compressed-tensors) on stock vLLM 0.35.0,
-# 8 GiB discrete GPU tier (api: embeddings, 16k ctx, C32, Matryoshka MRL, deep park).
+# 12 GiB discrete GPU tier (api: embeddings, 16k ctx, C32, Matryoshka MRL, deep park).
 # Measured through Keystone 0.6.0 on 1x NVIDIA GeForce RTX 3090 24 GB (2026-12-26):
-#   - 5.36 GiB idle / 5.61 GiB physical peak VRAM
+#   - 5.36 GiB idle / 5.61 GiB physical peak VRAM (8.28 GiB Keystone startup reservation, fits 12 GiB)
 #   - Deep park drops VRAM to 477 MiB and auto-wakes in 6 s (HTTP 200)
 #   - 8/8 retrieval (MRR 1.0, margin 0.3884), 0.9605 cosine vs BF16, MRL 256/1024/2560 PASS
 #   - 173.0 inputs/s @ 32t x 64 (short-text leader); 8,422 tok/s uncached @ 512t x 16 C4
@@ -11,11 +11,11 @@
 #        keystone engine add /path/to/vllm-venv --name vllm \
 #          --approve-option=--hf-overrides
 #   2. Deploy and start:
-#        keystone deploy model --file vllm/qwen3-embedding-4b-awq-8gib/deployment.yaml
-#        keystone start deployment qwen3-emb-4b-vllm-awq-8gib --wait
+#        keystone deploy model --file vllm/qwen3-embedding-4b-awq-12gib/deployment.yaml
+#        keystone start deployment qwen3-emb-4b-vllm-awq-12gib --wait
 schema_version: 1
 kind: deployment
-name: qwen3-emb-4b-vllm-awq-8gib
+name: qwen3-emb-4b-vllm-awq-12gib
 engine: vllm
 api: embeddings
 model: {hf: drawais/Qwen3-Embedding-4B-AWQ-INT4@4bc9db2f5d926943543f006c4db400755c967553}

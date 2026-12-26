@@ -1,6 +1,6 @@
 # Qwen3-Embedding-4B Q8_0 on llama.cpp (8 GiB tier, near-lossless vs. BF16, `api: embeddings`)
 
-**Near-lossless BF16 vector parity (`0.9995` mean cosine)** strictly inside an **8 GiB** GPU (`6.45 GiB` idle / **`6.53 GiB`** peak VRAM, `6.84 GiB` declared GPU reservation under Keystone's `7.0 GiB` managed limit). Runs `2×8,192` `q8_0` KV slots at **`8,154 tok/s`** uncached (`512t C4`) — over **2× faster** than 8B `Q8_0` (`3,837 tok/s`) on half the VRAM tier.
+**Near-lossless BF16 vector parity (`0.9995` mean cosine)** strictly inside an **8 GiB** GPU (`6.45 GiB` idle / **`6.53 GiB`** peak VRAM, `6.84 GiB` declared GPU reservation under Keystone's `7.00 GiB` / `7,168 MiB` default managed limit). Runs `2×8,192` `q8_0` KV slots at **`8,153 tok/s`** uncached (`512t×16 C4`) — and **`8,180 tok/s`** at `512t C8` (`2.1×` faster than 8B `Q8_0`'s `3,837 tok/s` at `512t C8`, on two-thirds the VRAM tier: 8 GiB vs. 12 GiB).
 
 ## Exact Pins & Hardware
 
@@ -27,7 +27,7 @@ keystone start deployment qwen3-emb-4b-q8-8gib --wait
 
 ## Measured Performance
 
-Measured through Keystone `0.6.0` on `1× NVIDIA GeForce RTX 3090 24 GB` (`2026-12-26`). Full data: [bench/results.json](bench/results.json) · [bench/parity-vs-bf16.json](bench/parity-vs-bf16.json).
+Measured through Keystone `0.6.0` on `1× NVIDIA GeForce RTX 3090 24 GB` (`2026-12-26`). Every concurrency prompt uses a unique per-request prefix so automatic prefix caching does not inflate measured throughput. Full data: [bench/results.json](bench/results.json) · [bench/parity-vs-bf16.json](bench/parity-vs-bf16.json).
 
 ### Batch Size × Input Length
 

@@ -1,13 +1,13 @@
-# Companion 6 GiB tier: Qwen3-Embedding-4B W4A16 AWQ-INT4 (2.47 GiB) on stock vLLM 0.35.0
+# Companion 8 GiB tier: Qwen3-Embedding-4B W4A16 AWQ-INT4 (2.47 GiB) on stock vLLM 0.35.0
 # (api: embeddings, 8k ctx, C32, Matryoshka MRL, deep park).
 # Measured through Keystone 0.6.0 on 1x NVIDIA GeForce RTX 3090 24 GB (2026-12-26):
-#   - 4.19 GiB idle / 4.44 GiB physical peak VRAM (6.33 GiB Keystone startup reservation)
+#   - 4.19 GiB idle / 4.44 GiB physical peak VRAM (6.33 GiB Keystone startup reservation, fits 8 GiB <= 7.00 GiB limit)
 #   - Deep park drops VRAM to 477 MiB and auto-wakes in 5 s (HTTP 200)
 #   - 8/8 retrieval (MRR 1.0, margin 0.3884), 0.9605 cosine vs BF16, MRL 256/1024/2560 PASS
 #   - 166.8 inputs/s @ 32t x 64; 8,409 tok/s uncached @ 512t x 16 C4
 schema_version: 1
 kind: deployment
-name: qwen3-emb-4b-vllm-awq-6gib
+name: qwen3-emb-4b-vllm-awq-8gib
 engine: vllm
 api: embeddings
 model: {hf: drawais/Qwen3-Embedding-4B-AWQ-INT4@4bc9db2f5d926943543f006c4db400755c967553}

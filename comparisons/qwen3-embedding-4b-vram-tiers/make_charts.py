@@ -109,19 +109,9 @@ def load_data() -> dict:
 
     entries = [
         load_entry(
-            "vllm_awq_6gib",
-            "vLLM 0.35 · AWQ-INT4",
-            "8k ctx · MRL · 5 s wake",
-            "vllm", "6 GiB",
-            REPO / "vllm/qwen3-embedding-4b-awq-8gib/bench/results-6gib.json",
-            REPO / "vllm/qwen3-embedding-4b-awq-8gib/bench/parity-vs-bf16.json",
-            "qwen3-emb-4b-vllm-awq-6gib",
-            REPO / "vllm/qwen3-embedding-4b-awq-8gib/bench/park-6gib.json",
-        ),
-        load_entry(
             "llamacpp_q4km_6gib",
             "llama.cpp · Q4_K_M",
-            "2×8k · q8_0 KV · strict 6 GiB",
+            "6 GiB tier · 2×8k · q8_0 KV",
             "llamacpp", "6 GiB",
             REPO / "llamacpp/qwen3-embedding-4b-q4km-6gib/bench/results.json",
             REPO / "llamacpp/qwen3-embedding-4b-q4km-6gib/bench/parity-vs-bf16.json",
@@ -130,53 +120,79 @@ def load_data() -> dict:
         load_entry(
             "vllm_awq_8gib",
             "vLLM 0.35 · AWQ-INT4",
-            "16k ctx · MRL · 6 s wake",
+            "8 GiB tier · 8k · MRL · 5 s wake",
             "vllm", "8 GiB",
-            REPO / "vllm/qwen3-embedding-4b-awq-8gib/bench/results.json",
-            REPO / "vllm/qwen3-embedding-4b-awq-8gib/bench/parity-vs-bf16.json",
-            "qwen3-emb-4b-vllm-awq-8gib",
-            REPO / "vllm/qwen3-embedding-4b-awq-8gib/bench/park.json",
+            REPO / "vllm/qwen3-embedding-4b-awq-12gib/bench/results-8gib.json",
+            REPO / "vllm/qwen3-embedding-4b-awq-12gib/bench/parity-vs-bf16.json",
+            "qwen3-emb-4b-vllm-awq-6gib",
+            REPO / "vllm/qwen3-embedding-4b-awq-12gib/bench/park-8gib.json",
         ),
         load_entry(
             "llamacpp_q8_8gib",
             "llama.cpp · Q8_0",
-            "2×8k · q8_0 KV · strict 8 GiB",
+            "8 GiB tier · 2×8k · q8_0 KV",
             "llamacpp", "8 GiB",
             REPO / "llamacpp/qwen3-embedding-4b-q8_0-8gib/bench/results.json",
             REPO / "llamacpp/qwen3-embedding-4b-q8_0-8gib/bench/parity-vs-bf16.json",
             "qwen3-emb-4b-q8-8gib",
         ),
         load_entry(
-            "vllm_bf16_12gib",
-            "vLLM 0.35 · BF16",
-            "16k ctx · MRL · deep park",
+            "vllm_awq_12gib",
+            "vLLM 0.35 · AWQ-INT4",
+            "12 GiB tier · 16k · MRL · 6 s wake",
             "vllm", "12 GiB",
-            REPO / "vllm/qwen3-embedding-4b-bf16-12gib/bench/results.json",
-            REPO / "vllm/qwen3-embedding-4b-bf16-12gib/bench/parity-vs-bf16.json",
-            "qwen3-emb-4b-vllm-bf16-12gib",
-            REPO / "vllm/qwen3-embedding-4b-bf16-12gib/bench/park.json",
+            REPO / "vllm/qwen3-embedding-4b-awq-12gib/bench/results.json",
+            REPO / "vllm/qwen3-embedding-4b-awq-12gib/bench/parity-vs-bf16.json",
+            "qwen3-emb-4b-vllm-awq-8gib",
+            REPO / "vllm/qwen3-embedding-4b-awq-12gib/bench/park.json",
         ),
         load_entry(
             "vllm_bf16_16gib",
             "vLLM 0.35 · BF16",
-            "32k ctx · MRL · deep park",
+            "16 GiB tier · 16k · MRL · deep park",
             "vllm", "16 GiB",
             REPO / "vllm/qwen3-embedding-4b-bf16-16gib/bench/results.json",
             REPO / "vllm/qwen3-embedding-4b-bf16-16gib/bench/parity-vs-bf16.json",
-            "qwen3-emb-4b-vllm-bf16-16gib",
+            "qwen3-emb-4b-vllm-bf16-12gib",
             REPO / "vllm/qwen3-embedding-4b-bf16-16gib/bench/park.json",
         ),
         load_entry(
-            "sglang_bf16_16gib",
+            "vllm_bf16_24gib",
+            "vLLM 0.35 · BF16",
+            "24 GiB tier · 32k · MRL · deep park",
+            "vllm", "24 GiB",
+            REPO / "vllm/qwen3-embedding-4b-bf16-24gib/bench/results.json",
+            REPO / "vllm/qwen3-embedding-4b-bf16-24gib/bench/parity-vs-bf16.json",
+            "qwen3-emb-4b-vllm-bf16-16gib",
+            REPO / "vllm/qwen3-embedding-4b-bf16-24gib/bench/park.json",
+        ),
+        load_entry(
+            "sglang_bf16_24gib",
             "SGLang 1.0.1 · BF16",
-            "32k ctx · MRL · restart_only",
-            "sglang", "16 GiB",
-            REPO / "sglang/qwen3-embedding-4b-bf16-16gib/bench/results.json",
-            REPO / "sglang/qwen3-embedding-4b-bf16-16gib/bench/parity-vs-bf16.json",
+            "24 GiB tier · 32k · MRL · restart_only",
+            "sglang", "24 GiB",
+            REPO / "sglang/qwen3-embedding-4b-bf16-24gib/bench/results.json",
+            REPO / "sglang/qwen3-embedding-4b-bf16-24gib/bench/parity-vs-bf16.json",
             "qwen3-emb-4b-sglang-bf16-16gib",
         ),
     ]
-    return {"entries": entries, "by_key": {e["key"]: e for e in entries}}
+    bf16_8b_bench = json.loads((REPO / "vllm/qwen3-embedding-8b-bf16-24gib/bench/results.json").read_text())
+    bf16_8b_c4 = next(
+        r["agg_tokens_per_s"]
+        for r in bf16_8b_bench["concurrency"]
+        if r["batch_size"] == 16 and r["clients"] == 4
+    )
+    bf16_4b_bench = json.loads((REPO / "vllm/qwen3-embedding-4b-bf16-24gib/bench/results.json").read_text())
+    bf16_4b_c4 = next(
+        r["agg_tokens_per_s"]
+        for r in bf16_4b_bench["concurrency"]
+        if r["batch_size"] == 16 and r["clients"] == 4
+    )
+    return {
+        "entries": entries,
+        "by_key": {e["key"]: e for e in entries},
+        "ratio_vs_8b": bf16_4b_c4 / bf16_8b_c4,
+    }
 
 
 def add_logo(fig, logo_path: Path, x: float = 0.036, y: float = 0.935, target_h_px: int = 34):
@@ -231,13 +247,13 @@ def draw_hero(data: dict, theme_name: str, out_path: Path) -> None:
 
     fig.text(
         0.036, 0.858,
-        "Qwen3-Embedding-4B Across 6, 8, 12 & 16 GiB GPUs",
-        fontsize=26.0, fontweight="bold", color=T["text"], ha="left", va="center",
+        "Qwen3-Embedding-4B Across 6, 8, 12, 16 & 24 GiB GPUs",
+        fontsize=25.5, fontweight="bold", color=T["text"], ha="left", va="center",
     )
     fig.text(
         0.036, 0.808,
-        "Live-verified Keystone recipes · Peak VRAM footprint, BF16 cosine parity & uncached batched throughput",
-        fontsize=13.5, color=T["muted"], ha="left", va="center",
+        "Live-verified Keystone recipes · Physical peak VRAM, default admission tier, BF16 parity & uncached throughput",
+        fontsize=13.2, color=T["muted"], ha="left", va="center",
     )
 
     div = fig.add_axes([0.036, 0.773, 0.928, 0.0018])
@@ -331,10 +347,12 @@ def draw_hero(data: dict, theme_name: str, out_path: Path) -> None:
             zorder=4,
         )
 
+    min_short = min(e["short_64_ips"] for e in entries)
+    max_short = max(e["short_64_ips"] for e in entries)
     fig.text(
         0.056, 0.115,
-        "*Cosine parity across 24 pinned vectors vs. vLLM BF16. Throughput is peak 100% uncached (~512 tok × 16); short-text 32t×64 hits 58–173 inp/s.",
-        fontsize=8.3, style="italic", color=T["muted"], ha="left", va="center", zorder=3,
+        f"*Physical peak VRAM; tiers reflect default Keystone admission. Peak uncached ~512t×16; 32t×64 hits {min_short:.0f}–{max_short:.0f} inp/s.",
+        fontsize=8.2, style="italic", color=T["muted"], ha="left", va="center", zorder=3,
     )
 
     rx = 0.640
@@ -342,36 +360,37 @@ def draw_hero(data: dict, theme_name: str, out_path: Path) -> None:
     ch = 0.203
     gap = 0.0215
 
-    awq6 = by_key["vllm_awq_6gib"]
     q4 = by_key["llamacpp_q4km_6gib"]
     awq8 = by_key["vllm_awq_8gib"]
     q8 = by_key["llamacpp_q8_8gib"]
-    vbf12 = by_key["vllm_bf16_12gib"]
+    awq12 = by_key["vllm_awq_12gib"]
     vbf16 = by_key["vllm_bf16_16gib"]
+    vbf24 = by_key["vllm_bf16_24gib"]
 
-    short_ratio = awq8["short_64_ips"] / q8["short_64_ips"]
+    short_ratio_8 = awq8["short_64_ips"] / q8["short_64_ips"]
+    ratio_vs_8b = data["ratio_vs_8b"]
 
     cards = [
         (
-            "1 · 6 GiB ENTRY FLOOR",
-            f"{awq6['vram_peak']:.2f}–{q4['vram_peak']:.2f} GiB peak",
+            "1 · 6–8 GiB ENTRY FLOOR",
+            f"{awq8['vram_peak']:.2f}–{q8['vram_peak']:.2f} GiB peak",
             T["llamacpp"],
-            f"vLLM AWQ-INT4 runs 8k ctx at {awq6['vram_peak']:.2f} GiB with MRL & {awq6['park']['wake_s']} s deep-park wake ({awq6['park']['parked_vram_mib']} MiB parked). llama.cpp Q4_K_M ({q4['vram_peak']:.2f} GiB, 2×8k) holds {q4['cos']:.4f} cosine.",
-            "Fits 6 GiB GPUs · 8/8 retrieval (MRR 1.0).",
+            f"llama.cpp Q4_K_M ({q4['vram_peak']:.2f} GiB peak, 4.98 GiB decl.) fits 6 GiB ({q4['cos']:.4f} cos). On 8 GiB, vLLM AWQ 8k ({awq8['vram_peak']:.2f} GiB) adds MRL, {awq8['park']['wake_s']} s wake & {short_ratio_8:.1f}× batching.",
+            "Strict 6 & 8 GiB admission · 8/8 retrieval (MRR 1.0).",
         ),
         (
-            "2 · 8 GiB: PARITY VS. BATCHING",
-            f"{q8['cos']:.4f} cos  vs  {awq8['short_64_ips']:.0f} inp/s",
+            "2 · 8–12 GiB: PARITY VS. BATCHING",
+            f"{q8['cos']:.4f} cos  vs  {awq12['short_64_ips']:.0f} inp/s",
             T["accent_text"],
-            f"llama.cpp Q8_0 ({q8['vram_peak']:.2f} GiB, strict 8 GiB) is near-lossless vs. BF16. vLLM AWQ-INT4 ({awq8['vram_peak']:.2f} GiB, 16k) gives {short_ratio:.1f}× short-text batching, MRL & {awq8['park']['wake_s']} s wake.",
-            f"{q8['uncached_512_tps']/1000:.1f}k–{awq8['uncached_512_tps']/1000:.1f}k tok/s uncached on an 8 GiB budget.",
+            f"llama.cpp Q8_0 ({q8['vram_peak']:.2f} GiB, 8 GiB tier) is near-lossless vs. BF16. vLLM AWQ 16k ({awq12['vram_peak']:.2f} GiB, 12 GiB tier) hits {awq12['short_64_ips']:.0f} inp/s with {awq12['park']['wake_s']} s deep-park wake.",
+            f"{q8['uncached_512_tps']/1000:.1f}k–{awq12['uncached_512_tps']/1000:.1f}k tok/s uncached across 8–12 GiB.",
         ),
         (
-            "3 · UNQUANTIZED BF16 ON 12–16 GiB",
-            f"{vbf16['uncached_512_tps']/1000:.1f}k tok/s  ·  {vbf16['park']['parked_vram_mib']} MiB parked",
+            "3 · UNQUANTIZED BF16 ON 16–24 GiB",
+            f"{vbf24['uncached_512_tps']/1000:.1f}k tok/s  ·  {vbf24['park']['parked_vram_mib']} MiB parked",
             T["sglang"],
-            f"Official BF16 fits 12 GiB at 16k ({vbf12['vram_peak']:.2f} GiB) and 16 GiB at full 32k ({vbf16['vram_peak']:.2f} GiB) — 1.95× faster than 8B BF16 on the same RTX 3090.",
-            f"vLLM deep-parks to {vbf16['park']['parked_vram_mib']} MiB · {vbf16['park']['wake_s']} s auto-wake.",
+            f"Official BF16 fits 16 GiB at 16k ({vbf16['vram_peak']:.2f} GiB peak, 12.19 GiB startup) and 24 GiB at full 32k ({vbf24['vram_peak']:.2f} GiB) — {ratio_vs_8b:.2f}× faster than 8B BF16 on the same RTX 3090.",
+            f"vLLM deep-parks to {vbf24['park']['parked_vram_mib']} MiB · {vbf24['park']['wake_s']} s auto-wake.",
         ),
     ]
 

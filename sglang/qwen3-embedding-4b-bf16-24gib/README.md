@@ -1,6 +1,6 @@
-# Qwen3-Embedding-4B BF16 on stock SGLang 1.0.1 (16 GiB tier, full 32k ctx, `api: embeddings`)
+# Qwen3-Embedding-4B BF16 on stock SGLang 1.0.1 (24 GiB tier, full 32k ctx, `api: embeddings`)
 
-**Official unquantized BF16** on stock **SGLang `1.0.1`** for **16 GiB+** discrete GPUs (`14.27 GiB` idle / **`14.95 GiB`** peak VRAM, `14.92 GiB` Keystone startup reservation). Leads single-request long-context prefill (`6,642 tok/s` at `8k×4`, `4,053 tok/s` at `31k×1`) and `512t×16` single-client (`7,945 tok/s`) with `0.99986` mean cosine parity vs. vLLM BF16.
+**Official unquantized BF16** on stock **SGLang `1.0.1`** for **24 GiB+** discrete GPUs (`14.27 GiB` idle / **`14.95 GiB`** sampled peak VRAM, `14.92 GiB` Keystone startup reservation). Leads single-request long-context prefill (`6,642 tok/s` at `8k×4`, `4,053 tok/s` at `31k×1`) and `512t×16` single-client (`7,945 tok/s`) with `0.99986` mean cosine parity vs. vLLM BF16.
 
 ## Exact Pins & Hardware
 
@@ -10,9 +10,9 @@
 | Engine | Stock `SGLang 1.0.1` (`torch 2.15.0+cu132`, CUDA `13.2`; `--is-embedding` rendered by Keystone, `--json-model-override-args '{"is_matryoshka": true}'`) |
 | Checkpoint | [`Qwen/Qwen3-Embedding-4B`](https://huggingface.co/Qwen/Qwen3-Embedding-4B) @ `5cf2132abc99cad020ac570b19d031efec650f2b` (`7.49 GiB` official BF16, Apache-2.0) |
 | Hardware measured | 1× NVIDIA GeForce RTX 3090 `24 GB` (SM86, Ubuntu 24.04.5 LTS, Driver `595.99.02`, CUDA `13.2`) |
-| Target VRAM tier | **16 GiB+** discrete (`14.27 GiB` idle / **`14.95 GiB`** peak VRAM; `14.92 GiB` Keystone startup reservation) |
+| Target VRAM tier | **24 GiB+** discrete (`14.27 GiB` idle / **`14.95 GiB`** (`15,311 MiB`) sampled peak; exceeds a 16 GiB card's `~14.71 GiB` default 8%-reserve managed limit and `memory.request: 14000MiB`, while fitting 24 GiB's `~22.08 GiB` limit with `>7 GiB` headroom) |
 | Context & concurrency | Full `32,768` context, `max_concurrent_requests: 32`, `4,700 MiB` BF16 KV, `chunked_prefill_size: 8192` |
-| Residency & parking | `restart_only` (SGLang `1.0.1` `--is-embedding` deep-park wake is unsupported; use [vLLM BF16](../../vllm/qwen3-embedding-4b-bf16-16gib/) when `deep` parking is needed) |
+| Residency & parking | `restart_only` (deep-park wake failed during live testing on `SGLang 1.0.1` `--is-embedding`; see [sglang/qwen3-embedding-8b-bf16-24gib](../qwen3-embedding-8b-bf16-24gib/); use [vLLM BF16](../../vllm/qwen3-embedding-4b-bf16-24gib/) when `deep` parking is needed) |
 | Startup | `137 s` |
 | Quality | Retrieval Top-1 **`8/8`** (`MRR 1.0`, mean margin `0.4237`); **`0.99986`** mean cosine vs. vLLM BF16 (`min 0.99980`) |
 | Measured | `2026-12-26` |
@@ -22,8 +22,8 @@
 ```bash
 keystone engine add /path/to/sglang-venv --name sglang \
   --approve-option=--json-model-override-args
-keystone deploy model --file sglang/qwen3-embedding-4b-bf16-16gib/deployment.yaml
-keystone start deployment qwen3-emb-4b-sglang-bf16-16gib --wait
+keystone deploy model --file sglang/qwen3-embedding-4b-bf16-24gib/deployment.yaml
+keystone start deployment qwen3-emb-4b-sglang-bf16-24gib --wait
 ```
 
 ## Measured Performance
@@ -63,8 +63,8 @@ Measured through Keystone `0.6.0` on `1× NVIDIA GeForce RTX 3090 24 GB` (`2026-
 
 | Single float | `base64` parity | Batch-16 order | Token-ID input | Matryoshka `dimensions` | `/v1/chat/completions` | Unknown field (`stream`) |
 |---|---|---|---|---|---|---|
-| PASS (`2560`-d, norm `1.000`) | `cos 0.99992` (BF16 run-to-run jitter across separate calls) | PASS | PASS | `256`, `1024`, `2560` PASS (`prefix_cosine >= 0.9999`) | `400 api_mismatch` | `400 invalid_request` |
+| PASS (`2560`-d, norm `0.9970`) | `cos 0.99992` (`base64` vs. separate `float` call; BF16 kernel variance below strict `0.999999` check, `base64_parity.pass: false` in `results.json`) | PASS | PASS | `256`, `1024`, `2560` PASS (`prefix_cosine >= 0.9999`; norms `1.0028` / `0.9991` / `0.9974`) | `400 api_mismatch` | `400 invalid_request` |
 
 ## Comparison Note
 
-Compared with [vLLM BF16 16 GiB](../../vllm/qwen3-embedding-4b-bf16-16gib/), SGLang `1.0.1` edges ahead on long-context prefill (`6,642` vs. `6,491 tok/s` at `8k×4`, `4,053` vs. `3,848 tok/s` at `31k×1`), while vLLM uses `2.08 GiB` less VRAM (`12.87` vs. `14.95 GiB`), leads short-text batching (`163.1` vs. `142.9 inp/s` at `32t×64`), produces bit-identical `1.000000` float/`base64` parity, and supports `deep` parking (`497 MiB` parked, `15 s` wake).
+Compared with [vLLM BF16 24 GiB](../../vllm/qwen3-embedding-4b-bf16-24gib/), SGLang `1.0.1` edges ahead on long-context prefill (`6,642` vs. `6,491 tok/s` at `8k×4`, `4,053` vs. `3,848 tok/s` at `31k×1`), while vLLM uses `2.08 GiB` less VRAM (`12.87` vs. `14.95 GiB`), leads short-text batching (`163.1` vs. `142.9 inp/s` at `32t×64`), produces bit-identical `1.000000` float/`base64` parity, and supports `deep` parking (`497 MiB` parked, `15 s` wake). For **16 GiB** cards in unquantized BF16, use [vLLM BF16 16 GiB](../../vllm/qwen3-embedding-4b-bf16-16gib/) (`16k` ctx, `10.64 GiB` peak, `12.19 GiB` startup).

@@ -1,6 +1,6 @@
 # Qwen3-Embedding-4B Q4_K_M on llama.cpp (6 GiB tier, `api: embeddings`)
 
-**Strict 6 GiB discrete GPU floor** with `2×8,192` `q8_0` KV (`4.79 GiB` idle / **`4.87 GiB`** peak VRAM, `5.27 GiB` declared GPU reservation). Holds **`0.9857`** mean cosine vs. BF16 (`+0.0252` higher than 4-bit AWQ) and `8/8` (`MRR 1.0`) retrieval at **`7,681 tok/s`** uncached (`512t×16 C4`).
+**Strict 6 GiB discrete GPU floor** with `2×8,192` `q8_0` KV (`4.79 GiB` idle / **`4.87 GiB`** peak VRAM, `4.98 GiB` declared GPU reservation under Keystone's `5.00 GiB` / `5,120 MiB` default 6 GiB managed limit). Holds **`0.9857`** mean cosine vs. BF16 (`+0.0252` higher than 4-bit AWQ) and `8/8` (`MRR 1.0`) retrieval at **`7,681 tok/s`** uncached (`512t×16 C4`).
 
 ## Exact Pins & Hardware
 
@@ -10,7 +10,7 @@
 | Engine | `llama.cpp 1.2.0-dev` (`9835ebd`, CUDA SM86; `--embeddings`, `--flash-attn on`, `--pooling last`) |
 | Checkpoint | [`Qwen/Qwen3-Embedding-4B-GGUF`](https://huggingface.co/Qwen/Qwen3-Embedding-4B-GGUF) @ `f4602530db1d980e16da9d7d3a70294cf5c190be` (`Qwen3-Embedding-4B-Q4_K_M.gguf`, `2.33 GiB`, Apache-2.0) |
 | Hardware measured | 1× NVIDIA GeForce RTX 3090 `24 GB` (SM86, Ubuntu 24.04.5 LTS, Driver `595.99.02`, CUDA `13.2`) |
-| Target VRAM tier | **Strict 6 GiB** discrete (`4.79 GiB` idle / **`4.87 GiB`** peak; `5,400 MiB` / `5.27 GiB` declared GPU reservation) |
+| Target VRAM tier | **Strict 6 GiB** discrete (`4.79 GiB` idle / **`4.87 GiB`** peak (`4,991 MiB`); `5,100 MiB` / `4.98 GiB` declared GPU reservation fits under Keystone's `5,120 MiB` / `5.00 GiB` default managed limit) |
 | Context & concurrency | `2×8,192` context (`q8_0` KV), `n_gpu_layers: all` |
 | Residency | `restart_only` |
 | Quality | Retrieval Top-1 **`8/8`** (`MRR 1.0`, mean margin `0.4142`); **`0.9857`** mean cosine vs. BF16 (`min 0.9806`) |
@@ -27,7 +27,7 @@ keystone start deployment qwen3-emb-4b-q4km-6gib --wait
 
 ## Measured Performance
 
-Measured through Keystone `0.6.0` on `1× NVIDIA GeForce RTX 3090 24 GB` (`2026-12-26`). Full data: [bench/results.json](bench/results.json) · [bench/parity-vs-bf16.json](bench/parity-vs-bf16.json).
+Measured through Keystone `0.6.0` on `1× NVIDIA GeForce RTX 3090 24 GB` (`2026-12-26`). Every concurrency prompt uses a unique per-request prefix so automatic prefix caching does not inflate measured throughput. Full data: [bench/results.json](bench/results.json) · [bench/parity-vs-bf16.json](bench/parity-vs-bf16.json).
 
 ### Batch Size × Input Length
 
