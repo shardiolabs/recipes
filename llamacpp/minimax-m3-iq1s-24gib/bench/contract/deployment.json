@@ -1,0 +1,326 @@
+{
+  "model": "minimax-m3-iq1s-24gib",
+  "checks": {
+    "thinking_on": {
+      "pass": true,
+      "http_status": 200,
+      "content": "391",
+      "reasoning_len": 72,
+      "reasoning_preview": "The user wants me to calculate 17 * 23 and respond with just the number.",
+      "tag_leak": null,
+      "elapsed_s": 5.562,
+      "usage": {
+        "completion_tokens": 22,
+        "prompt_tokens": 190,
+        "total_tokens": 212,
+        "prompt_tokens_details": {
+          "cached_tokens": 171
+        }
+      }
+    },
+    "thinking_off": {
+      "mode": "reasoning_effort_none",
+      "pass": true,
+      "http_status": 200,
+      "answer_correct": true,
+      "content": "399",
+      "reasoning_len": 0,
+      "reasoning_preview": "",
+      "tag_leak": null,
+      "elapsed_s": 6.596,
+      "usage": {
+        "completion_tokens": 68,
+        "prompt_tokens": 190,
+        "total_tokens": 258,
+        "prompt_tokens_details": {
+          "cached_tokens": 174
+        }
+      }
+    },
+    "tool_call": {
+      "pass": true,
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"city\":\"Lisbon\",\"unit\":\"celsius\"}",
+            "name": "get_weather"
+          },
+          "id": "RjR1HQye9CvJYMuFadMEkQx297CExcWH",
+          "type": "function"
+        }
+      ],
+      "parsed_args": {
+        "city": "Lisbon",
+        "unit": "celsius"
+      },
+      "tag_leak": null,
+      "elapsed_s": 8.965
+    },
+    "json_schema": {
+      "pass": true,
+      "http_status": 200,
+      "content": "{\"name\":\"Capybara\",\"score\":95,\"tags\":[\"fast\",\"calm\"]}",
+      "parsed": {
+        "name": "Capybara",
+        "score": 95,
+        "tags": [
+          "fast",
+          "calm"
+        ]
+      },
+      "elapsed_s": 5.267
+    },
+    "prefix_cache": {
+      "pass": true,
+      "http_status": 200,
+      "target_prefix_tokens": 8192,
+      "verification_method": "cached_tokens",
+      "cache_verified_by_usage": true,
+      "timing_inference_only": false,
+      "turn1_cold": {
+        "prompt_tokens": 7366,
+        "cached_tokens": 160,
+        "hit_rate": 0.0217,
+        "ttft_s": 37.4803
+      },
+      "turn2_cached": {
+        "prompt_tokens": 7390,
+        "cached_tokens": 7366,
+        "hit_rate": 0.9968,
+        "ttft_s": 4.3198
+      },
+      "turn3_cached": {
+        "prompt_tokens": 7417,
+        "cached_tokens": 7390,
+        "hit_rate": 0.9964,
+        "ttft_s": 4.8423
+      },
+      "best_hit_rate": 0.9968,
+      "ttft_speedup_t1_to_t2": 8.68,
+      "turn2_answer_has_needle": true
+    },
+    "long_context_retrieval": {
+      "target_tokens": 30000,
+      "pass": true,
+      "http_status": 200,
+      "content": "ORBIT-9481-COBALT",
+      "ttft_s": 137.415,
+      "total_s": 143.589,
+      "usage": {
+        "completion_tokens": 70,
+        "prompt_tokens": 26661,
+        "total_tokens": 26731,
+        "prompt_tokens_details": {
+          "cached_tokens": 160
+        }
+      },
+      "error": null
+    }
+  },
+  "probes": {
+    "stop_clipping": {
+      "pass": true,
+      "stop_marker": "delta",
+      "expected_prefix": "alpha, beta, gamma, ",
+      "nonstream": {
+        "pass": true,
+        "finish_reason": "stop",
+        "content": "",
+        "leaked_stop": false
+      },
+      "stream": {
+        "pass": true,
+        "finish_reason": "stop",
+        "content": "",
+        "leaked_stop": false
+      },
+      "tight_limit": {
+        "pass": true,
+        "finish_reason": "length",
+        "completion_tokens": 2,
+        "content": ""
+      }
+    },
+    "prestream_error_survival": {
+      "pass": false,
+      "cases": [
+        {
+          "name": "invalid_temperature",
+          "rejected_prestream": false,
+          "http_status": 200,
+          "content_type": "text/event-stream",
+          "error": "unexpected HTTP 200 for negative-control request"
+        }
+      ],
+      "post_error_health": {
+        "pass": true,
+        "http_status": 200,
+        "content": "42",
+        "elapsed_s": 5.115
+      }
+    },
+    "tool_string_json_preservation": {
+      "pass": true,
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"path\":\"package.json\",\"content\":\"{\\\"port\\\": 8080, \\\"ok\\\": true}\"}",
+            "name": "write_file"
+          },
+          "id": "TkYuelckP1B3ccpN0UoHa09Kt6l7v1pA",
+          "type": "function"
+        }
+      ],
+      "parsed_args": {
+        "path": "package.json",
+        "content": "{\"port\": 8080, \"ok\": true}"
+      },
+      "content_is_str": true,
+      "content_json_ok": true,
+      "tag_leak": null,
+      "elapsed_s": 10.714
+    },
+    "tool_stream_parallel": {
+      "pass": true,
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "tool_call_count": 2,
+      "tool_calls": [
+        {
+          "index": 0,
+          "id": "BQ40bZzdV1jdJoOUh5pg6oEub0ul8Ziq",
+          "type": "function",
+          "function": {
+            "name": "get_weather",
+            "arguments": "{\"city\":\"Lisbon\",\"unit\":\"celsius\"}"
+          }
+        },
+        {
+          "index": 1,
+          "id": "NfZ79otqAAbJl11v5LaOVQgpiYjRP5CV",
+          "type": "function",
+          "function": {
+            "name": "get_weather",
+            "arguments": "{\"city\":\"Tokyo\",\"unit\":\"celsius\"}"
+          }
+        }
+      ],
+      "distinct_ids": true,
+      "split_tool_names": [],
+      "commentary_content": "",
+      "reasoning_len": 186,
+      "reasoning_tokens": null,
+      "tag_leak": null,
+      "total_s": 12.076
+    },
+    "tool_zero_arg": {
+      "pass": false,
+      "http_status": 200,
+      "finish_reason": "stop",
+      "tool_calls": [],
+      "parsed_args": null,
+      "swallowed_in_reasoning": true,
+      "tag_leak": null,
+      "elapsed_s": 6.774
+    },
+    "tool_multiturn_roundtrip": {
+      "pass": true,
+      "http_status": 200,
+      "finish_reason": "stop",
+      "content": "The current temperature in Lisbon is **22\u00b0C** with sunny conditions.",
+      "repeated_tool_calls": 0,
+      "tag_leak": null,
+      "elapsed_s": 3.826
+    },
+    "tool_choice_none": {
+      "pass": true,
+      "http_status": 200,
+      "finish_reason": "stop",
+      "content": "Hello!",
+      "tool_calls": [],
+      "tag_leak": null,
+      "elapsed_s": 4.472
+    },
+    "branched_prefix_replay": {
+      "pass": false,
+      "http_status": 200,
+      "target_prefix_tokens": 8192,
+      "fresh_has_needle": false,
+      "replay_has_needle": false,
+      "exact_match": false,
+      "empty_content": true,
+      "fresh_finish_reason": "length",
+      "replay_finish_reason": "length",
+      "cache_reused": true,
+      "replay_cache_ratio": 0.9962,
+      "tag_leak": null,
+      "fresh_b_cache": {
+        "prompt_tokens": 8457,
+        "cached_tokens": 160,
+        "hit_rate": 0.0189,
+        "ttft_s": null
+      },
+      "branch_a_cache": {
+        "prompt_tokens": 8452,
+        "cached_tokens": 8425,
+        "hit_rate": 0.9968,
+        "ttft_s": 9.3
+      },
+      "replay_b_cache": {
+        "prompt_tokens": 8457,
+        "cached_tokens": 8425,
+        "hit_rate": 0.9962,
+        "ttft_s": null
+      },
+      "fresh_preview": "",
+      "replay_preview": ""
+    },
+    "long_context_coherence": {
+      "pass": false,
+      "http_status": 200,
+      "target_tokens": 30000,
+      "has_needle": true,
+      "word_count": 35,
+      "unique_4gram_ratio": 1.0,
+      "tag_leak": null,
+      "ttft_s": 160.944,
+      "total_s": 165.552,
+      "usage": {
+        "completion_tokens": 320,
+        "prompt_tokens": 26687,
+        "total_tokens": 27007,
+        "prompt_tokens_details": {
+          "cached_tokens": 160
+        }
+      },
+      "content_preview": "**IMPORTANT VERIFICATION CODE: NOVA-3817-AMBER**\n\n**Technical Summary:**\n\nThis archive is a synthetic, repetitive log-style dataset designed to test long-context retrieval and pattern fidelity in language models. Each entry follows an ident"
+    }
+  },
+  "summary": {
+    "core_passed": 6,
+    "core_total": 6,
+    "contract_pass": true,
+    "passed_checks": [
+      "thinking_on",
+      "thinking_off",
+      "tool_call",
+      "json_schema",
+      "prefix_cache",
+      "long_context_retrieval"
+    ],
+    "failed_checks": [],
+    "unsupported_checks": [],
+    "probes_passed": 5,
+    "probes_total": 9,
+    "failed_probes": [
+      "prestream_error_survival",
+      "tool_zero_arg",
+      "branched_prefix_replay",
+      "long_context_coherence"
+    ]
+  }
+}

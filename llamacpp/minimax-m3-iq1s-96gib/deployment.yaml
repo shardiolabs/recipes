@@ -1,0 +1,67 @@
+# MiniMax-M3 IQ1_S (428B MoE / ~23B active, 84.31 GiB) + DSpark Q8_0 (2.05 GiB)
+# on stock llama.cpp 1.2.0-dev+e251ff1fd, sized for a single 96 GiB discrete GPU
+# with 2x64k (131,072 total) Q8_0 KV cache and 64,512 MiB (63.0 GiB) dynamic GPU MoE LRU cache.
+#
+# Measured through Keystone 0.6.0 on 1x NVIDIA RTX PRO 6000 Blackwell Workstation Edition (2026-12-26):
+#   - 84.89 GiB lowest sampled / 85.51 GiB peak VRAM (87,558 MiB post-bench; clears 87.94 GiB managed limit)
+#   - Context sweep (0.5k / 2k / 8k / 16k / 30k / 60k): 77.4 / 77.3 / 70.8 / 67.1 / 54.3 / 44.2 tok/s
+#   - Prefill (0.5k / 2k / 8k / 16k / 30k / 60k): 697 / 790 / 815 / 759 / 633 / 466 tok/s
+#   - Concurrency aggregate (C1 / C2): 39.7 / 59.3 tok/s median (up to 66.4 tok/s C2; tau = 2.37-2.71)
+#   - Accuracy: Tools-30 30/30 (100.0%, 0 markup leaks), GSM8K-250 202/250 (80.8% raw; 202/213 = 94.8%
+#     non-truncated), MMLU-Pro-140 65/140 (46.4% raw; 65/77 = 84.4% non-truncated)
+#   - Contract: 6/6 core PASS (reasoning_effort: "none" disables thinking cleanly; 99.76% prefix cache
+#     hit / 54.98x TTFT speedup; 49.6k retrieval PASS) + 5/9 probes PASS (stop_clipping + 49.6k coherence PASS)
+schema_version: 1
+kind: deployment
+name: minimax-m3-iq1s-96gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: bartowski/MiniMax-M3-GGUF
+    revision: 2ee48e5fcf21a2522ee2fb9ffaa15592ec5498e6
+    files:
+      - MiniMax-M3-IQ1_S/MiniMax-M3-IQ1_S-00001-of-00003.gguf
+      - MiniMax-M3-IQ1_S/MiniMax-M3-IQ1_S-00002-of-00003.gguf
+      - MiniMax-M3-IQ1_S/MiniMax-M3-IQ1_S-00003-of-00003.gguf
+  draft:
+    type: huggingface
+    repo: Anbeeld/MiniMax-M3-DSpark-GGUF
+    revision: 8e3fb88f7dade31b38d5639aa486f997132c409f
+    files:
+      - MiniMax-M3-DSpark-Q8_0.gguf
+residency: restart_only
+lmcache: "off"
+devices: [{id: gpu0}]
+resources: {gpu: 86.5GiB, ram: 96GiB}
+timeouts: {initialize: 900s}
+engine_config:
+  context_length: 65536
+  max_concurrent_requests: 2
+  kv_cache_dtype: q8_0
+  llamacpp:
+    n_gpu_layers: all
+    gguf_file: MiniMax-M3-IQ1_S/MiniMax-M3-IQ1_S-00001-of-00003.gguf
+    draft_gguf_file: MiniMax-M3-DSpark-Q8_0.gguf
+  accept_extra_args: true
+  extra_args:
+    - --cpu-moe
+    - --moe-cache-mib
+    - "64512"
+    - --moe-cache-cpu-share
+    - "0"
+    - --spec-type
+    - draft-dspark
+    - --spec-draft-n-max
+    - "7"
+    - --spec-draft-ngl
+    - "99"
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto
