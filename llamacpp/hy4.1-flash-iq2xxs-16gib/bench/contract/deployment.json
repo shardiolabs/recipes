@@ -1,0 +1,310 @@
+{
+  "model": "hy41-flash-iq2xxs-16gib",
+  "checks": {
+    "thinking_on": {
+      "pass": true,
+      "http_status": 200,
+      "content": "391",
+      "reasoning_len": 269,
+      "reasoning_preview": "We need answer user asks \"What is 17 * 23? Reply with the number only.\" Need compute. Need final number only. Let's compute carefully.\n\n17*23 = 17*(20+3)=340+51",
+      "tag_leak": null,
+      "elapsed_s": 7.521,
+      "usage": {
+        "completion_tokens": 87,
+        "prompt_tokens": 35,
+        "total_tokens": 122,
+        "prompt_tokens_details": {
+          "cached_tokens": 11
+        }
+      }
+    },
+    "thinking_off": {
+      "mode": "reasoning_effort_no_think",
+      "pass": true,
+      "http_status": 200,
+      "answer_correct": true,
+      "content": "399",
+      "reasoning_len": 0,
+      "reasoning_preview": "",
+      "tag_leak": null,
+      "elapsed_s": 1.202,
+      "usage": {
+        "completion_tokens": 2,
+        "prompt_tokens": 38,
+        "total_tokens": 40,
+        "prompt_tokens_details": {
+          "cached_tokens": 10
+        }
+      }
+    },
+    "tool_call": {
+      "pass": true,
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"city\":\"Lisbon\",\"unit\":\"celsius\"}",
+            "name": "get_weather"
+          },
+          "id": "GoSSI60F4Z2WjXa1VhskCdKrpmaXpY4M",
+          "type": "function"
+        }
+      ],
+      "parsed_args": {
+        "city": "Lisbon",
+        "unit": "celsius"
+      },
+      "tag_leak": null,
+      "elapsed_s": 10.529
+    },
+    "json_schema": {
+      "pass": false,
+      "http_status": null,
+      "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+      "error_body": null,
+      "unsupported": false
+    },
+    "prefix_cache": {
+      "pass": false,
+      "http_status": 200,
+      "target_prefix_tokens": 8192,
+      "verification_method": "cached_tokens",
+      "cache_verified_by_usage": true,
+      "timing_inference_only": false,
+      "turn1_cold": {
+        "prompt_tokens": 8291,
+        "cached_tokens": 0,
+        "hit_rate": 0.0,
+        "ttft_s": 54.3289
+      },
+      "turn2_cached": {
+        "prompt_tokens": 8317,
+        "cached_tokens": 8291,
+        "hit_rate": 0.9969,
+        "ttft_s": 1.2289
+      },
+      "turn3_cached": {
+        "prompt_tokens": 8344,
+        "cached_tokens": 8317,
+        "hit_rate": 0.9968,
+        "ttft_s": 1.5735
+      },
+      "best_hit_rate": 0.9969,
+      "ttft_speedup_t1_to_t2": 44.21,
+      "turn2_answer_has_needle": false
+    },
+    "long_context_retrieval": {
+      "target_tokens": 56000,
+      "pass": false,
+      "http_status": 200,
+      "content": "",
+      "ttft_s": 392.582,
+      "total_s": 441.539,
+      "usage": {
+        "completion_tokens": 512,
+        "prompt_tokens": 56884,
+        "total_tokens": 57396,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "error": null
+    }
+  },
+  "probes": {
+    "stop_clipping": {
+      "pass": true,
+      "stop_marker": "delta",
+      "expected_prefix": "alpha, beta, gamma, ",
+      "nonstream": {
+        "pass": true,
+        "finish_reason": "stop",
+        "content": "alpha, beta, gamma, ",
+        "leaked_stop": false
+      },
+      "stream": {
+        "pass": true,
+        "finish_reason": "stop",
+        "content": "alpha, beta, gamma, ",
+        "leaked_stop": false
+      },
+      "tight_limit": {
+        "pass": true,
+        "finish_reason": "length",
+        "completion_tokens": 2,
+        "content": "alpha,"
+      }
+    },
+    "prestream_error_survival": {
+      "pass": false,
+      "cases": [
+        {
+          "name": "invalid_temperature",
+          "rejected_prestream": false,
+          "http_status": 200,
+          "content_type": "text/event-stream",
+          "error": "unexpected HTTP 200 for negative-control request"
+        }
+      ],
+      "post_error_health": {
+        "pass": true,
+        "http_status": 200,
+        "content": "42",
+        "elapsed_s": 1.477
+      }
+    },
+    "tool_string_json_preservation": {
+      "pass": true,
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"path\":\"package.json\",\"content\":\"{\\\"port\\\": 8080, \\\"ok\\\": true}\"}",
+            "name": "write_file"
+          },
+          "id": "Y1PWsFgHNK3kyMWhdMGNuz3R2mh00mSp",
+          "type": "function"
+        }
+      ],
+      "parsed_args": {
+        "path": "package.json",
+        "content": "{\"port\": 8080, \"ok\": true}"
+      },
+      "content_is_str": true,
+      "content_json_ok": true,
+      "tag_leak": null,
+      "elapsed_s": 16.293
+    },
+    "tool_stream_parallel": {
+      "pass": false,
+      "http_status": 200,
+      "finish_reason": "length",
+      "tool_call_count": 0,
+      "tool_calls": [],
+      "distinct_ids": true,
+      "split_tool_names": [],
+      "commentary_content": "",
+      "reasoning_len": 4222,
+      "reasoning_tokens": null,
+      "tag_leak": null,
+      "total_s": 99.915
+    },
+    "tool_zero_arg": {
+      "pass": true,
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{}",
+            "name": "get_current_time"
+          },
+          "id": "NqWyxrltMlH1rrAJxv46hMzOaFKGCSTe",
+          "type": "function"
+        }
+      ],
+      "parsed_args": {},
+      "swallowed_in_reasoning": false,
+      "tag_leak": null,
+      "elapsed_s": 7.616
+    },
+    "tool_multiturn_roundtrip": {
+      "pass": true,
+      "http_status": 200,
+      "finish_reason": "stop",
+      "content": "The temperature in Lisbon is **22\u00b0C** (sunny).",
+      "repeated_tool_calls": 0,
+      "tag_leak": null,
+      "elapsed_s": 11.288
+    },
+    "tool_choice_none": {
+      "pass": false,
+      "http_status": 200,
+      "finish_reason": "length",
+      "content": "",
+      "tool_calls": [],
+      "tag_leak": null,
+      "elapsed_s": 24.486
+    },
+    "branched_prefix_replay": {
+      "pass": false,
+      "http_status": 200,
+      "target_prefix_tokens": 8192,
+      "fresh_has_needle": true,
+      "replay_has_needle": true,
+      "exact_match": false,
+      "empty_content": false,
+      "fresh_finish_reason": "stop",
+      "replay_finish_reason": "stop",
+      "cache_reused": true,
+      "replay_cache_ratio": 0.9959,
+      "tag_leak": null,
+      "fresh_b_cache": {
+        "prompt_tokens": 8491,
+        "cached_tokens": 0,
+        "hit_rate": 0.0,
+        "ttft_s": 61.2785
+      },
+      "branch_a_cache": {
+        "prompt_tokens": 8485,
+        "cached_tokens": 8456,
+        "hit_rate": 0.9966,
+        "ttft_s": 1.1104
+      },
+      "replay_b_cache": {
+        "prompt_tokens": 8491,
+        "cached_tokens": 8456,
+        "hit_rate": 0.9959,
+        "ttft_s": 1.2129
+      },
+      "fresh_preview": "DELTA-6193-QUARTZ. The first three words of the final sentence in the archive are \u201cAutomated oceanographic telemetry.\u201d",
+      "replay_preview": "DELTA-6193-QUARTZ. Automated oceanographic telemetry logs."
+    },
+    "long_context_coherence": {
+      "pass": true,
+      "http_status": 200,
+      "target_tokens": 56000,
+      "has_needle": true,
+      "word_count": 127,
+      "unique_4gram_ratio": 1.0,
+      "tag_leak": null,
+      "ttft_s": 449.687,
+      "total_s": 473.069,
+      "usage": {
+        "completion_tokens": 191,
+        "prompt_tokens": 56914,
+        "total_tokens": 57105,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "content_preview": "NOVA-3817-AMBER.\n\nThis archive is a regional logistics record set documenting daily container movements across coastal rail spurs, warehouse bays, customs inspection booths, and refrigerated transfer docks. The entries are numbered sequenti"
+    }
+  },
+  "summary": {
+    "core_passed": 3,
+    "core_total": 6,
+    "contract_pass": false,
+    "passed_checks": [
+      "thinking_on",
+      "thinking_off",
+      "tool_call"
+    ],
+    "failed_checks": [
+      "json_schema",
+      "prefix_cache",
+      "long_context_retrieval"
+    ],
+    "unsupported_checks": [],
+    "probes_passed": 5,
+    "probes_total": 9,
+    "failed_probes": [
+      "prestream_error_survival",
+      "tool_stream_parallel",
+      "tool_choice_none",
+      "branched_prefix_replay"
+    ]
+  }
+}

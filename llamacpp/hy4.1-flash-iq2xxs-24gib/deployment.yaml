@@ -1,0 +1,40 @@
+schema_version: 1
+kind: deployment
+name: hy41-flash-iq2xxs-24gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: AtomicChat/Hy4.1-flash-GGUF
+    revision: ecded506764ef675f8af4ec9c2ddf1cdf650ecf3
+    files:
+      - IQ2_XXS/Hy4.1-flash-GSQ-RCO-IQ2_XXS-00001-of-00002.gguf
+      - IQ2_XXS/Hy4.1-flash-GSQ-RCO-IQ2_XXS-00002-of-00002.gguf
+residency: restart_only
+lmcache: "off"
+devices: [{id: gpu0}]
+resources: {gpu: 21.5GiB, ram: 72GiB}
+timeouts: {initialize: 1200s}
+engine_config:
+  context_length: 131072
+  max_concurrent_requests: 1
+  kv_cache_dtype: q8_0
+  llamacpp:
+    n_gpu_layers: all
+    gguf_file: IQ2_XXS/Hy4.1-flash-GSQ-RCO-IQ2_XXS-00001-of-00002.gguf
+  accept_extra_args: true
+  extra_args:
+    - --cpu-moe
+    - --moe-cache-mib
+    - "11264"
+    - --moe-cache-cpu-share
+    - "0"
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto

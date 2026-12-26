@@ -1,0 +1,40 @@
+schema_version: 1
+kind: deployment
+name: hy41-flash-iq2m-64gib
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: Xylolabs/Hy4.1-flash-GGUF
+    revision: 43d19f372df885d74b6eb2ff8628e2627dfba9f4
+    files:
+      - Hy4.1-flash-IQ2_M-00001-of-00002.gguf
+      - Hy4.1-flash-IQ2_M-00002-of-00002.gguf
+      - mmproj-Hy4.1-flash-BF16.gguf
+residency: restart_only
+lmcache: "off"
+devices: [{id: gpu0}]
+resources: {gpu: 58GiB, ram: 48GiB}
+timeouts: {initialize: 1200s}
+engine_config:
+  context_length: 131072
+  max_concurrent_requests: 1
+  kv_cache_dtype: q8_0
+  llamacpp:
+    gguf_file: Hy4.1-flash-IQ2_M-00001-of-00002.gguf
+    mmproj_file: mmproj-Hy4.1-flash-BF16.gguf
+  accept_extra_args: true
+  extra_args:
+    - --load-mode
+    - none
+    - --override-tensor
+    - per_layer_token_embd.weight=CPU
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto
