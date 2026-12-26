@@ -1,0 +1,35 @@
+# Qwen3-Embedding-4B official BF16 (7.49 GiB) on stock vLLM 0.35.0,
+# 16 GiB discrete GPU tier (api: embeddings, full 32k ctx, C32, Matryoshka MRL, deep park).
+# Measured through Keystone 0.6.0 on 1x NVIDIA GeForce RTX 3090 24 GB (2026-12-26):
+#   - 12.64 GiB idle / 12.87 GiB peak VRAM (14.92 GiB Keystone startup reservation, fits 16 GiB)
+#   - Deep park drops VRAM to 497 MiB and auto-wakes in 15 s (HTTP 200)
+#   - 8/8 retrieval (MRR 1.0, margin 0.4237), gold BF16 reference, MRL 256/1024/2560 PASS
+#   - 163.1 inputs/s @ 32t x 64; 8,727 tok/s uncached @ 512t x 16 C4; 6,491 tok/s @ 8k x 4; 3,848 tok/s @ 31k x 1
+#
+# Prerequisites:
+#   1. Register vLLM 0.35.0:
+#        keystone engine add /path/to/vllm-venv --name vllm \
+#          --approve-option=--hf-overrides
+#   2. Deploy and start:
+#        keystone deploy model --file vllm/qwen3-embedding-4b-bf16-16gib/deployment.yaml
+#        keystone start deployment qwen3-emb-4b-vllm-bf16-16gib --wait
+schema_version: 1
+kind: deployment
+name: qwen3-emb-4b-vllm-bf16-16gib
+engine: vllm
+api: embeddings
+model: {hf: Qwen/Qwen3-Embedding-4B@5cf2132abc99cad020ac570b19d031efec650f2b}
+residency: deep
+lmcache: "off"
+devices: [{id: gpu0}]
+timeouts: {initialize: 1800s}
+engine_config:
+  context_length: 32768
+  max_concurrent_requests: 32
+  memory:
+    request: 14000MiB
+    kv_cache: 4700MiB
+  accept_extra_args: true
+  extra_args:
+    - --hf-overrides
+    - '{"is_matryoshka": true}'
