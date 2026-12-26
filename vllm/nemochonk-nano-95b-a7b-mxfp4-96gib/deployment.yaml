@@ -1,0 +1,60 @@
+# Mistral 5 Nano (NemoChonk-Nano-95B-A7B-Preview) MXFP4 + MTP-3 on vLLM (96 GiB GPU)
+#
+# OpenEvals Local LLM Leaderboard #5 (75.35 index: 71.2 DeepSWE / 79.5 Terminal-Bench 2.1) — the
+# highest-scoring single-GPU (<128 GB) model on the leaderboard. Runs Mistral's native MXFP4
+# checkpoint (95.2B total / 6.7B active) with embedded 3-token MTP speculative decoding, FP8 DSA
+# KV cache, and 131k context at C8 on 1x RTX PRO 6000 Blackwell (SM120, via 2-line Humming MXFP4
+# dispatch patch in sm120-humming.patch) or stock on 1x H100/H200/B200 (SM90/SM100).
+#
+# Measured through published Keystone 0.6.0 on 1x NVIDIA RTX PRO 6000 Blackwell Workstation Edition
+# (2026-12-25, mistral/Mistral5-NemoChonk-Preview vLLM 0.1.dev1+g16916ca8d + sm120-humming.patch):
+#   - 71.45 GiB idle / 74.17 GiB peak VRAM (73,160 MiB idle), 85 s warm start
+#   - Context sweep (0.5k / 2k / 8k / 16k / 30k / 60k): 126 / 124 / 122 / 112 / 118 / 121 tok/s
+#   - Prefill: up to 13,352 tok/s at 60k (2.50 s 30k TTFT, 4.54 s 60k TTFT)
+#   - Concurrency (prompts-workloads.json): 98.8 C1 / 162 C2 / 267 C4 / 410 tok/s C8 aggregate (84.6 tok/s/stream)
+#   - Accuracy: GSM8K-250 245/250 (98.0%, 1 trunc, 0 err), Tools-30 30/30 (100%, 0 markup leaks)
+#   - Contract: 5/6 core (thinking_on, thinking_off=399, tool_call, json_schema, 12k retrieval PASS;
+#     prefix_cache 2.60x TTFT speedup) + 6/9 probes PASS (stop_clipping + all 5 coding-agent tool probes PASS)
+#
+# Prerequisites:
+#   1. Install Mistral's vLLM fork + runai-model-streamer (apply sm120-humming.patch on SM120 GPUs):
+#        git clone https://github.com/mistral/Mistral5-NemoChonk-Preview.git
+#        cd Mistral5-NemoChonk-Preview && git checkout 16916ca8d880553d3fa46e40715654c1b6d2f2c3
+#        git apply /path/to/vllm/nemochonk-nano-95b-a7b-mxfp4-96gib/sm120-humming.patch  # SM120 only
+#        VLLM_USE_PRECOMPILED=1 VLLM_PRECOMPILED_WHEEL_COMMIT=5443de9e975463966b139b7d0432f074b3f0cfc2 \
+#          pip install -e '.[runai]' --no-build-isolation
+#   2. Register vLLM in Keystone 0.6.0 (point DG_JIT_NVCC_COMPILER to CUDA >= 12.9 nvcc if system CUDA < 12.9):
+#        keystone engine add /path/to/venv/bin/vllm --name vllm --deep-park disabled \
+#          --approve-option=--speculative-config --approve-option=--tokenizer-mode \
+#          --approve-option=--config-format --approve-option=--load-format \
+#          --env VLLM_ENGINE_READY_TIMEOUT_S=900 \
+#          --env DG_JIT_NVCC_COMPILER=/path/to/venv/lib/python3.12/site-packages/nvidia/cu13/bin/nvcc
+#   3. Deploy:
+#        keystone deploy model --file vllm/nemochonk-nano-95b-a7b-mxfp4-96gib/deployment.yaml --activate --wait
+schema_version: 1
+kind: deployment
+name: nemochonk-nano-95b-a7b-mxfp4-vllm-96gib
+engine: vllm
+model: {hf: mistralai/NemoChonk-Nano-95B-A7B-Preview@001e8a39c5a0559a4da5683056bcc5547f0a2a18}
+residency: restart_only
+devices: [{id: gpu0}]
+resources: {gpu: 86GiB, ram: 24GiB}
+timeouts: {initialize: 1800s}
+engine_config:
+  language_model_only: true
+  context_length: 131072
+  max_concurrent_requests: 8
+  memory: {request: 86GiB}
+  vllm:
+    reasoning_parser: mistral
+    tool_call_parser: mistral
+  accept_extra_args: true
+  extra_args:
+    - --tokenizer-mode
+    - mistral
+    - --config-format
+    - mistral
+    - --load-format
+    - mistral
+    - --speculative-config
+    - '{"method":"mtp","num_speculative_tokens":3}'

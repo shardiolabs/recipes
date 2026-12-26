@@ -8,7 +8,7 @@ Measured `22.24 GiB` idle VRAM (`24.15 GiB` sampled peak at `60k` prompt on a 96
 |---|---|
 | Keystone | `0.5.0` |
 | Engine | Stock `vLLM 0.35.0` (`torch 2.14.0+cu130`, `flashinfer-python 0.7.6.post1`), zero `trust_remote_code` |
-| Checkpoint | [`shardiolabs/Nemotron-Labs-Cascade-3-30B-A3B-NVFP4`](https://huggingface.co/shardiolabs/Nemotron-Labs-Cascade-3-30B-A3B-NVFP4) @ `5c79b82e41ea2fc5b9d77d2b41ab73b007c20f8a` (`18.90 GiB` ModelOpt 0.49.0 `MAMBA_MOE_NVFP4_CONSERVATIVE_CFG`, lossless BF16 Mamba/Attention/gates, OpenMDW-1.1, rebuilt by [convert/quantize_cascade3.py](convert/quantize_cascade3.py)) |
+| Checkpoint | [`shardiolabs/Nemotron-Labs-Cascade-3-30B-A3B-NVFP4`](https://huggingface.co/shardiolabs/Nemotron-Labs-Cascade-3-30B-A3B-NVFP4) @ `5d13b5a0b2e3589451d0ed1b43cbe4728191b1f6` (`18.90 GiB` ModelOpt 0.49.0 `MAMBA_MOE_NVFP4_CONSERVATIVE_CFG`, lossless BF16 Mamba/Attention/gates, OpenMDW-1.1, rebuilt by [convert/quantize_cascade3.py](convert/quantize_cascade3.py)) |
 | Hardware measured | 1× NVIDIA RTX PRO 6000 Blackwell Server Edition `96 GB` (SM120, 16 vCPUs, 141 GiB RAM, Ubuntu 22.04.5 LTS, Driver `595.91.07`, CUDA `13.0`) |
 | Target VRAM tier | **24 GiB** (`22.24 GiB` / `22,775 MiB` idle, **`24.15 GiB`** sampled peak) |
 | Context & concurrency | `65,536` context, `max_concurrent_requests: 4`, `1GiB` BF16 KV (`auto`), `reasoning_parser: nemotron_v3`, `tool_call_parser: qwen3_coder` |
