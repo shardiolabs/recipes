@@ -1,0 +1,69 @@
+# MiniMax-M3 IQ1_S (428B MoE / ~23B active, 84.31 GiB) + DSpark Q8_0 (2.05 GiB)
+# on stock llama.cpp 1.2.0-dev+e251ff1fd (CUDA 13.0 sm_121a), sized for one 128 GiB GB10
+# unified-memory host: 2 streams x 65,536 context (131,072 total Q8_0 KV), all layers on GPU.
+#
+# Measured through Keystone 0.6.0 on 1x NVIDIA GB10 (2026-12-26):
+#   - 103.25 GiB lowest sampled / 111.38 GiB peak unified memory (113,983 MiB total-available, measured
+#     with one slot filled to 60k and short ~217-tok C2 prompts; for two simultaneous >32k streams on a
+#     128 GiB GB10, set context_length: 32768 or max_concurrent_requests: 1 to stay within 112 GiB)
+#   - Context sweep (0.5k / 2k / 8k / 16k / 30k / 60k): 20.0 / 17.8 / 16.9 / 15.6 / 14.2 / 8.49 tok/s
+#   - Prefill (0.5k / 2k / 8k / 16k / 30k / 60k): 395 / 396 / 320 / 282 / 217 / 162 tok/s
+#   - Concurrency aggregate (C1 / C2): 12.3 / 21.5 tok/s median (up to 28.8 tok/s C2; tau = 2.33-2.85)
+#   - Contract: 6/6 core PASS (reasoning_effort: "none" disables thinking cleanly; 99.68% prefix
+#     cache hit / 51.35x TTFT speedup; 26.7k retrieval PASS) + 5/9 probes PASS (26.7k coherence PASS)
+#
+# Prerequisites:
+#   1. Register llama-server built from llama.cpp 1.2.0-dev (commit e251ff1fd or newer) with CUDA 13.0+ (sm_121a):
+#        keystone engine add /path/to/llama-server --name llamacpp \
+#          --approve-option=--spec-type --approve-option=--spec-draft-n-max --approve-option=--spec-draft-ngl
+#   2. Ensure unified managed_limit >= 112GiB (free_reserve: 8GiB) in host.resource_policy.memory.system.
+#   3. Deploy:
+#        keystone deploy model --file llamacpp/minimax-m3-iq1s-gb10/deployment.yaml --activate --wait
+schema_version: 1
+kind: deployment
+name: minimax-m3-iq1s-gb10
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: bartowski/MiniMax-M3-GGUF
+    revision: 2ee48e5fcf21a2522ee2fb9ffaa15592ec5498e6
+    files:
+      - MiniMax-M3-IQ1_S/MiniMax-M3-IQ1_S-00001-of-00003.gguf
+      - MiniMax-M3-IQ1_S/MiniMax-M3-IQ1_S-00002-of-00003.gguf
+      - MiniMax-M3-IQ1_S/MiniMax-M3-IQ1_S-00003-of-00003.gguf
+  draft:
+    type: huggingface
+    repo: Anbeeld/MiniMax-M3-DSpark-GGUF
+    revision: 8e3fb88f7dade31b38d5639aa486f997132c409f
+    files:
+      - MiniMax-M3-DSpark-Q8_0.gguf
+residency: restart_only
+lmcache: "off"
+resources: {gpu: 104GiB, ram: 8GiB}
+timeouts: {initialize: 1800s}
+engine_config:
+  context_length: 65536
+  max_concurrent_requests: 2
+  kv_cache_dtype: q8_0
+  llamacpp:
+    n_gpu_layers: all
+    gguf_file: MiniMax-M3-IQ1_S/MiniMax-M3-IQ1_S-00001-of-00003.gguf
+    draft_gguf_file: MiniMax-M3-DSpark-Q8_0.gguf
+  accept_extra_args: true
+  extra_args:
+    - --spec-type
+    - draft-dspark
+    - --spec-draft-n-max
+    - "7"
+    - --spec-draft-ngl
+    - "99"
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto
