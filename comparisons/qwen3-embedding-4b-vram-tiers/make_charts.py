@@ -124,7 +124,7 @@ def load_data() -> dict:
             "vllm", "8 GiB",
             REPO / "vllm/qwen3-embedding-4b-awq-12gib/bench/results-8gib.json",
             REPO / "vllm/qwen3-embedding-4b-awq-12gib/bench/parity-vs-bf16.json",
-            "qwen3-emb-4b-vllm-awq-6gib",
+            "qwen3-emb-4b-vllm-awq-8gib",
             REPO / "vllm/qwen3-embedding-4b-awq-12gib/bench/park-8gib.json",
         ),
         load_entry(
@@ -143,7 +143,7 @@ def load_data() -> dict:
             "vllm", "12 GiB",
             REPO / "vllm/qwen3-embedding-4b-awq-12gib/bench/results.json",
             REPO / "vllm/qwen3-embedding-4b-awq-12gib/bench/parity-vs-bf16.json",
-            "qwen3-emb-4b-vllm-awq-8gib",
+            "qwen3-emb-4b-vllm-awq-12gib",
             REPO / "vllm/qwen3-embedding-4b-awq-12gib/bench/park.json",
         ),
         load_entry(
@@ -153,7 +153,7 @@ def load_data() -> dict:
             "vllm", "16 GiB",
             REPO / "vllm/qwen3-embedding-4b-bf16-16gib/bench/results.json",
             REPO / "vllm/qwen3-embedding-4b-bf16-16gib/bench/parity-vs-bf16.json",
-            "qwen3-emb-4b-vllm-bf16-12gib",
+            "qwen3-emb-4b-vllm-bf16-16gib",
             REPO / "vllm/qwen3-embedding-4b-bf16-16gib/bench/park.json",
         ),
         load_entry(
@@ -163,7 +163,7 @@ def load_data() -> dict:
             "vllm", "24 GiB",
             REPO / "vllm/qwen3-embedding-4b-bf16-24gib/bench/results.json",
             REPO / "vllm/qwen3-embedding-4b-bf16-24gib/bench/parity-vs-bf16.json",
-            "qwen3-emb-4b-vllm-bf16-16gib",
+            "qwen3-emb-4b-vllm-bf16-24gib",
             REPO / "vllm/qwen3-embedding-4b-bf16-24gib/bench/park.json",
         ),
         load_entry(
@@ -173,7 +173,7 @@ def load_data() -> dict:
             "sglang", "24 GiB",
             REPO / "sglang/qwen3-embedding-4b-bf16-24gib/bench/results.json",
             REPO / "sglang/qwen3-embedding-4b-bf16-24gib/bench/parity-vs-bf16.json",
-            "qwen3-emb-4b-sglang-bf16-16gib",
+            "qwen3-emb-4b-sglang-bf16-24gib",
         ),
     ]
     bf16_8b_bench = json.loads((REPO / "vllm/qwen3-embedding-8b-bf16-24gib/bench/results.json").read_text())
