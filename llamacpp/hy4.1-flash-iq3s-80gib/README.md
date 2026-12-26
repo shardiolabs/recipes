@@ -1,6 +1,6 @@
 # Hy4.1-Flash IQ3_S Vision on llama.cpp 1.2.0-dev, 80 GiB All-GPU (1×131k)
 
-Measured through Keystone 0.6.0 on a single NVIDIA A100-SXM4-80GB (SM80 Ampere, 80 GiB HBM2e). Keeps **100% of the MoE transformer trunk** plus the **BF16 SigLIP2 vision projector** (`mmproj-Hy4.1-flash-BF16.gguf`, `1.04 GB`) of [`Xylolabs/Hy4.1-flash-GGUF`](https://huggingface.co/Xylolabs/Hy4.1-flash-GGUF) (`IQ3_S`: `72.24 GB` MoE trunk + `35.64 GB` Engram + `1.04 GB` `mmproj` = `101.44 GiB` on disk, KL `0.0268`, Top-1 `96.7%`) and `1×131,072` `q8_0` KV cache **resident in GPU VRAM** at **`70.83 GiB`** (`72,533 MiB` post-vision `nvidia-smi`; `resources.gpu: 73GiB` clears Keystone 0.6.0's 8% standalone reserve) by offloading only the Engram table via `--override-tensor per_layer_token_embd.weight=CPU` and accelerating startup with `--load-mode none` (`11 s` warm start). Delivers **48.4–26.9 tok/s** decode across `0.5k–110k` prompts, **GSM8K-250 243/250 (97.2%)**, **Tools-30 28/30 (93.3%)**, **5/5 coding-agent tool probes PASS**, and **4/5 multimodal vision checks PASS**.
+Measured through Keystone 0.6.0 on a single NVIDIA A100-SXM4-80GB (SM80 Ampere, 80 GiB HBM2e). Keeps **100% of the MoE transformer trunk** plus the **BF16 SigLIP2 vision projector** (`mmproj-Hy4.1-flash-BF16.gguf`, `1.04 GB`) of [`Xylolabs/Hy4.1-flash-GGUF`](https://huggingface.co/Xylolabs/Hy4.1-flash-GGUF) (`IQ3_S`: `72.24 GB` MoE trunk + `35.64 GB` Engram + `1.04 GB` `mmproj` = `101.44 GiB` on disk, KL `0.0268`, Top-1 `96.7%`) and `1×131,072` `q8_0` KV cache **resident in GPU VRAM** at **`70.93 GiB`** sampled peak (`70.83 GiB` / `72,533 MiB` post-vision `nvidia-smi`; `resources.gpu: 73GiB` clears Keystone 0.6.0's 8% standalone reserve) by offloading only the Engram table via `--override-tensor per_layer_token_embd.weight=CPU` and accelerating startup with `--load-mode none` (`11 s` warm start). Delivers **48.4–26.9 tok/s** decode across `0.5k–110k` prompts, **GSM8K-250 243/250 (97.2%)**, **Tools-30 28/30 (93.3%)**, **5/5 coding-agent tool probes PASS**, and **4/5 multimodal vision checks PASS**.
 
 | | |
 |---|---|
@@ -16,8 +16,8 @@ Measured through Keystone 0.6.0 on a single NVIDIA A100-SXM4-80GB (SM80 Ampere, 
 
 ## Sizing and architecture notes
 
-- **Why `--load-mode none` on A100-80GB:** With default mmap loading of `68.5 GiB` of GPU weights across PCIe/HBM, `llama-server` takes ~20 s to finish loading on A100-80GB, tripping Keystone 0.6.0's initial `/health` readiness window. Passing `--load-mode none` cuts model load time in half (`11 s` warm start, `12 s` cold start after download) while keeping `per_layer_token_embd.weight` on CPU RAM/disk and peak GPU VRAM at **`70.83 GiB`** (`72,379 MiB` startup, `72,533 MiB` post-vision).
-- **Admission note:** `engine_config.llamacpp.n_gpu_layers` is omitted so Keystone 0.6.0 checks `resources.gpu + resources.ram >= total_checkpoint_bytes` (`73 + 80 = 153 GiB >= 101.44 GiB`), while `llama-server` defaults to placing every non-overridden tensor on GPU.
+- **Why `--load-mode none` on A100-80GB:** With default mmap loading of `68.5 GiB` of GPU weights across PCIe/HBM, `llama-server` takes ~20 s to finish loading on A100-80GB, tripping Keystone 0.6.0's initial `/health` readiness window. Passing `--load-mode none` cuts model load time in half (`11 s` warm start, `12 s` cold start after download) while keeping `per_layer_token_embd.weight` on CPU RAM/disk and peak sampled GPU VRAM at **`70.93 GiB`** (`72,379 MiB` startup, `72,533 MiB` / `70.83 GiB` post-vision).
+- **Admission note:** `--override-tensor per_layer_token_embd.weight=CPU` signals CPU tensor offload so Keystone 0.6.0 checks `resources.gpu + resources.ram >= total_checkpoint_bytes` (`73 + 80 = 153 GiB >= 101.44 GiB`), while `llama-server` places all non-overridden tensors on GPU (Keystone's default `n_gpu_layers: all`).
 - **Why `max_concurrent_requests: 1`:** `llama.cpp 1.2.0-dev` (`b65472f`) forces `kv_unified=true` on `hy_v4_flash` whenever `n_seq_max > 1`, triggering Keystone 0.6.0's `effective_args_mismatch` on `meta.n_ctx`.
 - **Tier comparison:** See [comparisons/hy4.1-flash-tiers](../../comparisons/hy4.1-flash-tiers/).
 
@@ -38,7 +38,7 @@ curl -s http://127.0.0.1:8443/v1/chat/completions -H @- \
 
 ## Measured through Keystone 0.6.0
 
-All benchmarks use `temperature: 0`. Context rows report 3-request medians (128 output tokens); concurrency rows report 3-round medians (512 output tokens).
+All benchmarks use `temperature: 0`. Context rows report 3-request medians (128 output tokens); concurrency rows report 5-round medians (512 output tokens).
 
 | | |
 |---|---|
@@ -47,7 +47,7 @@ All benchmarks use `temperature: 0`. Context rows report 3-request medians (128 
 | Prompt processing median, 0.5k / 2k / 8k / 16k / 30k / 60k / 110k | **986 / 1,044 / 1,064 / 1,031 / 1,019 / 1,009 / 883** tokens/s |
 | Time to first token median, 0.5k / 2k / 8k / 16k / 30k / 60k / 110k | 0.510 / 1.96 / 7.56 / 15.6 / 29.5 / 59.8 / 125 s |
 | Time per output token median, 0.5k / 2k / 8k / 16k / 30k / 60k / 110k | 20.7 / 21.0 / 21.8 / 23.1 / 25.1 / 29.4 / 37.1 ms |
-| Single-stream sustained generation (1 stream, 3 rounds, 512 tok) | **48.3** agg / **49.2** per-stream tokens/s (TTFT p50 `0.205` s, p95 `0.209` s, TPOT `20.3` ms) |
+| Single-stream sustained generation (1 stream, 5 rounds, 512 tok) | **48.3** agg / **49.2** per-stream tokens/s (TTFT p50 `0.205` s, p95 `0.209` s, TPOT `20.3` ms) |
 | Peak sampled GPU VRAM (`bench/results.json`) | **70.9 GiB** (`72,379 MiB` startup / `72,533 MiB` post-vision `nvidia-smi`) |
 
 Full `shardiolabs-bench 0.3.2` output: [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).

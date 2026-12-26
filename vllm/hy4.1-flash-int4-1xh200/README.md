@@ -1,10 +1,10 @@
-# Hy4.1-Flash INT4 + DFly2.1 on vLLM (1× H200 141 GiB, 131k, C8)
+# Hy4.1-Flash INT4 + DFly2.1 on vLLM (1× H200 141 GB, 131k, C8)
 
-Measured through Keystone 0.6.0 on a single NVIDIA H200 SXM (141 GiB HBM3e, SM90 Hopper) with 2.0 TiB host RAM. Serves the full 220B-total / ~12B-active multimodal **Hy4.1-Flash** LatentMoE + 63.5B Engram + SigLIP2 ViT + **DFly2.1 speculative drafter** ([`tencent/Hy4.1-flash-INT4`](https://huggingface.co/tencent/Hy4.1-flash-INT4)) on a **single GPU (`TP=1`)** by offloading the 127 GB Engram table to host CPU RAM (`EngramConfig(cpu_offload=True)`, `+130.9 GiB` host RAM) while keeping all `93.23 GiB` of INT4/FP8 backbone weights, **`1,180,053` KV cache tokens (`9.00× 131k` concurrency)**, and FULL `DFly2.1` CUDA graphs (`k=7`, up to `C8`) in **`125.79 GiB`** peak VRAM (`128,807 MiB` `nvidia-smi`). Delivers **176 → 202 → 146 tok/s** single-stream decode across `0.5k–110k` prompts (**`17,181 tok/s`** prefill / **`6.45 s` TTFT** at `110k`), **`479 tok/s`** aggregate at `C8` (`76.3 tok/s` per stream), **GSM8K-250 239/250 (95.6%)**, and **Tools-30 28/30 (93.3%)**.
+Measured through Keystone 0.6.0 on a single NVIDIA H200 SXM (141 GB / 140.4 GiB HBM3e, SM90 Hopper) with 2.0 TiB host RAM. Serves the full 220B-total / ~12B-active multimodal **Hy4.1-Flash** LatentMoE + 63.5B Engram + SigLIP2 ViT + **DFly2.1 speculative drafter** ([`tencent/Hy4.1-flash-INT4`](https://huggingface.co/tencent/Hy4.1-flash-INT4)) on a **single GPU (`TP=1`)** by offloading the 127 GB Engram table to host CPU RAM (`EngramConfig(cpu_offload=True)`, `+130.9 GiB` host RAM) while keeping all `93.23 GiB` of INT4/FP8 backbone weights, **`1,180,053` KV cache tokens (`9.00× 131k` concurrency)**, and FULL `DFly2.1` CUDA graphs (`k=7`, up to `C8`) in **`125.79 GiB`** peak VRAM (`128,807 MiB` `nvidia-smi`). Delivers **176 → 202 → 146 tok/s** single-stream decode across `0.5k–110k` prompts (**`17,181 tok/s`** prefill / **`6.45 s` TTFT** at `110k`), **`479 tok/s`** aggregate at `C8` (`76.3 tok/s` per stream), **GSM8K-250 239/250 (95.6%)**, and **Tools-30 28/30 (93.3%)**.
 
 | | |
 |---|---|
-| Target hardware | Single 141 GiB H200 SXM (or B200/B300) + `>=180 GiB` host RAM *(for CPU-offloaded Engram)* |
+| Target hardware | Single 141 GB (140.4 GiB) H200 SXM (or B200/B300) + `>=180 GiB` host RAM *(for CPU-offloaded Engram)* |
 | Measured on | 1× NVIDIA H200 (`143,771 MiB` HBM3e), Intel Xeon Platinum 8570 (224 vCPUs), 2.0 TiB RAM, x86_64 |
 | System | Ubuntu 22.04 LTS (kernel `5.15.0-202-generic`), NVIDIA driver `595.112.07`, CUDA 13.0 runtime |
 | Engine | `vllm 0.1.dev28226+gfb3ddf7fb.d20261222.cu130` (`vllm/vllm-openai:hy41-flash` image wrapped in `/opt/vllm-ks` venv) |
@@ -31,7 +31,6 @@ keystone engine add /opt/vllm-ks --name vllm \
   --env VLLM_DISABLED_KERNELS=CutlassW4A8LinearKernel \
   --env VLLM_DEEP_GEMM_WARMUP=skip \
   --approve-option=--speculative-config \
-  --approve-option=--engram-config \
   --approve-option=--attention-backend \
   --approve-option=--limit-mm-per-prompt \
   --approve-option=--enable-expert-parallel \
@@ -63,7 +62,7 @@ All benchmarks use `temperature: 0`. Context rows report 3-request medians (128 
 | Per-stream decode median (1 / 2 / 4 / **8** streams) | **140 / 133 / 101 / 76.3** tokens/s |
 | TTFT p50 (1 / 2 / 4 / 8 streams) | 0.147 / 0.286 / 0.341 / 0.538 s |
 | Peak sampled GPU VRAM (`bench/results.json`) | **125 GiB** (`123,289 MiB` startup → `128,807 MiB` / `125.79 GiB` post-benchmark `nvidia-smi`, `+130.9 GiB` host RAM) |
-| DFly2.1 speculation (`status_final.txt`) | `166,047` accepted / `508,641` drafted (**`32.6%`** across `72,663` drafts, `k=7`) |
+| DFly2.1 speculation *(observed from vLLM `/metrics` after the run; `results.json` leaves `draft_acceptance: null` for `dfly`)* | `166,047` accepted / `508,641` drafted (**`32.6%`** across `72,663` drafts, `k=7`) |
 
 Full `shardiolabs-bench 0.3.2` output: [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).
 

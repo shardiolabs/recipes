@@ -18,7 +18,7 @@ Measured through Keystone 0.6.0 on an NVIDIA RTX PRO 6000 Blackwell Max-Q Workst
 
 - **64 GiB All-GPU + Vision sweet spot:** By keeping only the sparse Engram lookup table (`per_layer_token_embd.weight`, `33.19 GiB`) mmap'd on SSD, the full `52.40 GiB` `IQ2_M` MoE trunk + `0.97 GiB` BF16 SigLIP2 projector + `1×131k` `q8_0` KV cache fits inside **`57,304 MiB` startup / `57,442 MiB` (`56.10 GiB`) post-benchmark VRAM**, comfortably inside `resources.gpu: 58GiB` (`< 58.88 GiB` 8% reserve on 64 GiB) while matching `IQ3_S`'s GSM8K score (**`97.2%`**).
 - **Why `max_concurrent_requests: 1`:** `llama.cpp 1.2.0-dev` forces `kv_unified=true` on `hy_v4_flash` whenever `n_seq_max > 1`, triggering Keystone 0.6.0's `effective_args_mismatch` on `meta.n_ctx`.
-- **Warm ready time:** **`9 s`** (`timing.txt`).
+- **Warm ready time:** **`9 s`** *(observed from `keystone start --wait` during the 2026-12-26 run)*.
 - **Tier comparison:** See [comparisons/hy4.1-flash-tiers](../../comparisons/hy4.1-flash-tiers/).
 
 ## Run it

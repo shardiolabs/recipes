@@ -38,7 +38,7 @@ curl -s http://127.0.0.1:8443/v1/chat/completions -H @- \
 
 ## Measured through Keystone 0.6.0
 
-All benchmarks use `temperature: 0`. Context rows report 3-request medians (128 output tokens); concurrency rows report 3-round medians (512 output tokens).
+All benchmarks use `temperature: 0`. Context rows report 3-request medians (128 output tokens); concurrency rows report 5-round medians (512 output tokens).
 
 | | |
 |---|---|
@@ -47,7 +47,7 @@ All benchmarks use `temperature: 0`. Context rows report 3-request medians (128 
 | Prompt processing median, 0.5k / 2k / 8k / 16k / 30k / 60k | **166 / 198 / 198 / 191 / 192 / 182** tokens/s |
 | Time to first token median, 0.5k / 2k / 8k / 16k / 30k / 60k | 3.03 / 10.3 / 40.1 / 83.7 / 158 / 331 s |
 | Time per output token median, 0.5k / 2k / 8k / 16k / 30k / 60k | 63.3 / 64.6 / 67.3 / 71.9 / 75.2 / 91.1 ms |
-| Single-stream sustained generation (1 stream, 3 rounds, 512 tok) | **13.1** agg / **13.8** per-stream tokens/s (TTFT p50 `1.96` s, p95 `2.12` s, TPOT `72.4` ms) |
+| Single-stream sustained generation (1 stream, 5 rounds, 512 tok) | **13.1** agg / **13.8** per-stream tokens/s (TTFT p50 `1.96` s, p95 `2.12` s, TPOT `72.4` ms) |
 | Peak sampled GPU VRAM (`bench/results.json`) | **13.2 GiB** (`13,502 MiB` / `13.19 GiB` post-benchmark `nvidia-smi`) |
 
 Full `shardiolabs-bench 0.3.2` output: [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).

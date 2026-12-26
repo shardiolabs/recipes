@@ -1,6 +1,6 @@
 # Hy4.1-Flash GSQ-RCO IQ1_S on llama.cpp 1.2.0-dev, 32 GiB (1×131k)
 
-Measured through Keystone 0.6.0 on an NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition (projected `32 GiB` discrete GPU fit; peak VRAM **`28.55 GiB`** / `29,236 MiB`, clearing Keystone 0.6.0's 8% reserve of `29.44 GiB` on a 32 GiB card such as RTX 5090 or RTX PRO 4500 Blackwell). Serves the 220B-total / ~12B-active **Hy4.1-Flash** LatentMoE + 63.5B Engram architecture ([`AtomicChat/Hy4.1-flash-GGUF`](https://huggingface.co/AtomicChat/Hy4.1-flash-GGUF) `GSQ-RCO IQ1_S`, `36.62 GiB` MoE trunk + `33.19 GiB` SSD-mapped Engram = `69.81 GiB` on disk) with **`--cpu-moe --moe-cache-mib 19456 --moe-cache-cpu-share 0`** and **`1×131,072`** `q8_0` KV cache (`5 s` warm start), keeping ~68% of MoE experts hot in VRAM to deliver **69.8–39.5 tok/s** single-stream decode across `0.5k–110k` prompts (**2.8× faster** than `24 GiB`) and **`110k` needle retrieval PASS**.
+Measured through Keystone 0.6.0 on an NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition (projected `32 GiB` discrete GPU fit; peak VRAM **`28.55 GiB`** / `29,236 MiB`, clearing Keystone 0.6.0's 8% reserve of `29.44 GiB` on a 32 GiB card such as RTX 5090 or RTX PRO 4500 Blackwell). Serves the 220B-total / ~12B-active **Hy4.1-Flash** LatentMoE + 63.5B Engram architecture ([`AtomicChat/Hy4.1-flash-GGUF`](https://huggingface.co/AtomicChat/Hy4.1-flash-GGUF) `GSQ-RCO IQ1_S`, `36.62 GiB` MoE trunk + `33.19 GiB` SSD-mapped Engram = `69.81 GiB` on disk) with **`--cpu-moe --moe-cache-mib 19456 --moe-cache-cpu-share 0`** and **`1×131,072`** `q8_0` KV cache (`5 s` warm start), keeping ~68% of MoE experts hot in VRAM to deliver **69.8–39.5 tok/s** single-stream decode across `0.5k–110k` prompts on the RTX PRO 6000 Blackwell Max-Q test host *(projected VRAM fit; speeds reflect the test host's GPU and memory bandwidth rather than a native 32 GiB card)* and **`110k` needle retrieval PASS**.
 
 | | |
 |---|---|
@@ -18,7 +18,7 @@ Measured through Keystone 0.6.0 on an NVIDIA RTX PRO 6000 Blackwell Max-Q Workst
 
 - **Near-All-GPU speed inside 32 GiB:** Holding `19,456 MiB` (`19.0 GiB`) of dynamic MoE expert cache in GPU VRAM on top of the non-MoE layers + `131k` `q8_0` KV cache (`9.55 GiB`) lands at **`29,208 MiB` startup / `29,236 MiB` (`28.55 GiB`) post-benchmark**, comfortably inside `resources.gpu: 29GiB` (`< 29.44 GiB` 8% reserve on a 32 GiB card) while capturing the majority of active MoE experts on GPU (`69.8 tok/s` at `0.5k`, `57.4 tok/s` at `30k`, `39.5 tok/s` at `110k`).
 - **Why `max_concurrent_requests: 1`:** `llama.cpp 1.2.0-dev` forces `kv_unified=true` on `hy_v4_flash` whenever `n_seq_max > 1`, triggering Keystone 0.6.0's `effective_args_mismatch` on `meta.n_ctx`.
-- **Warm ready time:** **`5 s`** (`timing.txt`).
+- **Warm ready time:** **`5 s`** *(observed from `keystone start --wait` during the 2026-12-26 run)*.
 - **Tier comparison:** See [comparisons/hy4.1-flash-tiers](../../comparisons/hy4.1-flash-tiers/).
 
 ## Run it

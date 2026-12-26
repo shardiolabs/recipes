@@ -1,11 +1,11 @@
-# Hy4.1-Flash (220B-A12B) — 48 GiB to 1x H200 (llama.cpp & vLLM)
+# Hy4.1-Flash (220B-A12B) — 48 GiB to 1x H200 (*projected on RTX PRO 6000)
 
 Measured through Keystone with shardiolabs-bench 0.3.2. Each cell is the median of the runs at that point; percentages compare with 48 GiB IQ1_S.
 
 | Series | Model | Measured | Meta |
 |---|---|---|---|
 | 48 GiB IQ1_S | `hy41-flash-iq1s-48gib` | 2026-12-26 | keystone=0.6.0, engine=llamacpp-b65472f, gpu=NVIDIA RTX 6000 Ada Generation |
-| 64 GiB IQ2_M | `hy41-flash-iq2m-64gib` | 2026-12-26 | keystone=0.6.0, engine=llamacpp-9835ebd, gpu=NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition |
+| 64 GiB IQ2_M* | `hy41-flash-iq2m-64gib` | 2026-12-26 | keystone=0.6.0, engine=llamacpp-9835ebd, gpu=NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition |
 | 80 GiB IQ3_S | `hy41-flash-iq3s-80gib` | 2026-12-26 | keystone=0.6.0, engine=llamacpp-b65472f, gpu=NVIDIA A100-SXM4-80GB |
 | 96 GiB IQ4_XS | `hy41-flash-iq4xs-96gib` | 2026-12-26 | keystone=0.6.0, engine=llamacpp-9835ebd, gpu=NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition |
 | 1x GB10 IQ3_S | `hy41-flash-iq3s-gb10` | 2026-12-26 | keystone=0.6.0, engine=llamacpp-b65472f, gpu=NVIDIA GB10 |
@@ -15,7 +15,7 @@ Measured through Keystone with shardiolabs-bench 0.3.2. Each cell is the median 
 
 ### Generation (tok/s, higher is better)
 
-| Context | 48 GiB IQ1_S | 64 GiB IQ2_M | 80 GiB IQ3_S | 96 GiB IQ4_XS | 1x GB10 IQ3_S | 1x H200 vLLM |
+| Context | 48 GiB IQ1_S | 64 GiB IQ2_M* | 80 GiB IQ3_S | 96 GiB IQ4_XS | 1x GB10 IQ3_S | 1x H200 vLLM |
 |---|---|---|---|---|---|---|
 | 0.5k | 64.2 | 73.3 (+14.2%) | 48.4 (-24.5%) | 76.5 (+19.2%) | 21.3 (-66.8%) | 176 (+174.6%) |
 | 2k | 62.7 | 72.0 (+14.7%) | 47.5 (-24.2%) | 75.0 (+19.5%) | 20.7 (-67.0%) | 164 (+162.0%) |
@@ -27,7 +27,7 @@ Measured through Keystone with shardiolabs-bench 0.3.2. Each cell is the median 
 
 ### Prompt processing (tok/s, higher is better)
 
-| Context | 48 GiB IQ1_S | 64 GiB IQ2_M | 80 GiB IQ3_S | 96 GiB IQ4_XS | 1x GB10 IQ3_S | 1x H200 vLLM |
+| Context | 48 GiB IQ1_S | 64 GiB IQ2_M* | 80 GiB IQ3_S | 96 GiB IQ4_XS | 1x GB10 IQ3_S | 1x H200 vLLM |
 |---|---|---|---|---|---|---|
 | 0.5k | 1,725 | 1,742 (+1.0%) | 986 (-42.9%) | 1,880 (+9.0%) | 544 (-68.4%) | 828 (-52.0%) |
 | 2k | 1,916 | 1,988 (+3.7%) | 1,044 (-45.5%) | 2,149 (+12.1%) | 601 (-68.6%) | 3,225 (+68.3%) |
@@ -39,7 +39,7 @@ Measured through Keystone with shardiolabs-bench 0.3.2. Each cell is the median 
 
 ### Time to first token (s, lower is better)
 
-| Context | 48 GiB IQ1_S | 64 GiB IQ2_M | 80 GiB IQ3_S | 96 GiB IQ4_XS | 1x GB10 IQ3_S | 1x H200 vLLM |
+| Context | 48 GiB IQ1_S | 64 GiB IQ2_M* | 80 GiB IQ3_S | 96 GiB IQ4_XS | 1x GB10 IQ3_S | 1x H200 vLLM |
 |---|---|---|---|---|---|---|
 | 0.5k | 0.295 | 0.294 (-0.1%) | 0.510 (+73.2%) | 0.270 (-8.5%) | 0.933 (+216.7%) | 0.614 (+108.3%) |
 | 2k | 1.05 | 1.02 (-3.1%) | 1.96 (+86.2%) | 0.948 (-9.8%) | 3.37 (+220.7%) | 0.630 (-40.1%) |
@@ -51,7 +51,7 @@ Measured through Keystone with shardiolabs-bench 0.3.2. Each cell is the median 
 
 ### Time per output token (ms, lower is better)
 
-| Context | 48 GiB IQ1_S | 64 GiB IQ2_M | 80 GiB IQ3_S | 96 GiB IQ4_XS | 1x GB10 IQ3_S | 1x H200 vLLM |
+| Context | 48 GiB IQ1_S | 64 GiB IQ2_M* | 80 GiB IQ3_S | 96 GiB IQ4_XS | 1x GB10 IQ3_S | 1x H200 vLLM |
 |---|---|---|---|---|---|---|
 | 0.5k | 15.6 | 13.6 (-12.5%) | 20.7 (+32.5%) | 13.1 (-16.1%) | 46.9 (+201.0%) | 5.67 (-63.6%) |
 | 2k | 15.9 | 13.9 (-12.9%) | 21.0 (+31.9%) | 13.3 (-16.3%) | 48.3 (+203.0%) | 6.08 (-61.8%) |
@@ -63,7 +63,7 @@ Measured through Keystone with shardiolabs-bench 0.3.2. Each cell is the median 
 
 ### Total time (s, lower is better)
 
-| Context | 48 GiB IQ1_S | 64 GiB IQ2_M | 80 GiB IQ3_S | 96 GiB IQ4_XS | 1x GB10 IQ3_S | 1x H200 vLLM |
+| Context | 48 GiB IQ1_S | 64 GiB IQ2_M* | 80 GiB IQ3_S | 96 GiB IQ4_XS | 1x GB10 IQ3_S | 1x H200 vLLM |
 |---|---|---|---|---|---|---|
 | 0.5k | 2.27 | 2.03 (-10.8%) | 3.13 (+37.9%) | 1.93 (-15.1%) | 6.89 (+203.2%) | 1.30 (-42.8%) |
 | 2k | 3.08 | 2.78 (-9.6%) | 4.63 (+50.2%) | 2.65 (-13.8%) | 9.51 (+208.8%) | 1.41 (-54.3%) |
@@ -75,7 +75,7 @@ Measured through Keystone with shardiolabs-bench 0.3.2. Each cell is the median 
 
 ### Peak memory (GiB, lower is better)
 
-| Context | 48 GiB IQ1_S | 64 GiB IQ2_M | 80 GiB IQ3_S | 96 GiB IQ4_XS | 1x GB10 IQ3_S | 1x H200 vLLM |
+| Context | 48 GiB IQ1_S | 64 GiB IQ2_M* | 80 GiB IQ3_S | 96 GiB IQ4_XS | 1x GB10 IQ3_S | 1x H200 vLLM |
 |---|---|---|---|---|---|---|
 | 0.5k | 38.8 | 56.1 (+44.7%) | 70.9 (+83.0%) | 84.7 (+118.4%) | 110 (+183.7%) | 125 (+223.1%) |
 | 2k | 38.8 | 56.1 (+44.7%) | 70.9 (+83.0%) | 84.7 (+118.4%) | 110 (+183.8%) | 125 (+223.1%) |
@@ -87,7 +87,7 @@ Measured through Keystone with shardiolabs-bench 0.3.2. Each cell is the median 
 
 ### Output bytes per second (B/s, higher is better)
 
-| Context | 48 GiB IQ1_S | 64 GiB IQ2_M | 80 GiB IQ3_S | 96 GiB IQ4_XS | 1x GB10 IQ3_S | 1x H200 vLLM |
+| Context | 48 GiB IQ1_S | 64 GiB IQ2_M* | 80 GiB IQ3_S | 96 GiB IQ4_XS | 1x GB10 IQ3_S | 1x H200 vLLM |
 |---|---|---|---|---|---|---|
 | 0.5k | 346 | 364 (+5.1%) | 239 (-31.0%) | 384 (+10.9%) | 105 (-69.6%) | 903 (+161.0%) |
 | 2k | 325 | 382 (+17.6%) | 241 (-25.7%) | 390 (+19.8%) | 108 (-66.8%) | 873 (+168.5%) |
@@ -101,7 +101,7 @@ Measured through Keystone with shardiolabs-bench 0.3.2. Each cell is the median 
 
 ### Aggregate (tok/s)
 
-| Streams | 48 GiB IQ1_S | 64 GiB IQ2_M | 80 GiB IQ3_S | 96 GiB IQ4_XS | 1x GB10 IQ3_S | 1x H200 vLLM |
+| Streams | 48 GiB IQ1_S | 64 GiB IQ2_M* | 80 GiB IQ3_S | 96 GiB IQ4_XS | 1x GB10 IQ3_S | 1x H200 vLLM |
 |---|---|---|---|---|---|---|
 | 1 | 64.2 | 73.2 (+14.0%) | 48.3 (-24.8%) | 76.4 (+19.0%) | 21.2 (-67.1%) | 135 (+110.0%) |
 | 2 | – | – | – | – | – | 220 |
@@ -110,7 +110,7 @@ Measured through Keystone with shardiolabs-bench 0.3.2. Each cell is the median 
 
 ### Per stream (tok/s)
 
-| Streams | 48 GiB IQ1_S | 64 GiB IQ2_M | 80 GiB IQ3_S | 96 GiB IQ4_XS | 1x GB10 IQ3_S | 1x H200 vLLM |
+| Streams | 48 GiB IQ1_S | 64 GiB IQ2_M* | 80 GiB IQ3_S | 96 GiB IQ4_XS | 1x GB10 IQ3_S | 1x H200 vLLM |
 |---|---|---|---|---|---|---|
 | 1 | 65.1 | 74.5 (+14.5%) | 49.2 (-24.5%) | 77.6 (+19.3%) | 21.4 (-67.1%) | 140 (+115.3%) |
 | 2 | – | – | – | – | – | 133 |
@@ -119,7 +119,7 @@ Measured through Keystone with shardiolabs-bench 0.3.2. Each cell is the median 
 
 ### TTFT p50 (s)
 
-| Streams | 48 GiB IQ1_S | 64 GiB IQ2_M | 80 GiB IQ3_S | 96 GiB IQ4_XS | 1x GB10 IQ3_S | 1x H200 vLLM |
+| Streams | 48 GiB IQ1_S | 64 GiB IQ2_M* | 80 GiB IQ3_S | 96 GiB IQ4_XS | 1x GB10 IQ3_S | 1x H200 vLLM |
 |---|---|---|---|---|---|---|
 | 1 | 0.115 | 0.131 (+13.3%) | 0.205 (+77.3%) | 0.115 (-0.3%) | 0.351 (+204.2%) | 0.147 (+27.8%) |
 | 2 | – | – | – | – | – | 0.286 |
@@ -128,7 +128,7 @@ Measured through Keystone with shardiolabs-bench 0.3.2. Each cell is the median 
 
 ### TTFT p95 (s)
 
-| Streams | 48 GiB IQ1_S | 64 GiB IQ2_M | 80 GiB IQ3_S | 96 GiB IQ4_XS | 1x GB10 IQ3_S | 1x H200 vLLM |
+| Streams | 48 GiB IQ1_S | 64 GiB IQ2_M* | 80 GiB IQ3_S | 96 GiB IQ4_XS | 1x GB10 IQ3_S | 1x H200 vLLM |
 |---|---|---|---|---|---|---|
 | 1 | 0.118 | 0.132 (+11.9%) | 0.209 (+77.3%) | 0.119 (+1.3%) | 0.361 (+206.3%) | 0.234 (+98.4%) |
 | 2 | – | – | – | – | – | 0.296 |
@@ -137,7 +137,7 @@ Measured through Keystone with shardiolabs-bench 0.3.2. Each cell is the median 
 
 ### TPOT (ms)
 
-| Streams | 48 GiB IQ1_S | 64 GiB IQ2_M | 80 GiB IQ3_S | 96 GiB IQ4_XS | 1x GB10 IQ3_S | 1x H200 vLLM |
+| Streams | 48 GiB IQ1_S | 64 GiB IQ2_M* | 80 GiB IQ3_S | 96 GiB IQ4_XS | 1x GB10 IQ3_S | 1x H200 vLLM |
 |---|---|---|---|---|---|---|
 | 1 | 15.4 | 13.4 (-12.6%) | 20.3 (+32.4%) | 12.9 (-16.2%) | 46.7 (+203.5%) | 7.14 (-53.6%) |
 | 2 | – | – | – | – | – | 7.51 |
@@ -146,7 +146,7 @@ Measured through Keystone with shardiolabs-bench 0.3.2. Each cell is the median 
 
 ### Peak memory (GiB)
 
-| Streams | 48 GiB IQ1_S | 64 GiB IQ2_M | 80 GiB IQ3_S | 96 GiB IQ4_XS | 1x GB10 IQ3_S | 1x H200 vLLM |
+| Streams | 48 GiB IQ1_S | 64 GiB IQ2_M* | 80 GiB IQ3_S | 96 GiB IQ4_XS | 1x GB10 IQ3_S | 1x H200 vLLM |
 |---|---|---|---|---|---|---|
 | 1 | 38.8 | 56.1 (+44.7%) | 70.9 (+83.0%) | 84.7 (+118.4%) | 110 (+184.4%) | 125 (+223.1%) |
 | 2 | – | – | – | – | – | 125 |

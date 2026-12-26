@@ -19,7 +19,7 @@ Measured through Keystone 0.6.0 on a single NVIDIA RTX PRO 4000 Blackwell (24 GB
 - **11 GiB dynamic GPU MoE cache + full 131k context:** Hy4.1-Flash's hybrid MLA + SWA KV cache takes only `~1.32 GiB` for `1×131,072` `q8_0` KV, leaving room for `--moe-cache-mib 11264` on a 24 GiB card (`20,788 MiB` startup / `20,818 MiB` post-benchmark = `20.33 GiB` VRAM). Compared with the [16 GiB recipe](../hy4.1-flash-iq2xxs-16gib/), the larger MoE cache lifts decode by **1.57×** (`15.8 → 24.8 tok/s` at `0.5k`, `11.0 → 19.2 tok/s` at `60k`) and doubles context to `131k`.
 - **Admission note for 24 GiB cards:** RTX PRO 4000 Blackwell reports `24,467 MiB` total VRAM (`21.98 GiB` after Keystone 0.6.0's 8% reserve), so `resources.gpu` is set to `21.5GiB`.
 - **Why `max_concurrent_requests: 1`:** In `llama.cpp 1.2.0-dev` (`b65472f`), `hy_v4_flash` forces `kv_unified=true` whenever `n_seq_max > 1`, which triggers Keystone 0.6.0's `effective_args_mismatch` check on `meta.n_ctx`.
-- **Warm ready time:** `22 s` (`timing.txt`).
+- **Warm ready time:** `22 s` *(observed from `keystone start --wait` during the 2026-12-26 run)*.
 - **Tier comparison:** See [comparisons/hy4.1-flash-tiers](../../comparisons/hy4.1-flash-tiers/).
 
 ## Run it
@@ -39,7 +39,7 @@ curl -s http://127.0.0.1:8443/v1/chat/completions -H @- \
 
 ## Measured through Keystone 0.6.0
 
-All benchmarks use `temperature: 0`. Context rows report 3-request medians (128 output tokens); concurrency rows report 3-round medians (512 output tokens).
+All benchmarks use `temperature: 0`. Context rows report 3-request medians (128 output tokens); concurrency rows report 5-round medians (512 output tokens).
 
 | | |
 |---|---|
@@ -48,7 +48,7 @@ All benchmarks use `temperature: 0`. Context rows report 3-request medians (128 
 | Prompt processing median, 0.5k / 2k / 8k / 16k / 30k / 60k / 110k | **211 / 253 / 265 / 248 / 264 / 263 / 253** tokens/s |
 | Time to first token median, 0.5k / 2k / 8k / 16k / 30k / 60k / 110k | 2.40 / 7.91 / 30.5 / 64.3 / 114 / 229 / 437 s |
 | Time per output token median, 0.5k / 2k / 8k / 16k / 30k / 60k / 110k | 40.3 / 40.5 / 41.6 / 43.2 / 44.0 / 52.1 / 63.2 ms |
-| Single-stream sustained generation (1 stream, 3 rounds, 512 tok) | **23.9** agg / **25.2** per-stream tokens/s (TTFT p50 `1.20` s, p95 `1.40` s, TPOT `39.7` ms) |
+| Single-stream sustained generation (1 stream, 5 rounds, 512 tok) | **23.9** agg / **25.2** per-stream tokens/s (TTFT p50 `1.20` s, p95 `1.40` s, TPOT `39.7` ms) |
 | Peak sampled GPU VRAM (`bench/results.json`) | **20.3 GiB** (`20,818 MiB` / `20.33 GiB` post-benchmark `nvidia-smi`) |
 
 Full `shardiolabs-bench 0.3.2` output: [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).

@@ -15,7 +15,7 @@ Measured through Keystone 0.6.0 on a single NVIDIA DGX Spark GB10 (`128 GB` unif
 
 ## Sizing and architecture notes
 
-- **Why `IQ3_S` (not `Q4_K_M`) on 1× GB10:** `Xylolabs/Hy4.1-flash-GGUF` `Q4_K_M` totals `125.25 GiB` on disk, exceeding GB10's `121 GiB` usable unified memory and failing Keystone's static weight check. `IQ3_S` + `mmproj-Hy4.1-flash-BF16.gguf` totals `101.44 GiB` on disk, clearing `resources: {gpu: 98GiB, ram: 8GiB}` (`106 GiB` combined under `managed_limit: 112GiB`) and landing at **`109 GiB`** startup / **`110 GiB`** post-benchmark unified RAM (`11 GiB` OS headroom).
+- **Why `IQ3_S` (not `Q4_K_M`) on 1× GB10:** `Xylolabs/Hy4.1-flash-GGUF` `Q4_K_M` totals `125.26 GiB (with `mmproj`; `124.29 GiB` without)` on disk, exceeding GB10's `121 GiB` usable unified memory and failing Keystone's static weight check. `IQ3_S` + `mmproj-Hy4.1-flash-BF16.gguf` totals `101.44 GiB` on disk, clearing `resources: {gpu: 98GiB, ram: 8GiB}` (`106 GiB` combined under `managed_limit: 112GiB`) and landing at **`109 GiB`** startup / **`110 GiB`** post-benchmark unified RAM (`11 GiB` OS headroom).
 - **Why `max_concurrent_requests: 1`:** `llama.cpp 1.2.0-dev` (`b65472f`) forces `kv_unified=true` on `hy_v4_flash` whenever `n_seq_max > 1`, triggering Keystone 0.6.0's `effective_args_mismatch` on `meta.n_ctx`.
 - **Warm ready time:** `31 s` (`34 s` initial start after download).
 - **Tier comparison:** See [comparisons/hy4.1-flash-tiers](../../comparisons/hy4.1-flash-tiers/).
@@ -40,7 +40,7 @@ curl -s http://127.0.0.1:8443/v1/chat/completions -H @- \
 
 ## Measured through Keystone 0.6.0
 
-All benchmarks use `temperature: 0`. Context rows report 3-request medians (128 output tokens); concurrency rows report 3-round medians (512 output tokens).
+All benchmarks use `temperature: 0`. Context rows report 3-request medians (128 output tokens); concurrency rows report 5-round medians (512 output tokens).
 
 | | |
 |---|---|
@@ -49,7 +49,7 @@ All benchmarks use `temperature: 0`. Context rows report 3-request medians (128 
 | Prompt processing median, 0.5k / 2k / 8k / 16k / 30k / 60k / 110k | **544 / 601 / 593 / 563 / 562 / 539 / 497** tokens/s |
 | Time to first token median, 0.5k / 2k / 8k / 16k / 30k / 60k / 110k | 0.933 / 3.37 / 13.4 / 28.4 / 53.5 / 112 / 223 s |
 | Time per output token median, 0.5k / 2k / 8k / 16k / 30k / 60k / 110k | 46.9 / 48.3 / 49.5 / 52.5 / 58.9 / 73.9 / 96.4 ms |
-| Single-stream sustained generation (1 stream, 3 rounds, 512 tok) | **21.2** agg / **21.4** per-stream tokens/s (TTFT p50 `0.351` s, p95 `0.361` s, TPOT `46.7` ms) |
+| Single-stream sustained generation (1 stream, 5 rounds, 512 tok) | **21.2** agg / **21.4** per-stream tokens/s (TTFT p50 `0.351` s, p95 `0.361` s, TPOT `46.7` ms) |
 | Peak sampled unified memory (`bench/results.json`) | **110 GiB** (`109 GiB` startup / `110 GiB` post-benchmark `free -h`, `11 GiB` available) |
 
 Full `shardiolabs-bench 0.3.2` output: [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).

@@ -17,7 +17,7 @@ Measured through Keystone 0.6.0 on an NVIDIA RTX PRO 6000 Blackwell Max-Q Workst
 ## Sizing and architecture notes
 
 - **~80% MoE cache inside 36 GiB:** Raising `--moe-cache-mib` from `19456` ([32 GiB](../hy4.1-flash-iq1s-32gib/)) to `23040` (`22.5 GiB`) lifts prefill by **+18%** (`983 → 1,165 tok/s` at `8k`) and sustained C1 generation from `64.2 → 68.5 tok/s` while holding peak VRAM at **`32,794 MiB` startup / `32,822 MiB` (`32.05 GiB`) post-benchmark** (`resources.gpu: 33GiB`, safely inside `33.12 GiB` 8% reserve).
-- **Warm ready time:** **`5 s`** (`timing.txt`).
+- **Warm ready time:** **`5 s`** *(observed from `keystone start --wait` during the 2026-12-26 run)*.
 - **Tier comparison:** See [comparisons/hy4.1-flash-tiers](../../comparisons/hy4.1-flash-tiers/).
 
 ## Run it

@@ -17,7 +17,7 @@ Measured through Keystone 0.6.0 on an NVIDIA RTX PRO 6000 Blackwell Max-Q Workst
 ## Sizing and architecture notes
 
 - **Fitting a 220B model into 8 GiB VRAM:** Moving the MoE experts (`--cpu-moe`) plus `token_embd.weight`, `output.weight`, and `per_layer_token_embd.weight` to host CPU/SSD via a single regex `--override-tensor` flag leaves only the attention projections, `1×32k` `q8_0` hybrid MLA/SWA KV cache, and CUDA compute buffers in VRAM: **`6,422 MiB` startup / `6,450 MiB` (`6.30 GiB`) post-benchmark** (`resources.gpu: 7GiB`, safely under `7.36 GiB`). Note that CPU-offloaded speed scales with host memory bandwidth (the measurement host provides multi-channel server DDR5; dual-channel desktop DDR5 will see proportionally lower decode rates).
-- **Warm ready time:** **`3 s`** (`timing.txt`).
+- **Warm ready time:** **`3 s`** *(observed from `keystone start --wait` during the 2026-12-26 run)*.
 - **Tier comparison:** See [comparisons/hy4.1-flash-tiers](../../comparisons/hy4.1-flash-tiers/).
 
 ## Run it

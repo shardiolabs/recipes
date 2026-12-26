@@ -8,7 +8,7 @@ Measured through Keystone 0.6.0 on a single NVIDIA RTX PRO 6000 Blackwell Max-Q 
 | Measured on | 1× NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition (`97,887 MiB` GDDR7 ECC), x86_64 |
 | System | Ubuntu 24.04.4 LTS (kernel `7.0.0-38-generic`), NVIDIA driver `595.99.02` |
 | Engine | Native `engine: llamacpp`, `llama.cpp 1.2.0-dev` (commit `9835ebd`, `-DGGML_CUDA=ON`) |
-| Model | [`Xylolabs/Hy4.1-flash-GGUF`](https://huggingface.co/Xylolabs/Hy4.1-flash-GGUF) at `43d19f372df885d74b6eb2ff8628e2627dfba9f4` (`IQ4_XS` 2 shards + `mmproj-Hy4.1-flash-BF16.gguf`, `115.13 GiB` on disk, Tencent Hy License) |
+| Model | [`Xylolabs/Hy4.1-flash-GGUF`](https://huggingface.co/Xylolabs/Hy4.1-flash-GGUF) at `43d19f372df885d74b6eb2ff8628e2627dfba9f4` (`IQ4_XS` 2 shards + `mmproj-Hy4.1-flash-BF16.gguf`, `115.14 GiB` on disk, Tencent Hy License) |
 | Context & KV cache | `131,072` tokens × `1` slot, `q8_0` KV cache, `--flash-attn on`, multimodal vision ON |
 | Tensor placement | 100% MoE trunk + BF16 vision `mmproj` All-GPU; `--override-tensor per_layer_token_embd.weight=CPU` + `--load-mode none` |
 | Keystone | `0.6.0`, `keystone start standalone` |
@@ -19,7 +19,7 @@ Measured through Keystone 0.6.0 on a single NVIDIA RTX PRO 6000 Blackwell Max-Q 
 - **Highest-fidelity single-card `llama.cpp` recipe:** `Xylolabs IQ4_XS` cuts KL divergence vs. BF16 to **`0.0164`** (`97.3%` Top-1 match, vs. `0.0268` for `IQ3_S` and `0.1084` for `IQ2_M`), fitting the entire `80.97 GiB` MoE trunk + `0.97 GiB` BF16 vision projector + `131k` `q8_0` KV cache inside **`86,566 MiB` startup / `86,704 MiB` (`84.67 GiB`) post-benchmark VRAM** while keeping the `33.19 GiB` Engram table mmap'd on SSD.
 - **Admission note for 96 GiB cards:** RTX PRO 6000 reports `97,887 MiB` (`95.59 GiB`), giving an `87.9 GiB` Keystone 0.6.0 standalone GPU limit (`8%` reserve), so `resources.gpu` is set to `87GiB`.
 - **Why `max_concurrent_requests: 1`:** `llama.cpp 1.2.0-dev` forces `kv_unified=true` on `hy_v4_flash` whenever `n_seq_max > 1`, triggering Keystone 0.6.0's `effective_args_mismatch` on `meta.n_ctx`.
-- **Warm ready time:** **`10 s`** (`timing.txt`).
+- **Warm ready time:** **`10 s`** *(observed from `keystone start --wait` during the 2026-12-26 run)*.
 - **Tier comparison:** See [comparisons/hy4.1-flash-tiers](../../comparisons/hy4.1-flash-tiers/).
 
 ## Run it

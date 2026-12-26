@@ -17,7 +17,7 @@ Measured through Keystone 0.6.0 on an NVIDIA RTX PRO 6000 Blackwell Max-Q Workst
 ## Sizing and architecture notes
 
 - **Tight 12 GiB budget with 2 GiB GPU MoE cache:** Non-MoE GPU tensors + `1×64k` `q8_0` hybrid MLA/SWA KV cache + compute buffers (`~8.97 GiB`) plus `--moe-cache-mib 2048` land at **`11,208 MiB` startup / `11,238 MiB` (`10.97 GiB`) post-benchmark**, clearing a 12 GiB card's 8% Keystone reserve (`11.04 GiB`). On cards with display overhead or `< 12,288 MiB` reported VRAM, lower `--moe-cache-mib` to `1536` (saving `512 MiB`). Note that CPU-offloaded decode scales with host RAM bandwidth.
-- **Warm ready time:** **`4 s`** (`timing.txt`).
+- **Warm ready time:** **`4 s`** *(observed from `keystone start --wait` during the 2026-12-26 run)*.
 - **Tier comparison:** See [comparisons/hy4.1-flash-tiers](../../comparisons/hy4.1-flash-tiers/).
 
 ## Run it
