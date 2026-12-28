@@ -1,10 +1,11 @@
 # Shardio Decide 1 FP8 (27B FineGrainedFP8 128x128 E4M3) on shardio-decide 0.1.0 (custom engine),
-# 32-48 GiB Hopper/Blackwell GPU class.
+# projected 32-48 GiB Hopper/Blackwell (SM90+) GPU fit at 8k context (raise context_length to 32768
+# and resources.gpu to 46GiB on 48+ GiB GPUs).
 # Non-generative System One decision model (POST /v1/systemone) returning calibrated float64
 # probabilities across noul, choice and score questions in a single forward pass.
 #
 # Prerequisites:
-#   keystone engine add --custom ~/shardio-decide-venv/bin/python \
+#   keystone engine add --custom ~/shardio-decide-venv/bin/shardio-decide \
 #     --name shardio-decide \
 #     --manifest custom/shardio-decide-1/manifest.yaml --yes
 #   keystone deploy model --file custom/shardio-decide-1/deployment-fp8.yaml
@@ -13,10 +14,12 @@ schema_version: 1
 kind: deployment
 name: shardio-decide-1-fp8
 engine: shardio-decide
-model: {hf: shardiolabs/shardio-decide-1-FP8@f3fc7ca86e28744c6332372213293a032367b50e}
+model: {hf: shardiolabs/shardio-decide-1-FP8@a7ff5491a3a44809bf0cbe0c04e8687234ecbb8f}
 api: decisions
 residency: restart_only
 devices: [{id: gpu0}]
-# 25.9 GB FineGrainedFP8 weights plus activations and static CUDA graph capture buffers.
+engine_config:
+  context_length: 8192
+# 25.9 GiB FineGrainedFP8 weights + activations up to 8k context (28.25 GiB measured at 8,669 tok).
 resources: {gpu: 30GiB, ram: 8GiB}
 timeouts: {initialize: 600s}

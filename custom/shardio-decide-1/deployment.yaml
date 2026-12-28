@@ -4,8 +4,8 @@
 #
 # Prerequisites:
 #   1. Install Python 3.12 runtime dependencies (see README.md).
-#   2. Register the custom engine (runs {model_dir}/shardio_decide_model.py):
-#        keystone engine add --custom ~/shardio-decide-venv/bin/python \
+#   2. Register the custom engine (non-symlink launcher running {model_dir}/shardio_decide_model.py):
+#        keystone engine add --custom ~/shardio-decide-venv/bin/shardio-decide \
 #          --name shardio-decide \
 #          --manifest custom/shardio-decide-1/manifest.yaml --yes
 #   3. Deploy and start:
@@ -15,12 +15,14 @@ schema_version: 1
 kind: deployment
 name: shardio-decide-1
 engine: shardio-decide
-model: {hf: shardiolabs/shardio-decide-1@5405694309b51f824bdfba1c590bd6e7b3e03271}
+model: {hf: shardiolabs/shardio-decide-1@5ea1f9037a3251921262f40a206e2122a9ab0a3c}
 # Answers POST /v1/systemone; chat completions are refused with api_mismatch.
 api: decisions
 # Decision models start and stop; they do not park.
 residency: restart_only
 devices: [{id: gpu0}]
-# 48.6 GB BF16 weights plus activations and static CUDA graph capture buffers.
-resources: {gpu: 56GiB, ram: 8GiB}
+engine_config:
+  context_length: 32768
+# 48.6 GiB BF16 weights + activations up to 32k context (67.20 GiB measured at 34,380 tok) and CUDA graph buffers.
+resources: {gpu: 72GiB, ram: 8GiB}
 timeouts: {initialize: 600s}
