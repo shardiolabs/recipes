@@ -8,7 +8,7 @@
 |---|---|
 | Keystone | `0.5.0` |
 | Engine | Stock `SGLang 1.0.1` (`torch 2.15.0+cu132`, `flashinfer-python 0.7.7`), zero `trust_remote_code` |
-| Checkpoint | [`shardiolabs/Nemotron-Labs-Cascade-3-30B-A3B-NVFP4`](https://huggingface.co/shardiolabs/Nemotron-Labs-Cascade-3-30B-A3B-NVFP4) @ `5c79b82e41ea2fc5b9d77d2b41ab73b007c20f8a` (`18.90 GiB` ModelOpt NVFP4, OpenMDW-1.1) |
+| Checkpoint | [`shardiolabs/Nemotron-Labs-Cascade-3-30B-A3B-NVFP4`](https://huggingface.co/shardiolabs/Nemotron-Labs-Cascade-3-30B-A3B-NVFP4) @ `5d13b5a0b2e3589451d0ed1b43cbe4728191b1f6` (`18.90 GiB` ModelOpt NVFP4, OpenMDW-1.1; `5d13b5a0` differs from measured `5c79b82e` only in `generation_config.json` default sampling `temperature=1.0, top_p=0.95, top_k=-1`, and benchmarks used explicit `temperature=0`) |
 | Hardware measured | 1× NVIDIA RTX PRO 6000 Blackwell Server Edition `96 GB` (SM120, 16 vCPUs, 141 GiB RAM, Ubuntu 22.04.5 LTS, Driver `595.91.07`, CUDA `13.0`) |
 | Target VRAM tier | **32 GiB** (`28.27 GiB` / `28,945 MiB` idle, **`28.89 GiB`** sampled peak) |
 | Context & concurrency | `262,144` context, `max_concurrent_requests: 8`, `4GiB` BF16 KV, `--mamba-ssm-dtype float32`, `--max-mamba-cache-size 40`, `--attention-backend triton`, `reasoning_parser: nemotron_3`, `tool_call_parser: qwen3_coder` |

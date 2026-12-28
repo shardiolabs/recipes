@@ -1,0 +1,26 @@
+diff --git a/vllm/models/mistral/mistral_large5/nvidia/moe.py b/vllm/models/mistral/mistral_large5/nvidia/moe.py
+index 629bfe1..ebed31b 100644
+--- a/vllm/models/mistral/mistral_large5/nvidia/moe.py
++++ b/vllm/models/mistral/mistral_large5/nvidia/moe.py
+@@ -262,7 +262,7 @@ class ClampedReLU2RoutedExperts(RoutedExperts):
+             quant_config is not None
+             and moe_config.moe_backend == "auto"
+             and current_platform.is_cuda()
+-            and current_platform.is_device_capability(90)
++            and (current_platform.is_device_capability(90) or current_platform.is_device_capability(120))
+         ):
+             moe_config.moe_backend = "humming"
+         if (
+diff --git a/vllm/models/mistral/mistral_large5/nvidia/mxfp4_routed_experts.py b/vllm/models/mistral/mistral_large5/nvidia/mxfp4_routed_experts.py
+index e4a370f..9f27f7f 100644
+--- a/vllm/models/mistral/mistral_large5/nvidia/mxfp4_routed_experts.py
++++ b/vllm/models/mistral/mistral_large5/nvidia/mxfp4_routed_experts.py
+@@ -499,7 +499,7 @@ class MistralModelOptMxfp4Mxfp8RoutedExpertsConfig(ModelOptMxFp8Config):
+         self, layer: torch.nn.Module, prefix: str
+     ) -> QuantizeMethodBase | None:
+         if isinstance(layer, RoutedExperts) and not self.is_layer_excluded(prefix):
+-            if current_platform.is_device_capability(90):
++            if current_platform.is_cuda() and (current_platform.is_device_capability(90) or current_platform.is_device_capability(120)):
+                 if self.packed_routed_experts:
+                     return Mxfp4MoEMethod(moe=layer.moe_config)
+                 return MistralHopperOnlineMxfp4MoEMethod(moe=layer.moe_config)
