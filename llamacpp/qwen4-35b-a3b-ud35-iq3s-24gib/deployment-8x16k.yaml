@@ -1,0 +1,44 @@
+# Qwen4-35B-A3B Unsloth Dynamic 3.5 UD-IQ3_S (17.10 GiB backbone + 10.73 GiB IQ4_NL PLE)
+# on llama.cpp, sized for a 24 GiB discrete GPU (8x16k C8).
+# Validated through published Keystone 0.6.0 (llama.cpp 1.2.0-dev+e251ff1) on NVIDIA GB10 128 GB:
+# 65.2/63.6/60.2/61.2 tok/s across 0.5k-16k (64.3 C1 / 108 C2 / 158 C4 / 218 C8 aggregate,
+# +13.5% vs. UD-IQ4_XS 192 tok/s on the same GB10 hardware), 25.8 GiB unified (~18.8 GiB discrete),
+# 6/6 contract + 3/4 probes pass, 119/140 (85.0%) MMLU-Pro-140, 241/250 GSM8K, 29/30 Tools.
+schema_version: 1
+kind: deployment
+name: qwen4-35b-a3b-ud35-iq3s-24gib-8x16k
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: unsloth/Qwen4-35B-A3B-GGUF
+    revision: b068eeccbecff93347583944ec4d42bca763b8ce
+    files:
+      - UD-IQ3_S/Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf
+      - UD-IQ3_S/Qwen4-35B-A3B-UD-IQ3_S-00002-of-00002.gguf
+residency: restart_only
+lmcache: "off"
+devices: [{id: gpu0}]
+resources: {gpu: 21GiB, ram: 16GiB}
+engine_config:
+  context_length: 16384
+  max_concurrent_requests: 8
+  kv_cache_dtype: q8_0
+  llamacpp:
+    n_gpu_layers: all
+    gguf_file: UD-IQ3_S/Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf
+  accept_extra_args: true
+  extra_args:
+    - --override-tensor
+    - per_layer_token_embd.weight=CPU
+    - --lazy-mode
+    - "on"
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto

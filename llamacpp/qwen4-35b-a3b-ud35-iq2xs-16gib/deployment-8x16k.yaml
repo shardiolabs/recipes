@@ -1,0 +1,44 @@
+# Qwen4-35B-A3B Unsloth Dynamic 3.5 UD-IQ2_XS (12.11 GiB backbone + 10.73 GiB IQ4_NL PLE)
+# on llama.cpp, 16 GiB all-GPU (8x16k C8).
+# Measured through published Keystone 0.6.0 (llama.cpp 1.2.0-dev+e251ff1) on an RTX 4090 Laptop 16 GB:
+# 103/98.5/93.9/97.8 tok/s across 0.5k-16k (4,315 tok/s prefill @ 16k),
+# 97.5 C1 / 156 C2 / 233 C4 / 314 C8 aggregate (42.5 tok/s per stream @ C8),
+# 14.22 GiB peak llama-server VRAM (14,560 MiB).
+schema_version: 1
+kind: deployment
+name: qwen4-35b-a3b-ud35-iq2xs-16gib-8x16k
+engine: llamacpp
+model:
+  source:
+    type: huggingface
+    repo: unsloth/Qwen4-35B-A3B-GGUF
+    revision: b068eeccbecff93347583944ec4d42bca763b8ce
+    files:
+      - UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf
+      - UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf
+residency: restart_only
+lmcache: "off"
+devices: [{id: gpu0}]
+resources: {gpu: 14.5GiB, ram: 14GiB}
+engine_config:
+  context_length: 16384
+  max_concurrent_requests: 8
+  kv_cache_dtype: q8_0
+  llamacpp:
+    n_gpu_layers: all
+    gguf_file: UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf
+  accept_extra_args: true
+  extra_args:
+    - --override-tensor
+    - per_layer_token_embd.weight=CPU
+    - --lazy-mode
+    - "on"
+    - --batch-size
+    - "2048"
+    - --ubatch-size
+    - "512"
+    - --flash-attn
+    - "on"
+    - --jinja
+    - --reasoning-format
+    - auto
