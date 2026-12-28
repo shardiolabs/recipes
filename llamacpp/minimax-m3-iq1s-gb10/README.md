@@ -68,3 +68,19 @@ Checked 2026-12-26 through Keystone 0.6.0 with [verify_chat_contract.py](../../t
 ## Accuracy
 
 Serves the identical pinned `MiniMax-M3-IQ1_S` + `MiniMax-M3-DSpark-Q8_0` checkpoints (`bartowski/MiniMax-M3-GGUF` @ `2ee48e5fcf21a2522ee2fb9ffaa15592ec5498e6` + `Anbeeld/MiniMax-M3-DSpark-GGUF` @ `8e3fb88f7dade31b38d5639aa486f997132c409f`) evaluated in [llamacpp/minimax-m3-iq1s-96gib](../minimax-m3-iq1s-96gib/): **Tools-30 30/30 (100.0%, 0 markup leaks)** and **GSM8K-250 202/250 (80.8% raw; 202/213 = 94.8% non-truncated)**.
+
+## Single-slot `1×64k` companion ([`deployment-1x64k.yaml`](deployment-1x64k.yaml))
+
+For 128 GiB GB10 hosts with a tighter unified memory cap (`managed_limit >= 104GiB`, avoiding the 2-slot long-context ceiling), [`deployment-1x64k.yaml`](deployment-1x64k.yaml) runs the identical `MiniMax-M3-IQ1_S` + `DSpark-Q8_0` (`k=7`) stack with **`1` slot × `65,536` `q8_0` KV**.
+
+Measured 2026-12-28 through **Keystone `0.6.0`** on `1× NVIDIA GB10` (`llama.cpp 1.2.0-dev+e251ff1fd`):
+
+| Metric | `deployment-1x64k.yaml` (`1×64k`) |
+|---|---|
+| Decode median (`0.5k / 2k / 8k / 16k / 30k / 60k`) | **19.9 / 18.3 / 17.5 / 17.0 / 13.3 / 9.57** tokens/s |
+| Prompt processing median (`0.5k / 2k / 8k / 16k / 30k / 60k`) | **412 / 412 / 381 / 340 / 283 / 206** tokens/s (**296 s** @ 60k) |
+| `C1` concurrency median (5 rounds, 512 tok) | **18.1 tok/s** aggregate / **18.4 tok/s** per stream (up to **21.6 tok/s**, **$\tau=2.67$**, `TTFT p50 0.560 s`) |
+| Memory (`llama-server` RSS / total-available peak) | **`94.41 GiB` idle / `99.88 GiB` post-bench RSS** · `100.65 GiB` min / **`104.50 GiB`** peak sampled (`107,041 MiB` post-bench `total - available`) |
+| Serving contract ([`bench-1x64k/contract/deployment.json`](bench-1x64k/contract/deployment.json)) | **6/6 core PASS** (`391` thinking on, `399` `reasoning_effort: "none"`, tool call, JSON schema, **99.68%** prefix cache / **49.07×** TTFT speedup, `23.1k` retrieval PASS) · **5/9 probes PASS** (`stop_clipping` + `4/5` tool probes) |
+
+Full `shardiolabs-bench 0.3.2` output: [bench-1x64k/summary.md](bench-1x64k/summary.md) · [bench-1x64k/report.html](bench-1x64k/report.html) · [bench-1x64k/data.csv](bench-1x64k/data.csv) · [bench-1x64k/results.json](bench-1x64k/results.json).
