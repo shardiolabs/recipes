@@ -3,9 +3,9 @@
 # probabilities across noul, choice and score questions in a single forward pass.
 #
 # Prerequisites:
-#   1. Install shardio-decide in a Python 3.12 virtual environment (see README.md).
-#   2. Register the custom engine:
-#        keystone engine add --custom ~/shardio-decide-venv/bin/shardio-decide \
+#   1. Install Python 3.12 runtime dependencies (see README.md).
+#   2. Register the custom engine (runs {model_dir}/shardio_decide_model.py):
+#        keystone engine add --custom ~/shardio-decide-venv/bin/python \
 #          --name shardio-decide \
 #          --manifest custom/shardio-decide-1/manifest.yaml --yes
 #   3. Deploy and start:
@@ -15,7 +15,7 @@ schema_version: 1
 kind: deployment
 name: shardio-decide-1
 engine: shardio-decide
-model: {hf: shardiolabs/shardio-decide-1@6ab289834667476cb1f029a8a72ce99892208247}
+model: {hf: shardiolabs/shardio-decide-1@5405694309b51f824bdfba1c590bd6e7b3e03271}
 # Answers POST /v1/systemone; chat completions are refused with api_mismatch.
 api: decisions
 # Decision models start and stop; they do not park.

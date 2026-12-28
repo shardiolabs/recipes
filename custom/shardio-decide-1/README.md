@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | Hardware | 16–80 GiB NVIDIA GPUs (Shardio Decide 1 measured on `1× H200`; Shardio Decide 1 Flash measured on `1× H100 SXM`; 16–48 GiB discrete cards and DGX Spark not yet measured) |
-| Engine | [`shardio-decide`](https://github.com/shardioai/decide) `0.1.0` in a Python 3.12 virtual environment, run as a Keystone custom engine (`api: decisions`, `POST /v1/systemone`) |
-| Models | [`shardiolabs/shardio-decide-1`](https://huggingface.co/shardiolabs/shardio-decide-1) (`6ab289834667476cb1f029a8a72ce99892208247`, BF16, 48.6 GiB backbone) · [`shardiolabs/shardio-decide-1-FP8`](https://huggingface.co/shardiolabs/shardio-decide-1-FP8) (`7a36976cc59cee22035b51ac6c5162d0c8c6e870`, FineGrainedFP8, 25.9 GiB backbone) · [`shardiolabs/shardio-decide-1-flash`](https://huggingface.co/shardiolabs/shardio-decide-1-flash) (`7da44cdd3b31315e81ca6e54dac726dec179a67c`, BF16, 15.6 GiB backbone) · [`shardiolabs/shardio-decide-1-flash-FP8`](https://huggingface.co/shardiolabs/shardio-decide-1-flash-FP8) (`0249285ba3a4e7a70d5579b934025c9d843f8826`, FineGrainedFP8, 9.2 GiB backbone) |
+| Engine | Bundled `shardio_decide_model.py` (Apache-2.0, shipped inside each Hugging Face checkpoint) run via Python 3.12 as a Keystone custom engine (`api: decisions`, `POST /v1/systemone`) |
+| Models | [`shardiolabs/shardio-decide-1`](https://huggingface.co/shardiolabs/shardio-decide-1) (`5405694309b51f824bdfba1c590bd6e7b3e03271`, BF16, 48.6 GiB backbone) · [`shardiolabs/shardio-decide-1-FP8`](https://huggingface.co/shardiolabs/shardio-decide-1-FP8) (`f3fc7ca86e28744c6332372213293a032367b50e`, FineGrainedFP8, 25.9 GiB backbone) · [`shardiolabs/shardio-decide-1-flash`](https://huggingface.co/shardiolabs/shardio-decide-1-flash) (`6471a73f4aa7c193bffb5bcd5042cacc273b6ede`, BF16, 15.6 GiB backbone) · [`shardiolabs/shardio-decide-1-flash-FP8`](https://huggingface.co/shardiolabs/shardio-decide-1-flash-FP8) (`04ff6fc178b866674e5b5431e777cd86a7a33836`, FineGrainedFP8, 9.2 GiB backbone) |
 | Keystone | `0.5.3` (`keystone start standalone`), ADR 0030 (`api: decisions`) + ADR 0031 (`custom_engine`) |
-| Verified | 2026-12-22 |
+| Verified | 2026-12-28 |
 
 Shardio Decide 1 (`Qwen/Qwen3.8-27B` backbone) and Shardio Decide 1 Flash (`Qwen/Qwen3.5-9B` backbone) are Apache-2.0 text decision models (`inputs: ["text"]`). Given a text `state` and typed `questions` (`noul`, `choice`, `score`), one HTTP request returns structured answers and probabilities with zero generated tokens (`output_tokens: 0`). For longer multi-question documents, the server caches the shared input prefix and scores each question against it (`passes > 1`).
 
@@ -23,7 +23,9 @@ Version 1 runs as a Keystone custom engine (`shardio-decide`, not built-in SGLan
 
 Custom engines with `api: decisions` require Keystone 0.5.0 or later (`0.5.3` tested below).
 
-### 1. Clone recipes and install `shardio-decide`
+### 1. Clone recipes and install runtime dependencies
+
+Each Hugging Face repository bundles the standalone Apache-2.0 inference server (`shardio_decide_model.py`), so only public PyPI dependencies are required:
 
 ```bash
 git clone https://github.com/shardiolabs/recipes.git
@@ -33,13 +35,13 @@ uv venv --python 3.12 ~/shardio-decide-venv
 uv pip install --python ~/shardio-decide-venv/bin/python \
   torch --index-url https://download.pytorch.org/whl/cu128
 uv pip install --python ~/shardio-decide-venv/bin/python \
-  "git+https://github.com/shardioai/decide.git"
+  "transformers>=5.3,<6" "accelerate>=1.0" "fastapi>=0.115" "uvicorn>=0.34"
 ```
 
 ### 2. Register the custom engine in Keystone
 
 ```bash
-keystone engine add --custom ~/shardio-decide-venv/bin/shardio-decide \
+keystone engine add --custom ~/shardio-decide-venv/bin/python \
   --name shardio-decide \
   --manifest custom/shardio-decide-1/manifest.yaml --yes
 ```
@@ -47,8 +49,8 @@ keystone engine add --custom ~/shardio-decide-venv/bin/shardio-decide \
 ```text
 Registered shardio-decide (custom 0.1.0)
 
-  Executable     /home/me/shardio-decide-venv/bin/shardio-decide
-  Arguments      --host {host} --port {port} --model {model_dir} --served-name {served_name} --device auto --dtype bf16 --cuda-graphs
+  Executable     /home/me/shardio-decide-venv/bin/python
+  Arguments      {model_dir}/shardio_decide_model.py --host {host} --port {port} --model {model_dir} --served-name {served_name} --device auto --dtype bf16 --cuda-graphs
   API            decisions
   Environment    SHARDIO_DECIDE_API_KEY (manifest), TRANSFORMERS_DISABLE_DEEPGEMM_LINEAR (manifest)
   Idle signal    /health json in_flight
