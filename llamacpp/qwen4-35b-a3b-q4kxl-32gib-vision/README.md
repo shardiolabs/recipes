@@ -1,20 +1,20 @@
-# Qwen4-35B-A3B UD-Q4_K_XL Vision (`llama.cpp`, 32 GiB)
+# Qwen4-35B-A3B Unsloth Dynamic 3.5 UD-Q4_K_XL Vision (`llama.cpp`, 32 GiB)
 
-Measured multimodal recipe pairing `unsloth/Qwen4-35B-A3B-GGUF` `UD-Q4_K_XL` (`1×131k` `Q8_0` KV) with its pinned BF16 vision projector (`mmproj-BF16.gguf`, 902,822,144 bytes / 861 MiB / 0.84 GiB) at revision `400b9113d44de8dfb8541a690aebbeaf8f597d3b`.
+Measured multimodal recipe pairing `unsloth/Qwen4-35B-A3B-GGUF` **Unsloth Dynamic 3.5 `UD-Q4_K_XL`** (`1×131k` `Q8_0` KV) with its pinned BF16 vision projector (`mmproj-BF16.gguf`, 902,822,144 bytes / 861 MiB / 0.84 GiB) at revision `b068eeccbecff93347583944ec4d42bca763b8ce` (upgraded `2026-12-28` from `400b9113d44de8dfb8541a690aebbeaf8f597d3b`).
 
 ## Hardware & environment
 
 - **Target tier:** 32 GiB discrete GPUs (e.g. RTX 5090 / RTX PRO 4500, default Keystone managed ceiling `~29.30 GiB`) + 16 GiB host RAM reservation (`10.73 GiB` PLE shard in host RAM via `--override-tensor per_layer_token_embd.weight=CPU`)
-- **Measured on:** 1× NVIDIA A100-SXM4-80GB (`81,920 MiB`, driver `610.57.04`)
-- **Keystone:** `0.5.6` (`--model-sources disabled`, offline startup verified)
-- **Engine:** `llama.cpp` `1.2.0-dev` (commit `7e99755`)
-- **Measured:** `2026-12-23`
+- **Measured on:** 1× NVIDIA A100-SXM4-80GB (`81,920 MiB`, initial `400b9113` 4K VRAM & `smart_resize` parity `2026-12-23`) + 1× NVIDIA GB10 128 GB (UD3.5 `b068eecc` contract, vision check, `shardiolabs-bench`, and accuracy `2026-12-28`)
+- **Keystone:** `0.6.0` (UD3.5 `b068eecc`) / `0.5.6` (initial A100 4K VRAM sweep)
+- **Engine:** `llama.cpp` `1.2.0-dev` (commit `e251ff1` / `7e99755`)
+- **Measured:** `2026-12-28` (UD3.5 `b068eecc` upgrade) / `2026-12-23` (A100 4K `smart_resize` parity)
 
 ## Pinned files
 
 | File | Bytes | SHA-256 |
 |---|---:|---|
-| `UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf` | 24,719,106,144 | `df7f699db92f4950ec820c89925eb40d912ea6a4c3f0388610b37ffe8a9421e6` |
+| `UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf` | 25,096,552,544 | `a890a0e126b81d9718d67d35f848c6e92d63d25e34984d4d2d663cedb40fd9ce` |
 | `UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf` | 11,520,258,240 | `419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4` |
 | `mmproj-BF16.gguf` | 902,822,144 | `db3ccef727493272bd338ca87a3e186caaf5fe442118de1c561f7e07ac15a70e` |
 
@@ -26,7 +26,15 @@ keystone deploy model --file llamacpp/qwen4-35b-a3b-q4kxl-32gib-vision/deploymen
 keystone status deployment qwen4-35b-a3b-32gib-vision
 ```
 
-## Measured results (through Keystone `0.5.6`)
+## UD3.5 (`b068eecc`) verification & accuracy (Keystone `0.6.0`, `2026-12-28`)
+
+- **Projected discrete 32 GiB VRAM:** UD3.5 shard 1 adds `+0.35 GiB` (`23.37` vs. `23.02 GiB`) over the A100-measured `27.02 GiB` 4K peak → **`~27.37 GiB` projected peak**, remaining cleanly inside `resources: {gpu: 28GiB, ram: 16GiB}` (`1.93 GiB` below Keystone's default discrete 32 GB `~29.30 GiB` ceiling).
+- **Serving contract (`--prefix-cache-tokens 8192 --retrieval-tokens 28000 --replay-probes`):** **6/6 core PASS** + **3/4 probes PASS** (`branched_prefix_replay` `exact_match: true`, `long_context_coherence` `unique_4gram_ratio: 1.0`). Raw: [bench/contract/deployment.json](bench/contract/deployment.json).
+- **Live PNG vision check:** `128×128` RGB PNG via `/v1/chat/completions` returned `"Blue"` with separated `reasoning_content`.
+- **GB10 `shardiolabs-bench 0.3.2` (`0.5k–30k`, `1×131k`):** `55.2 / 54.2 / 54.1 / 53.0 / 53.8 tok/s` (`55.8` C1 agg). Raw: [bench/summary.md](bench/summary.md) · [bench/results.json](bench/results.json).
+- **Accuracy (`temperature: 0`, `max_tokens: 4096`):** **114/140 (81.4%) MMLU-Pro-140** (`11` truncated, `mean 1,072.7` tok, [mmlu_pro.json](bench/accuracy/mmlu_pro.json)), **243/250 (97.2%) GSM8K** (`0` truncated, [gsm8k.json](bench/accuracy/gsm8k.json)), **29/30 (96.7%) Tools** ([tools.json](bench/accuracy/tools.json)).
+
+## Baseline A100 4K VRAM & visual parity (Keystone `0.5.6`, `400b9113`)
 
 - **VRAM:** `27,375 MiB` (`26.73 GiB`) loaded idle; **`27,667 MiB` (`27.02 GiB`) peak** during `3840×2160` (4K) image prefill — fits within `resources: {gpu: 28GiB, ram: 16GiB}` (`2.28 GiB` below Keystone's default discrete 32 GB `~29.30 GiB` managed ceiling).
 - **Streaming (`512×512` PNG, C1 on A100):** **TTFT `469.3 ms`**, **decode `63.34 tok/s`** (`34` completion tokens in `1,006.1 ms`; `78.13 tok/s` / `410.4 ms` TTFT on an earlier warm run).

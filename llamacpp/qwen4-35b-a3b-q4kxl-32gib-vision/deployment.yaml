@@ -1,11 +1,13 @@
-# Qwen4-35B-A3B UD-Q4_K_XL + BF16 vision projector (`mmproj-BF16.gguf`, 861 MiB / 0.84 GiB)
-# on llama.cpp, projected 32 GiB discrete fit measured on 1x NVIDIA A100-SXM4-80GB through
-# Keystone 0.5.6 (26.73 GiB idle / 27.02 GiB peak VRAM on 3840x2160 4K image prefill,
-# 1x131072 Q8_0 KV, 63.34-78.13 tok/s C1, 410.4-469.3 ms TTFT on 512x512 PNG, exact
-# Qwen2VL smart_resize token parity across 100x100..3840x2160).
+# Qwen4-35B-A3B Unsloth Dynamic 3.5 UD-Q4_K_XL + BF16 vision projector (`mmproj-BF16.gguf`, 861 MiB / 0.84 GiB)
+# on llama.cpp, projected 32 GiB discrete fit (1x131072 Q8_0 KV, multimodal ON).
+# Upgraded 2026-12-28 to Unsloth Dynamic 3.5 (rev b068eecc; 23.37 GiB non-PLE shard, +0.35 GiB vs.
+# previous 400b9113 A100 27.02 GiB 4K peak -> ~27.37 GiB projected discrete peak, inside 28 GiB).
+# Verified on Keystone 0.6.0 (llama.cpp 1.2.0-dev+e251ff1, NVIDIA GB10): 55.2-53.8 tok/s across 0.5k-30k,
+# 6/6 contract + 3/4 replay/coherence probes + live PNG vision check pass,
+# 114/140 (81.4%) MMLU-Pro-140, 243/250 (97.2%) GSM8K, 29/30 (96.7%) Tools.
 #
 # Prerequisites:
-#   1. Register llama.cpp (1.2.0-dev+7e99755 or newer with Qwen4 + mtmd vision support):
+#   1. Register llama.cpp (1.2.0-dev+e251ff1 or newer with Qwen4 + mtmd vision support):
 #        keystone engine add <llama.cpp>/build/bin/llama-server --name llamacpp
 #   2. Deploy and start:
 #        keystone deploy model --file llamacpp/qwen4-35b-a3b-q4kxl-32gib-vision/deployment.yaml --activate --wait
@@ -17,7 +19,7 @@ model:
   source:
     type: huggingface
     repo: unsloth/Qwen4-35B-A3B-GGUF
-    revision: 400b9113d44de8dfb8541a690aebbeaf8f597d3b
+    revision: b068eeccbecff93347583944ec4d42bca763b8ce
     files:
       - UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
       - UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf
@@ -25,9 +27,9 @@ model:
 residency: restart_only
 timeouts: {initialize: 600s}
 devices: [{id: gpu0}]
-# 23.02 GiB non-PLE shard + 0.84 GiB BF16 mmproj + ViT warmup buffer + 1x131k Q8_0 KV/GDN state
-# (27.02 GiB measured 4K peak; 28 GiB GPU budget clears Keystone's default discrete 32 GB managed
-# limit of ~29.30 GiB); 10.73 GiB PLE shard in host RAM.
+# 23.37 GiB UD3.5 non-PLE shard + 0.84 GiB BF16 mmproj + ViT warmup buffer + 1x131k Q8_0 KV/GDN state
+# (~27.37 GiB projected 4K peak from 27.02 GiB A100 measurement + 0.35 GiB shard delta; 28 GiB GPU
+# budget clears Keystone's default discrete 32 GB managed limit of ~29.30 GiB); 10.73 GiB PLE in RAM.
 resources: {gpu: 28GiB, ram: 16GiB}
 engine_config:
   context_length: 131072
