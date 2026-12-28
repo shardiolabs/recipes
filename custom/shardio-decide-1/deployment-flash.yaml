@@ -1,0 +1,25 @@
+# Shardio Decide 1 Flash (9B BF16) on shardio-decide 0.1.0 (custom engine),
+# projected 24 GiB GPU fit at 8k context (<= 22.07 GiB Keystone standalone managed_limit; raise
+# context_length to 32768 and resources.gpu to 36GiB on 48+ GiB GPUs).
+# Non-generative System One decision model (POST /v1/systemone) returning calibrated float64
+# probabilities across noul, choice and score questions in a single forward pass.
+#
+# Prerequisites:
+#   keystone engine add --custom ~/shardio-decide-venv/bin/shardio-decide \
+#     --name shardio-decide \
+#     --manifest custom/shardio-decide-1/manifest.yaml --yes
+#   keystone deploy model --file custom/shardio-decide-1/deployment-flash.yaml
+#   keystone start deployment shardio-decide-1-flash --wait
+schema_version: 1
+kind: deployment
+name: shardio-decide-1-flash
+engine: shardio-decide
+model: {hf: shardiolabs/shardio-decide-1-flash@483d677982f4f993d6228148e4a1fca61703bc60}
+api: decisions
+residency: restart_only
+devices: [{id: gpu0}]
+engine_config:
+  context_length: 8192
+# 15.6 GiB BF16 weights + activations up to 8k context (17.42 GiB allocated at 8,669 tok) + ~1.4 GiB CUDA context & shared bs=1 graph pool.
+resources: {gpu: 20GiB, ram: 6GiB}
+timeouts: {initialize: 600s}
