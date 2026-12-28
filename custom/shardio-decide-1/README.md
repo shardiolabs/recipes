@@ -2,24 +2,24 @@
 
 | | |
 |---|---|
-| Hardware | Measured on `1× H200` (Shardio Decide 1 BF16 & FP8) and `1× H100 SXM` (Shardio Decide 1 Flash BF16 & FP8); 16–48 GiB discrete tiers below are **projected fits** capped at `context_length: 8192` |
+| Hardware | Measured on `1× H200` (Shardio Decide 1 BF16 & FP8) and `1× H100 SXM` (Shardio Decide 1 Flash BF16 & FP8); 16/24/48 GiB discrete tiers below are **projected fits** sized inside Keystone standalone's `92%` `managed_limit` |
 | Engine | Bundled `shardio_decide_model.py` (Apache-2.0, shipped inside each Hugging Face checkpoint) run via a non-symlink Python 3.12 venv launcher as a Keystone custom engine (`api: decisions`, `POST /v1/systemone`) |
-| Models | [`shardiolabs/shardio-decide-1`](https://huggingface.co/shardiolabs/shardio-decide-1) (`5ea1f9037a3251921262f40a206e2122a9ab0a3c`, BF16, 48.6 GiB backbone) · [`shardiolabs/shardio-decide-1-FP8`](https://huggingface.co/shardiolabs/shardio-decide-1-FP8) (`a7ff5491a3a44809bf0cbe0c04e8687234ecbb8f`, FineGrainedFP8, 25.9 GiB backbone) · [`shardiolabs/shardio-decide-1-flash`](https://huggingface.co/shardiolabs/shardio-decide-1-flash) (`8631cc45bfbf73b3269576e6dc8303ef67543cc2`, BF16, 15.6 GiB backbone) · [`shardiolabs/shardio-decide-1-flash-FP8`](https://huggingface.co/shardiolabs/shardio-decide-1-flash-FP8) (`b9fea51da522656fce4cc9cb114f518be188a8e8`, FineGrainedFP8, 9.2 GiB backbone) |
+| Models | [`shardiolabs/shardio-decide-1`](https://huggingface.co/shardiolabs/shardio-decide-1) (`261281358580bab32fdb10007d2b1f32a0121b1c`, BF16, 48.6 GiB backbone) · [`shardiolabs/shardio-decide-1-FP8`](https://huggingface.co/shardiolabs/shardio-decide-1-FP8) (`837d88a96cfae8a00c7358c939d68f0eb8c6db2d`, FineGrainedFP8, 25.9 GiB backbone) · [`shardiolabs/shardio-decide-1-flash`](https://huggingface.co/shardiolabs/shardio-decide-1-flash) (`483d677982f4f993d6228148e4a1fca61703bc60`, BF16, 15.6 GiB backbone) · [`shardiolabs/shardio-decide-1-flash-FP8`](https://huggingface.co/shardiolabs/shardio-decide-1-flash-FP8) (`735bbd47c7db4c293bd1730da1e5f8a422c11f69`, FineGrainedFP8, 9.2 GiB backbone) |
 | Keystone | `0.6.0` (`keystone start standalone`), ADR 0030 (`api: decisions`) + ADR 0031 (`custom_engine`) |
 | Verified | 2026-12-28 |
 
 Shardio Decide 1 (`Qwen/Qwen3.8-27B` backbone) and Shardio Decide 1 Flash (`Qwen/Qwen3.5-9B` backbone) are Apache-2.0 text decision models (`inputs: ["text"]`). Given a text `state` and typed `questions` (`noul`, `choice`, `score`), one HTTP request returns structured answers and probabilities with zero generated tokens (`output_tokens: 0`). For longer multi-question documents, the server caches the shared input prefix and scores each question against it (`passes > 1`).
 
-Version 1 runs as a Keystone custom engine (`shardio-decide`, not built-in SGLang or llama.cpp). One manifest ([`manifest.yaml`](manifest.yaml)) serves all four BF16 and FineGrainedFP8 checkpoints with per-launch `SHARDIO_DECIDE_API_KEY` authentication, loopback enforcement, `/health` idle tracking (`in_flight`), `--max-context {context_length}` VRAM capping, static CUDA graphs (`--cuda-graphs`, 64–2,048 tokens), and Keystone's ADR 0030 readiness and wake-canary checks.
+Version 1 runs as a Keystone custom engine (`shardio-decide`, not built-in SGLang or llama.cpp). One manifest ([`manifest.yaml`](manifest.yaml)) serves all four BF16 and FineGrainedFP8 checkpoints with per-launch `SHARDIO_DECIDE_API_KEY` authentication, loopback enforcement, `/health` idle tracking (`in_flight`), `--max-context {context_length}` VRAM capping, shared-pool `bs=1` static CUDA graphs (`--cuda-graphs`, 64–2,048 tokens; `~0.79 GiB` on 9B / `~0.96 GiB` on 27B with `+0.00 GiB` growth on multi-question requests), and Keystone's ADR 0030 readiness and wake-canary checks.
 
 | Manifest | Model | Format | Backbone weights | Default `context_length` | Target GPU tier | Reserved GPU / RAM |
 |---|---|---|---|---:|---|---|
-| [deployment.yaml](deployment.yaml) | Shardio Decide 1 | BF16 | `48.6 GiB` | `32768` | 80+ GiB (measured `1× H200`) | `72GiB` / `8GiB` |
-| [deployment-fp8.yaml](deployment-fp8.yaml) | Shardio Decide 1 FP8 | FineGrainedFP8 (`128×128` E4M3) | `25.9 GiB` | `8192` | 32–48 GiB SM90+ *(projected fit; `46GiB` for `32768`)* | `30GiB` / `8GiB` |
-| [deployment-flash.yaml](deployment-flash.yaml) | Shardio Decide 1 Flash | BF16 | `15.6 GiB` | `8192` | 24 GiB *(projected fit; `32GiB` for `32768`)* | `20GiB` / `6GiB` |
-| [deployment-flash-fp8.yaml](deployment-flash-fp8.yaml) | Shardio Decide 1 Flash FP8 | FineGrainedFP8 (`128×128` E4M3) | `9.2 GiB` | `8192` | 16 GiB SM90+ *(projected fit; `26GiB` for `32768`)* | `12GiB` / `6GiB` |
+| [deployment.yaml](deployment.yaml) | Shardio Decide 1 | BF16 | `48.6 GiB` | `32768` | 80+ GiB (measured `1× H200`; `<= 73.27 GiB` H100 limit) | `72GiB` / `8GiB` |
+| [deployment-fp8.yaml](deployment-fp8.yaml) | Shardio Decide 1 FP8 | FineGrainedFP8 (`128×128` E4M3) | `25.9 GiB` | `16384` | 48 GiB SM90+ *(projected fit; `48GiB` for `32768` on `64+ GiB` GPUs)* | `36GiB` / `8GiB` |
+| [deployment-flash.yaml](deployment-flash.yaml) | Shardio Decide 1 Flash | BF16 | `15.6 GiB` | `8192` | 24 GiB *(projected fit; `36GiB` for `32768` on `48+ GiB` GPUs)* | `20GiB` / `6GiB` |
+| [deployment-flash-fp8.yaml](deployment-flash-fp8.yaml) | Shardio Decide 1 Flash FP8 | FineGrainedFP8 (`128×128` E4M3) | `9.2 GiB` | `8192` | 16 GiB SM90+ *(projected fit; `28GiB` for `32768` on `32+ GiB` GPUs)* | `14GiB` / `6GiB` |
 
-Measured single-question (`noul`) peak allocated PyTorch VRAM vs. input length (excludes CUDA context and static graph buffers):
+Measured single-question (`noul`) peak allocated PyTorch VRAM vs. input length (add `~1.4 GiB` on 9B / `~1.7 GiB` on 27B for CUDA context and the single shared `bs=1` CUDA graph pool; multi-question requests replay the `bs=1` graph or chunk eager batches with zero graph-pool growth):
 
 | Variant | 4,382 tok | 8,669 tok | 17,238 tok | 34,380 tok |
 |---|---:|---:|---:|---:|
@@ -46,9 +46,13 @@ uv pip install --python ~/shardio-decide-venv/bin/python \
 uv pip install --python ~/shardio-decide-venv/bin/python \
   "transformers>=5.3,<5.40" "accelerate>=1.0" "fastapi>=0.115" "uvicorn>=0.34"
 
+# Optional (recommended on Hopper/Blackwell): fused GatedDeltaNet kernels used for the
+# 21.5–54.0 ms warm-probe latencies below (without them transformers falls back to slower PyTorch ops):
+# uv pip install --python ~/shardio-decide-venv/bin/python causal-conv1d flash-linear-attention
+
 cat <<'EOF' > ~/shardio-decide-venv/bin/shardio-decide
 #!/usr/bin/env bash
-exec "$(dirname "$0")/python" "$@"
+exec "$(dirname -- "$0")/python" "$@"
 EOF
 chmod +x ~/shardio-decide-venv/bin/shardio-decide
 ```
@@ -68,9 +72,11 @@ Registered shardio-decide (custom 0.1.0)
   Arguments      {model_dir}/shardio_decide_model.py --host {host} --port {port} --model {model_dir} --served-name {served_name} --max-context {context_length} --device auto --dtype bf16 --cuda-graphs
   API            decisions
   Environment    SHARDIO_DECIDE_API_KEY (manifest), TRANSFORMERS_DISABLE_DEEPGEMM_LINEAR (manifest)
+  Installation   sha256:... (elided)
   Idle signal    /health json in_flight
   Engine key     per-launch
   Deep park      disabled
+  ...
 ```
 
 ### 3. Deploy and start a variant
@@ -144,7 +150,8 @@ Verified live on Keystone `0.6.0` (`keystone start standalone`, 2026-12-28) usin
 
 ## Notes
 
-- **Pin full 40-character Hugging Face commit SHAs.** Because `manifest.yaml` executes `{model_dir}/shardio_decide_model.py` from the downloaded checkpoint, always pin an immutable 40-character revision SHA (as in all four `deployment*.yaml` files) and inspect changes before bumping pins.
-- **One manifest for BF16 and FineGrainedFP8.** `shardio_decide_model.py` detects `quantization_config` in `config.json` and loads FineGrainedFP8 weights through its Triton W8A8 blockwise FP8 kernel on Hopper/Blackwell (SM90+) GPUs (older GPUs fall back to per-call BF16 dequantization), or BF16 otherwise.
+- **Trust boundary & full 40-character SHA pins.** Because `manifest.yaml` executes `{model_dir}/shardio_decide_model.py` from whichever checkpoint a deployment names, `profile.security.trust_remote_code: false` does not prevent executing that script — treat deployment permission on this profile as code-execution permission on the host. Always pin immutable 40-character Hugging Face commit SHAs (as in all four `deployment*.yaml` files); Keystone's `CheckpointVerifier` hashes downloaded files and re-hashes `< 64 MiB` files on every launch. Pass `--drift refuse` to `keystone engine add` for strict venv drift enforcement.
+- **Silent head+tail truncation (`usage.truncated`).** Up to `1,024` tokens of `context_length` are reserved for the question/option suffix. States exceeding the remaining budget are truncated (25% head + 75% tail) and still return HTTP `200` with `usage.truncated: true`; question schemas larger than `context_length` return HTTP `400`.
+- **One manifest for BF16 and FineGrainedFP8.** `shardio_decide_model.py` detects `quantization_config` in `config.json` and runs FineGrainedFP8 through its Triton W8A8 blockwise FP8 kernel on Hopper/Blackwell (`SM90+`) GPUs. On `SM89` (Ada) it falls back to per-call BF16 dequantization; below `SM89`, `transformers` dequantizes the whole model to BF16 at load time (requiring BF16-level VRAM).
 - **No parking.** Decision deployments use `residency: restart_only`; Keystone stops the engine when it needs the GPU memory and restarts it on the next request.
-- **Text-only in v1.** Requests carrying `images` or `files` return HTTP `400` (`input_unsupported`).
+- **Text-only in v1.** Requests carrying `images` or `files` are rejected with HTTP `400` (`engine_rejected` through Keystone's router, or `input_unsupported` when calling `shardio_decide_model.py` directly).

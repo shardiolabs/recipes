@@ -1,6 +1,7 @@
 # Shardio Decide 1 Flash FP8 (9B FineGrainedFP8 128x128 E4M3) on shardio-decide 0.1.0 (custom engine),
-# projected 16 GiB Hopper/Blackwell (SM90+) GPU fit at 8k context (older GPUs fall back to per-call BF16
-# dequantization; raise context_length to 32768 and resources.gpu to 26GiB on 32+ GiB GPUs).
+# projected 16 GiB Hopper/Blackwell (SM90+) GPU fit at 8k context (<= 14.71 GiB Keystone standalone
+# managed_limit; SM89 falls back to per-call BF16 dequantization, < SM89 dequantizes at load to BF16
+# VRAM; raise context_length to 32768 and resources.gpu to 28GiB on 32+ GiB GPUs).
 # Non-generative System One decision model (POST /v1/systemone) returning calibrated float64
 # probabilities across noul, choice and score questions in a single forward pass.
 #
@@ -14,12 +15,12 @@ schema_version: 1
 kind: deployment
 name: shardio-decide-1-flash-fp8
 engine: shardio-decide
-model: {hf: shardiolabs/shardio-decide-1-flash-FP8@b9fea51da522656fce4cc9cb114f518be188a8e8}
+model: {hf: shardiolabs/shardio-decide-1-flash-FP8@735bbd47c7db4c293bd1730da1e5f8a422c11f69}
 api: decisions
 residency: restart_only
 devices: [{id: gpu0}]
 engine_config:
   context_length: 8192
-# 9.2 GiB FineGrainedFP8 weights + activations up to 8k context (10.99 GiB measured at 8,669 tok).
-resources: {gpu: 12GiB, ram: 6GiB}
+# 9.2 GiB FineGrainedFP8 weights + activations up to 8k context (10.99 GiB allocated at 8,669 tok) + ~1.4 GiB CUDA context & shared bs=1 graph pool.
+resources: {gpu: 14GiB, ram: 6GiB}
 timeouts: {initialize: 600s}

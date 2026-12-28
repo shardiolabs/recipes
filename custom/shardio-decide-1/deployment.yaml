@@ -15,7 +15,7 @@ schema_version: 1
 kind: deployment
 name: shardio-decide-1
 engine: shardio-decide
-model: {hf: shardiolabs/shardio-decide-1@5ea1f9037a3251921262f40a206e2122a9ab0a3c}
+model: {hf: shardiolabs/shardio-decide-1@261281358580bab32fdb10007d2b1f32a0121b1c}
 # Answers POST /v1/systemone; chat completions are refused with api_mismatch.
 api: decisions
 # Decision models start and stop; they do not park.
@@ -23,6 +23,6 @@ residency: restart_only
 devices: [{id: gpu0}]
 engine_config:
   context_length: 32768
-# 48.6 GiB BF16 weights + activations up to 32k context (67.20 GiB measured at 34,380 tok) and CUDA graph buffers.
+# 48.6 GiB BF16 weights + activations up to 32k context (67.20 GiB allocated at 34,380 tok) + ~1.7 GiB CUDA context & shared bs=1 graph pool (<= 73.27 GiB H100 standalone managed_limit).
 resources: {gpu: 72GiB, ram: 8GiB}
 timeouts: {initialize: 600s}
