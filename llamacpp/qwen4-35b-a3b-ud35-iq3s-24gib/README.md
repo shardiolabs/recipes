@@ -2,11 +2,11 @@
 
 Validated through published Keystone `0.6.0` on a unified-memory **NVIDIA GB10 128 GB** (projected 24 GiB discrete GPU fit from `17.10 GiB` non-PLE backbone + `~1.4–1.7 GiB` Q8_0 KV/state/compute → **`~18.5–18.8 GiB` discrete GPU VRAM**, leaving `3+ GiB` of headroom inside a 24 GB card's `~21.75 GiB` managed limit; `10.73 GiB` `IQ4_NL` PLE shard streamed lazily on CPU via `--lazy-mode on`).
 
-Upgrades the 24 GiB tier over old `UD-IQ4_XS` (`242/250` GSM8K, `192 tok/s` C8 on GB10) and gives **`2×` the concurrent 32k slots** of `ggml-org Q4_K_M` inside a 24 GB managed limit (`4×32k` vs. `2×32k` at `~3.5 GiB` lower VRAM) while setting a **new high of 119/140 (85.0%) on `MMLU-Pro-140`** (`119/131 = 90.8%` non-truncated, only `9` truncated, **`1,053.4` mean completion tokens** — lowest thinking-token length and `+2.9 pts` above `ggml-org Q4_K_M` `115/140`). On identical GB10 hardware, `UD-IQ3_S 8×16k` reaches **`218 tok/s` C8** (**+13.5%** faster than `UD-IQ4_XS` `192 tok/s` and **+6.3%** faster than `UD-Q3_K_XL` `205 tok/s`).
+Upgrades the 24 GiB tier over old `UD-IQ4_XS` (`242/250` GSM8K, `192 tok/s` C8 on GB10) and trims projected discrete VRAM by **`~3.6 GiB`** compared to `ggml-org Q4_K_M 4×32k` (`~18.5 GiB` vs. `22.14 GiB`, leaving `3+ GiB` headroom inside strict 24 GB managed limits) while setting a **new high of 119/140 (85.0%) on `MMLU-Pro-140`** (`119/131 = 90.8%` non-truncated, only `9` truncated, **`1,053.4` mean completion tokens** — lowest among the six UD3.5 quants and `+2.9 pts` above `ggml-org Q4_K_M` `115/140`). On identical GB10 hardware, `UD-IQ3_S 8×16k` reaches **`218 tok/s` C8** (**+13.5%** faster than `UD-IQ4_XS` `192 tok/s` and **+6.3%** faster than `UD-Q3_K_XL` `205 tok/s`).
 
 | | |
 |---|---|
-| Target tier | 24 GiB discrete GPU (`~18.5–18.8 GiB` projected VRAM, `resources: {gpu: 20.5GiB, ram: 16GiB}`) |
+| Target tier | 24 GiB discrete GPU (`~18.5–18.8 GiB` projected VRAM, `resources: {gpu: 20.5GiB, ram: 16GiB}` default / `{gpu: 21GiB, ram: 16GiB}` C8) |
 | Validated on | 1× NVIDIA GB10 128 GB unified memory (`24.8–25.8 GiB` total unified memory), aarch64 |
 | Engine | `llama.cpp` `llama-server` `1.2.0-dev` (commit `e251ff1`, `-DGGML_CUDA=ON`) |
 | Model | [`unsloth/Qwen4-35B-A3B-GGUF`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) at `b068eeccbecff93347583944ec4d42bca763b8ce` (`UD-IQ3_S`: `17.10 GiB` shard 1 + `10.73 GiB` `IQ4_NL` PLE shard 2) |
@@ -40,7 +40,7 @@ Full `shardiolabs-bench 0.3.2` output: [bench/summary.md](bench/summary.md) · [
 
 Checked `2026-12-28` through Keystone `0.6.0` with [verify_chat_contract.py](../../tools/chat-contract/) (`--prefix-cache-tokens 8192 --retrieval-tokens 28000` / `13000`, `--replay-probes`) and [eval_accuracy.py](../../tools/chat-accuracy/) (`temperature: 0`, `max_tokens: 4096`):
 
-- **Serving contract (`4×32k` and `8×16k`):** **6/6 core PASS** (`thinking_on`, `thinking_off` `19*21=399` PASS, `tool_call`, `json_schema`, `prefix_cache` `99.76%` cached with `28.39×` TTFT speedup, `28k` / `13k` `long_context_retrieval` PASS) + **3/4 probes PASS** (`stop_clipping`, `branched_prefix_replay` `exact_match: true`, `long_context_coherence` `unique_4gram_ratio: 1.0`). Raw: [bench/contract/deployment.json](bench/contract/deployment.json) · [bench/contract/deployment-8x16k.json](bench/contract/deployment-8x16k.json).
+- **Serving contract (`4×32k` and `8×16k`):** **6/6 core PASS** (`thinking_on`, `thinking_off` `19*21=399` PASS, `tool_call`, `json_schema`, `prefix_cache` `99.76%` cached with `28.29×` (`4×32k`) / `28.39×` (`8×16k`) TTFT speedup, `28k` / `13k` `long_context_retrieval` PASS) + **3/4 probes PASS** (`stop_clipping`, `branched_prefix_replay` `exact_match: true`, `long_context_coherence` `unique_4gram_ratio: 1.0`). Raw: [bench/contract/deployment.json](bench/contract/deployment.json) · [bench/contract/deployment-8x16k.json](bench/contract/deployment-8x16k.json).
 - **MMLU-Pro-140:** **119 / 140 (85.0%)** (`119 / 131 = 90.8%` non-truncated, only `9` truncated, `0` errors, **`mean 1,053.4` tok**; `10/10` business, economics, math) ([bench/accuracy/mmlu_pro.json](bench/accuracy/mmlu_pro.json)).
 - **GSM8K-250:** **241 / 250 (96.4%)**, `0` truncated, `0` errors (`mean 278.3` tok) ([bench/accuracy/gsm8k.json](bench/accuracy/gsm8k.json)).
 - **Tools-30:** **29 / 30 (96.7%)**, `0` leaks, `0` errors ([bench/accuracy/tools.json](bench/accuracy/tools.json)).

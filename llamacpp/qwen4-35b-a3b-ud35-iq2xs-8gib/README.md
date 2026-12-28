@@ -2,7 +2,7 @@
 
 Measured through published Keystone `0.6.0` on a 16 GB NVIDIA GeForce RTX 4090 Laptop GPU with **8,192 MiB** pinned in a separate CUDA process (`cudaMalloc`), leaving **7.28 GiB** of free physical VRAM before launch.
 
-Upgrades the 8 GiB tier to **Unsloth Dynamic 3.5 `UD-IQ2_XS`** (`12.11 GiB` backbone + `10.73 GiB` `IQ4_NL` PLE streamed lazily via `--lazy-mode on`) with stock `llama.cpp`'s dynamic GPU MoE LRU cache (`--cpu-moe --moe-cache-mib 4096 --moe-cache-cpu-share 0`). Fits cleanly in **`6.92 GiB` peak VRAM** (`7,086 MiB`, below an 8 GB discrete card's `~7.0 GiB` ceiling), uses **8 GiB less host RAM** than `GSQ-RCO IQ3_XXS 8 GiB` (`20 GiB` vs. `28 GiB`), runs faster (`75.1` vs. `72.4 tok/s` C1 aggregate; `90.5 / 78.2 / 86.3 / 81.3 / 77.6 tok/s` across `0.5k–30k`), passes **6/6 serving contract + 3/4 probes**, and scores **244/250 (97.6%) GSM8K**, **29/30 (96.7%) Tools**, and **112/140 (80.0%) MMLU-Pro-140** (**+5.0 pts** above `dondon Q2_K_S` at the same `20 GiB` RAM floor).
+Upgrades the 8 GiB tier to **Unsloth Dynamic 3.5 `UD-IQ2_XS`** (`12.11 GiB` backbone + `10.73 GiB` `IQ4_NL` PLE streamed lazily via `--lazy-mode on`) with stock `llama.cpp`'s dynamic GPU MoE LRU cache (`--cpu-moe --moe-cache-mib 4096 --moe-cache-cpu-share 0`). Fits cleanly in **`6.92 GiB` peak VRAM** (`7,090 MiB`, below an 8 GB discrete card's `~7.0 GiB` ceiling), uses **8 GiB less host RAM** than `GSQ-RCO IQ3_XXS 8 GiB` (`20 GiB` vs. `28 GiB`), runs faster (`75.1` vs. `72.4 tok/s` C1 aggregate; `90.5 / 78.2 / 86.3 / 81.3 / 77.6 tok/s` across `0.5k–30k`), passes **6/6 serving contract + 3/4 probes**, and scores **244/250 (97.6%) GSM8K**, **29/30 (96.7%) Tools**, and **112/140 (80.0%) MMLU-Pro-140** (**+5.0 pts** above `dondon Q2_K_S` at the same `20 GiB` RAM floor).
 
 | | |
 |---|---|
@@ -38,7 +38,7 @@ curl -s http://127.0.0.1:8443/v1/chat/completions -H @- \
 | Prompt processing, `0.5k / 2k / 8k / 16k / 30k` | 860 / 1,077 / 1,376 / 1,423 / 1,310 tokens/s |
 | TTFT, `0.5k / 2k / 8k / 16k / 30k` | 0.576 / 1.88 / 5.81 / 11.2 / 23.1 s |
 | Concurrency C1 (`512` tok, 3 rounds, `prompts-workloads.json`) | **75.1** tok/s aggregate (**79.6** tok/s per stream, TTFT p50 `0.395 s`, p95 `0.395 s`) |
-| Peak GPU VRAM (`llama-server`) | **6.92 GiB** (`7,086 MiB` under the `7.28 GiB` cap and `7 GiB` GPU reservation) |
+| Peak GPU VRAM (`llama-server`) | **6.92 GiB** (`7,090 MiB` under the `7.28 GiB` cap and `7 GiB` GPU reservation) |
 
 Full `shardiolabs-bench 0.3.2` output: [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).
 

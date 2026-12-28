@@ -4,11 +4,11 @@ End-to-end evaluation of **Unsloth Dynamic 3.5** (`unsloth/Qwen4-35B-A3B-GGUF` a
 
 ## Key findings
 
-1. **`UD3.5 UD-IQ3_S` sets a new accuracy record (`119/140 = 85.0%` MMLU-Pro-140) with the lowest token usage (`1,053` mean tok)** — `+2.9 pts` above `ggml-org Q4_K_M` (`115/140`) and `+4.3 pts` above `GSQ-RCO IQ3_XXS` (`113/140`), while shrinking the 24 GiB GPU backbone to `17.10 GiB`. That unlocks **`4×32k` all-GPU** (`2×` the concurrent 32k slots of `ggml-org Q4_K_M` inside a 24 GB managed limit), **`218 tok/s` C8 on GB10** (`+13.5%` vs. old `UD-IQ4_XS` `192 tok/s`), and **`1×32k` 24 GiB Vision** (`2×` the context of old `UD-IQ4_XS` `1×16k`).
+1. **`UD3.5 UD-IQ3_S` sets a new accuracy record (`119/140 = 85.0%` MMLU-Pro-140) with the lowest token usage among the six UD3.5 quants (`1,053.4` mean tok)** — `+2.9 pts` above `ggml-org Q4_K_M` (`115/140`) and `+4.3 pts` above `GSQ-RCO IQ3_XXS` (`113/140`), while shrinking the 24 GiB GPU backbone to `17.10 GiB`. That cuts projected discrete VRAM by **`~3.6 GiB`** versus `ggml-org Q4_K_M 4×32k` (`~18.5 GiB` vs. `22.14 GiB`, leaving `3+ GiB` headroom inside a strict 24 GB card's `~21.75–22.0 GiB` managed limit), reaches **`218 tok/s` C8 on GB10** (`+13.5%` vs. old `UD-IQ4_XS` `192 tok/s`), and enables **`1×32k` 24 GiB Vision** (`2×` the context of old `UD-IQ4_XS` `1×16k`).
 2. **`UD3.5 UD-Q2_K_XL` is the first Qwen4-35B-A3B checkpoint to score `30/30 (100.0%)` on `Tools-30`** while matching `ggml-org Q4_K_M` on both **`MMLU-Pro-140` (`115/140 = 82.1%`, `12` trunc)** and **`GSM8K-250` (`244/250 = 97.6%`, `0` trunc)**. On 12 GiB (`--moe-cache-mib 7808`), it beats `GSQ-RCO IQ3_XXS 12 GiB` on every quality metric (`+1.4 pts` MMLU-Pro, `+1` GSM8K, `30/30` Tools), speed (`84.4` vs. `83.1` C1 agg), and RAM (`20 GiB` vs. `26 GiB`).
 3. **`UD3.5 UD-IQ2_XS` (`12.11 GiB` GPU + `10.73 GiB` PLE) transforms 8, 12, and 16 GiB**:
    - **16 GiB all-GPU:** fits **`4×32k`** in `14.1 GiB` (`104 C1 / 172 C2 / 252 C4`, `4,317 tok/s` prefill @ 16k, `14 GiB` RAM), **`8×16k`** in `14.2 GiB` (`314 tok/s` C8, beating old `UD-IQ2_S` `297` C8 by `+17 tok/s`, `-0.96 GiB` VRAM, and `+5` GSM8K), and **`1×32k + MTP n=2`** in `13.0 GiB` (`134–129 tok/s`, $\tau = 2.21$).
-   - **8 & 12 GiB MoE-cache:** scores **`112/140 (80.0%)` MMLU-Pro-140** and **`244/250 (97.6%)` GSM8K** — **`+5.0 pts`** above `dondon Q2_K_S` (`75.0%`) at the same low RAM (`18–20 GiB`), and beats `GSQ-RCO IQ3_XXS` on speed (`75.1` vs. `72.4` C1 on 8 GiB; `88.7` vs. `83.1` C1 and `+38%` prefill on 12 GiB) with `8 GiB` less host RAM.
+   - **8 & 12 GiB MoE-cache:** scores **`112/140 (80.0%)` MMLU-Pro-140** and **`244/250 (97.6%)` GSM8K** — **`+5.0 pts`** above `dondon Q2_K_S` (`75.0%`) at the same `20 GiB` RAM reservation on 8 GiB (`18` vs. `16 GiB` on 12 GiB), and beats `GSQ-RCO IQ3_XXS` on speed (`75.1` vs. `72.4` C1 on 8 GiB; `88.7` vs. `83.1` C1 and `+38%` prefill on 12 GiB) with `8 GiB` less host RAM.
 4. **Why `UD3.5 UD-IQ1_S` was NOT promoted:** Unlike the 2-bit and 3-bit UD3.5 quants, `UD3.5 UD-IQ1_S` measured `99/140 (70.7%)` MMLU-Pro-140 (`25` truncated, `1,490.7` mean tokens) and `239/250 (95.6%)` GSM8K (`4` truncated, `390.9` mean tokens) — no improvement over the Dec 7 `UD-IQ1_S` checkpoint.
 
 ## Accuracy & token efficiency (pinned `eval_accuracy.py`, `temperature: 0`, `max_tokens: 4096`)
@@ -21,9 +21,9 @@ End-to-end evaluation of **Unsloth Dynamic 3.5** (`unsloth/Qwen4-35B-A3B-GGUF` a
 | **`UD3.5 UD-Q4_K_XL`** | `23.37 + 10.73` (`34.10 GiB`) | `114/140 (81.4%)` | `88.4%` | `11` | `1,072.7` | `243/250 (97.2%)` | `29/30 (96.7%)` | **Promoted: 32 GiB Vision (`1×131k`)** |
 | **`UD3.5 UD-IQ2_XS`** | `12.11 + 10.73` (`22.84 GiB`) | `112/140 (80.0%)` | `89.6%` | `15` | `1,218.7` | **`244/250 (97.6%)`** | `29/30 (96.7%)` | **Promoted: 8 GiB, 12 GiB fast/low-RAM, 16 GiB all-GPU** |
 | `UD3.5 UD-IQ1_S` | `9.66 + 10.73` (`20.39 GiB`) | `99/140 (70.7%)` | `86.1%` | `25` | `1,490.7` | `239/250 (95.6%)` | `29/30 (96.7%)` | Not promoted (matches old `UD-IQ1_S`) |
-| *Prev 24G:* `ggml Q4_K_M` | `30.64 GiB` (3 shards) | `115/140 (82.1%)` | `90.6%` | `13` | `1,132.1` | `244/250 (97.6%)` | `29/30 (96.7%)` | Still strong RTX 3090 reference; `UD-IQ3_S` gives `2×` slots + `+2.9 pts` MMLU-Pro |
+| *Prev 24G:* `ggml Q4_K_M` | `30.64 GiB` (3 shards) | `115/140 (82.1%)` | `90.6%` | `13` | `1,132.1` | `244/250 (97.6%)` | `29/30 (96.7%)` | Strong RTX 3090 reference (`22.14 GiB`); `UD-IQ3_S` gives `~3.6 GiB` lower projected VRAM + `+2.9 pts` MMLU-Pro |
 | *Prev 8/12G:* `GSQ IQ3_XXS` | `14.47 + 20.27` (`34.74 GiB`) | `113/140 (80.7%)` | `87.6%` | `11` | `1,047.0` | `243/250 (97.2%)` | `29/30 (96.7%)` | Superseded by `UD-Q2_K_XL` (12 GiB) and `UD-IQ2_XS` (8/12/16 GiB) |
-| *Prev low-RAM:* `dondon Q2_K_S` | `13.0 + 10.7` (`23.70 GiB`) | `105/140 (75.0%)` | — | — | — | `243/250 (97.2%)` | `29/30 (96.7%)` | Superseded by `UD-IQ2_XS` (`+5.0 pts` MMLU-Pro at same RAM) |
+| *Prev low-RAM:* `dondon Q2_K_S` | `13.0 + 10.7` (`23.70 GiB`) | `105/140 (75.0%)` | — | — | — | `243/250 (97.2%)` | `29/30 (96.7%)` | Superseded by `UD-IQ2_XS` (`+5.0 pts` MMLU-Pro; same `20 GiB` RAM on 8 GiB, `18` vs. `16 GiB` on 12 GiB) |
 | *Prev 16G:* old `UD-IQ2_S` | `13.06 + 10.73` (`23.79 GiB`) | — | — | — | — | `239/250 (95.6%)` | `29/30 (96.7%)` | Superseded by `UD-IQ2_XS` (`4×32k` & `8×16k`, `+5` GSM8K, `-0.96 GiB`) |
 
 ## Throughput across 8, 12, and 16 GiB (RTX 4090 Laptop 16 GB, Keystone `0.6.0`)
@@ -31,9 +31,9 @@ End-to-end evaluation of **Unsloth Dynamic 3.5** (`unsloth/Qwen4-35B-A3B-GGUF` a
 | Tier & Quant | Config | Peak VRAM | RAM | Decode `0.5k–30k` (tok/s) | Prefill @ 16k | C1 agg (tok/s) | Max C agg (tok/s) |
 |---|---|---:|---:|---|---:|---:|---:|
 | **8 GiB `UD-IQ2_XS`** | `1×32k`, `--moe-cache-mib 4096` | **6.92 GiB** | 20 GiB | **90.5 / 78.2 / 86.3 / 81.3 / 77.6** | **1,423** | **75.1** | — |
-| 8 GiB `UD-Q2_K_XL` | `1×32k`, `--moe-cache-mib 3968` | 6.93 GiB | 22 GiB | 64.1 / 60.5 / 59.2 / 60.8 / 60.7 | 656 | 52.7 | — |
+| 8 GiB `UD-Q2_K_XL` | `1×32k`, `--moe-cache-mib 3968` | 6.93 GiB | 22 GiB | 64.1 / 60.5 / 59.2 / 60.8 / 60.7 | 654 | 52.7 | — |
 | **12 GiB `UD-IQ2_XS`** | `1×32k`, `--moe-cache-mib 7808` | **10.55 GiB** | **18 GiB** | **91.7 / 89.8 / 86.7 / 81.2 / 80.8** | **2,245** | **88.7** | — |
-| **12 GiB `UD-Q2_K_XL`** | `1×32k`, `--moe-cache-mib 7808` | 10.70 GiB | 20 GiB | **92.0 / 89.7 / 86.6 / 91.4 / 87.3** | 1,644 | **84.4** | — |
+| **12 GiB `UD-Q2_K_XL`** | `1×32k`, `--moe-cache-mib 7808` | 10.68 GiB | 20 GiB | **92.0 / 89.7 / 86.6 / 91.4 / 87.3** | 1,644 | **84.4** | — |
 | 12 GiB `UD-IQ3_S` | `1×32k`, `--moe-cache-mib 7680` | 10.5 GiB | 22 GiB | 68.4 / 71.4 / 72.9 / 73.9 / 76.3 | 801 | 61.1 | — |
 | **16 GiB `UD-IQ2_XS`** | **`4×32k` all-GPU** | **14.1 GiB** | **14 GiB** | **107 / 105 / 98.1 / 100 / 98.2** | **4,317** | **104** | **252 (C4)** |
 | **16 GiB `UD-IQ2_XS`** | **`8×16k` all-GPU** | **14.2 GiB** | **14 GiB** | 103 / 98.5 / 93.9 / 97.8 (`0.5k–16k`) | 4,315 | 97.5 | **314 (C8)** |
