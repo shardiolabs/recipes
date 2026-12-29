@@ -14,6 +14,15 @@ questions about a text (`POST /v1/systemone`) with a probability for each answer
 
 It answers one question about a 200-token text in **88 ms**, starts in 16 s, and gets **90.0% on AG News and 91.2% on BoolQ**, the best BoolQ in the field after Clef. On Typed Decisions it gets 66.7%, API-Bank 65.9%, and Home appliances 14.8%. AG News and BoolQ are among the datasets Kev's model card lists, so those two show the task works, not how it generalises.
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/llamacpp-kev-4b-gb10`) marked `outside_keystone`: deployment.yaml references a pre-staged host-local model directory under models_dir rather than a pinned Hugging Face source; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle show shardio-llamacpp/shardio/llamacpp-kev-4b-gb10
+```
+
 ## Run it
 
 Decision models need Keystone 0.1.5 or later (`api: decisions`).

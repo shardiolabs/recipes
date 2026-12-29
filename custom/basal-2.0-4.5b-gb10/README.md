@@ -23,6 +23,15 @@ reservation (34.9 GiB in the benchmark run), and scores **84.3% on API-Bank**,
 the start: `--mode fast` compiles the model each time, so it is ready after
 **11 to 12 minutes**.
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/custom-basal-2.0-4.5b-gb10`) marked `outside_keystone`: Uses a custom Keystone engine adapter (register via manifest.yaml and `keystone engine add --custom`); follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-custom --path custom
+keystone bundle show shardio-custom/shardio/custom-basal-2.0-4.5b-gb10
+```
+
 ## Run it
 
 Custom engines need Keystone 0.1.6 or later. Install basal 2.2.0 and PyTorch
