@@ -16,6 +16,15 @@ drafter. With two or more requests decoding together the LiLiCorr drafter stops
 paying off (below), so this recipe spends the memory on slots instead. It holds
 30 GiB, starts in 5 seconds and reaches **97 tokens/s** in total with 8 users.
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/llamacpp-nemotron-3.5-bolt-74b-a9b-24gb-8x32k-gb10`) marked `outside_keystone`: deployment.yaml references a pre-staged host-local model directory under models_dir rather than a pinned Hugging Face source; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle show shardio-llamacpp/shardio/llamacpp-nemotron-3.5-bolt-74b-a9b-24gb-8x32k-gb10
+```
+
 ## Run it
 
 ```bash

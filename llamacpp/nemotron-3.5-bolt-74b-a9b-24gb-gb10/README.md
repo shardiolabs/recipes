@@ -22,6 +22,15 @@ drafter), answers a short question in a third of a second, and holds 35 GiB.
 Text, tool calls, images and streaming work through Keystone. For several users
 at once, see [the shared recipe](../nemotron-3.5-bolt-74b-a9b-24gb-8x32k-gb10/).
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/llamacpp-nemotron-3.5-bolt-74b-a9b-24gb-gb10`) marked `outside_keystone`: deployment.yaml references a host-local drafter, template, or asset path that must be configured on the target host; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle show shardio-llamacpp/shardio/llamacpp-nemotron-3.5-bolt-74b-a9b-24gb-gb10
+```
+
 ## Run it
 
 Download the model and projector into the models directory, and the drafter
