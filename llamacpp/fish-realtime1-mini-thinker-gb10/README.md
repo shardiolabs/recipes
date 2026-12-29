@@ -9,6 +9,29 @@ Four measured deployment variants are included:
 - **[`deployment-q8-mtp-k1.yaml`](deployment-q8-mtp-k1.yaml) (`Q8_0` + `mmproj-BF16` + `mtp-Q8_0 k=1`, `4×32k`):** Near-lossless 8-bit GGUF (`74.8 → 61.7 tok/s` across `0.5k–30k`, `130.0 tok/s` C4 aggregate, `79.3%` MTP acceptance, `49.2 GiB` startup, `6/6` contract PASS).
 - **[`deployment-32gib-1x32k.yaml`](deployment-32gib-1x32k.yaml) (`Q4_K_M` + `mmproj-Q8_0` + `mtp-Q4_0 k=1`, `1×32k`):** Compact single-stream profile (`25.2 GiB` startup — fits `32 GiB` GPUs as well as 1× GB10; **`94.5 tok/s`** median / **`98.7 tok/s`** peak at `0.5k`, `77.5 tok/s` at `30k`).
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-fish-realtime1-mini-thinker-gb10`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/fish-realtime1-mini-thinker-gb10
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/fish-realtime1-mini-thinker-gb10/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-fish-realtime1-mini-thinker-gb10
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |
