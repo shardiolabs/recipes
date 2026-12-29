@@ -1,0 +1,40 @@
+schema_version: 1
+kind: bundle
+id: shardio/llamacpp-lfm2.5-24b-a2b-q8_0-32gib
+publisher: shardiolabs
+description: "LFM2.5-24B-A2B Q8_0 on llama.cpp, 32 GiB (4x32k)"
+license:
+  bundle: Apache-2.0
+  model: "lfm-open-license-1.0"
+  notices: []
+source:
+  repository: https://github.com/shardiolabs/recipes
+content_manifest: content.json
+variants:
+  - id: linux-x86_64-32gib
+    hardware:
+      os: linux
+      arch: x86_64
+      gpu_count: 1
+      memory_kind: discrete
+      min_memory_gib: 32
+      accelerator: nvidia-cuda
+    management: outside_keystone
+    reason: "deployment.yaml passes Keystone-reserved extra_args (--fit, --kv-unified) that Keystone renders from typed deployment fields; follow README.md."
+    readme: README.md
+  - id: linux-x86_64-dspark
+    hardware:
+      os: linux
+      arch: x86_64
+      gpu_count: 1
+      memory_kind: discrete
+      min_memory_gib: 36
+      accelerator: nvidia-cuda
+    management: outside_keystone
+    reason: "deployment-dspark.yaml passes Keystone-reserved extra_args (--fit, --kv-unified) that Keystone renders from typed deployment fields; follow README.md."
+    readme: README.md
+approvals_requested:
+  options: []
+  paths: []
+  env: []
+  remote_code: false
