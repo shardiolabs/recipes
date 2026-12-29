@@ -26,6 +26,15 @@ Measured through published Keystone 0.2.3 on one NVIDIA GB10 (DGX Spark class). 
 > [!NOTE]
 > On a discrete 48 GiB GPU with separate host RAM, replace `--ple-offload-backend file` with `--ple-offload-backend pinned` in [deployment.yaml](deployment.yaml). With `file` on GB10, cold random-token n-gram lookups beyond the 8.0 GiB resident page-cache cap hit NVMe reads, causing 16k and 32k prefill TTFT to climb to 28.4 s and 169 s; `pinned` keeps the PLE table in host RAM and avoids SSD page faults.
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/sglang-qwen4-35b-a3b-nvfp4-dflash2-48gib`) marked `outside_keystone`: Requires SGLang PR #55182/#55681 built from source and a local DFlash2 drafter path; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-sglang --path sglang
+keystone bundle show shardio-sglang/shardio/sglang-qwen4-35b-a3b-nvfp4-dflash2-48gib
+```
+
 ## Run it
 
 ```bash

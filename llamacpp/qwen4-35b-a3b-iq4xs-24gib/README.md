@@ -13,6 +13,29 @@ Measured through published Keystone 0.2.3 on one NVIDIA GB10 (128 GB unified mem
 
 llama.cpp keeps the 10.73 GiB PLE shard in host RAM and places the remaining `UD-IQ4_XS` weights, attention, and `q8_0` KV cache on the GPU. Stating `--override-tensor per_layer_token_embd.weight=CPU` lets Keystone bound the weights across `resources.gpu` (`23GiB`) and `resources.ram` (`16GiB`).
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-qwen4-35b-a3b-iq4xs-24gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/qwen4-35b-a3b-iq4xs-24gib
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/qwen4-35b-a3b-iq4xs-24gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-qwen4-35b-a3b-iq4xs-24gib
+```
+
 ## Run it
 
 The manifest pins both shards at the commit above, so no manual download is needed: the host

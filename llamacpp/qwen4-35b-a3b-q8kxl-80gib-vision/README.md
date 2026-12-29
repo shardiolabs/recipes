@@ -2,6 +2,29 @@
 
 Measured multimodal recipe pairing near-lossless `unsloth/Qwen4-35B-A3B-GGUF` `UD-Q8_K_XL` (`1×262k` full native context, unquantized `F16` KV cache) with its pinned BF16 vision projector (`mmproj-BF16.gguf`, 902,822,144 bytes / 861 MiB / 0.84 GiB) at revision `400b9113d44de8dfb8541a690aebbeaf8f597d3b`.
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-qwen4-35b-a3b-q8kxl-80gib-vision`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/qwen4-35b-a3b-q8kxl-80gib-vision
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/qwen4-35b-a3b-q8kxl-80gib-vision/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-qwen4-35b-a3b-q8kxl-80gib-vision
+```
+
 ## Hardware & environment
 
 - **Target tier:** 80+ GiB GPUs (A100 80 GB, H100 80 GB, RTX PRO 6000 96 GB, and DGX Spark GB10 128 GB unified memory) + 24 GiB host RAM reservation (`20.27 GiB` PLE shard in host RAM via `--override-tensor per_layer_token_embd.weight=CPU`)

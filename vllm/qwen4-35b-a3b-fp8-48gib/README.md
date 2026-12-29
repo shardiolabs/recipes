@@ -13,6 +13,29 @@ Measured through Keystone 0.4.0 on a single NVIDIA RTX 6000 Ada Generation (SM89
 | Keystone | `0.4.0`, `keystone start standalone` |
 | Measured | 2026-12-16 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/vllm-qwen4-35b-a3b-fp8-48gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path vllm/qwen4-35b-a3b-fp8-48gib
+```
+
+If you already have a compatible `vllm` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/vllm/qwen4-35b-a3b-fp8-48gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle setup shardio-vllm/shardio/vllm-qwen4-35b-a3b-fp8-48gib
+```
+
 ## Sizing and compatibility notes
 
 - **Native 48 GiB fit with zero remote code:** GPU-resident FP8 weights (~37 GiB text-only) plus `4GiB` FP8 KV cache peaked at **41.5 GiB** (`42,420 MiB` observed via `nvidia-smi` outside `bench/`), while the 20.5 GiB N-gram PLE table is staged in host RAM automatically by vLLM's native `qwen4_exp` loader.

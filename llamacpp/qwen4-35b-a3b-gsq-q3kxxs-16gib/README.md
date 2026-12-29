@@ -15,6 +15,29 @@ ISTA-DASLab's scalar **`GSQ-RCO Q3_K_XXS`** (`3.00 bpw`, `12.07 GiB` GPU weights
 | Keystone | `0.5.7` (official `keystone-0.5.7-linux-x86_64.tar.gz`), `keystone start standalone` |
 | Measured | 2026-12-23 (`shardiolabs-bench`, `--replay-probes` contract, pinned `GSM8K-250` + `Tools-30`) |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-qwen4-35b-a3b-gsq-q3kxxs-16gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/qwen4-35b-a3b-gsq-q3kxxs-16gib
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/qwen4-35b-a3b-gsq-q3kxxs-16gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-qwen4-35b-a3b-gsq-q3kxxs-16gib
+```
+
 ## Variants
 
 | Manifest | Quant | Layout / Spec | Code C1, 3 prompts (tok/s) | Concurrency (tok/s) | Prefill @ 16k | Peak VRAM | When to pick |

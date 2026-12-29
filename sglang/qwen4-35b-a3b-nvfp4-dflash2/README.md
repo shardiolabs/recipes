@@ -12,6 +12,15 @@ Measured through published Keystone 0.2.3 on a single NVIDIA GB10 (DGX Spark cla
 | Keystone | `0.2.3` (official `keystone-0.2.3-linux-aarch64.tar.gz`), standalone with `managed_limit=100GiB`, `free_reserve=10GiB`, `parked_limit=45GiB` |
 | Measured | 2026-12-08 |
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/sglang-qwen4-35b-a3b-nvfp4-dflash2`) marked `outside_keystone`: Requires SGLang PR #55182/#55681 built from source and a local DFlash2 drafter path; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-sglang --path sglang
+keystone bundle show shardio-sglang/shardio/sglang-qwen4-35b-a3b-nvfp4-dflash2
+```
+
 ## Run it
 
 Download the pinned DFlash2 drafter (Keystone does not download drafters):
