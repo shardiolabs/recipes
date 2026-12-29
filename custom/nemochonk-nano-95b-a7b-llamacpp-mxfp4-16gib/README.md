@@ -4,6 +4,15 @@ Zero-quality-loss `16 GiB` discrete GPU deployment of **Mistral 5 Nano** (`mistr
 
 Because **`94.7%` of Nano's weights (`90.19B / 95.2B` params = `44.6 GiB`) live in the 28 routed MXFP4 MoE layers**, keeping the `~3.4B` `Q8_0` text trunk, `4 × 32k` `Q8_0` KV cache (`131,072` tokens), and the top `5` full MXFP4 MoE layers resident on GPU while offloading the remaining `23` routed-expert layers to host RAM (`--n-cpu-moe 33 --load-mode none`) fits in **`12.95 GiB` VRAM** (`13,262 MiB`) + `40.0 GiB` host RAM, delivering **`20.13 tok/s` C1 / `33.93 tok/s` C4 aggregate** and passing **`6/6` serving contract checks** (including `27,835`-token needle retrieval and `14.74×` prefix-cache speedup) on a single `16 GiB` RTX 4090 Laptop GPU.
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/custom-nemochonk-nano-95b-a7b-llamacpp-mxfp4-16gib`) marked `outside_keystone`: Uses a custom Keystone engine adapter (register via manifest.yaml and `keystone engine add --custom`); follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-custom --path custom
+keystone bundle show shardio-custom/shardio/custom-nemochonk-nano-95b-a7b-llamacpp-mxfp4-16gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

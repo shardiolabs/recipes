@@ -6,6 +6,15 @@ Rather than re-quantizing routed experts or running BF16 dense layers, [`convert
 
 For the full head-to-head against `chonkengine` (`6` variants), `Q8Trunk-IQ3S-imatrix`, and the 48 / 16 / 8 GiB discrete GPU ladder, see [comparisons/nemochonk-nano-engines-gb10](../../comparisons/nemochonk-nano-engines-gb10/).
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/custom-nemochonk-nano-95b-a7b-llamacpp-mxfp4-gb10`) marked `outside_keystone`: Uses a custom Keystone engine adapter (register via manifest.yaml and `keystone engine add --custom`); follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-custom --path custom
+keystone bundle show shardio-custom/shardio/custom-nemochonk-nano-95b-a7b-llamacpp-mxfp4-gb10
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

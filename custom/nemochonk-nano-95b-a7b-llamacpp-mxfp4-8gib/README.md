@@ -4,6 +4,15 @@ Zero-quality-loss `8 GiB` discrete GPU deployment of **Mistral 5 Nano** (`mistra
 
 With `--cpu-moe --load-mode none`, `llama-server` keeps the entire `~3.4B` `Q8_0` text trunk, attention/GDP projections, and **`4 × 16k` `Q8_0` KV cache (`65,536` tokens)** on GPU in just **`6.15 GiB` VRAM** (`6,296 MiB`) while streaming the `28` routed MXFP4 expert layers from `64 GB` DDR5 host RAM (`46.3 GiB` RAM). Measured on an RTX 4090 Laptop GPU (VRAM-bounded `≤ 6.2 GiB`), it reaches **`17.98 tok/s` C1** and **`30.34 tok/s` C4 aggregate** with zero quantization loss.
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/custom-nemochonk-nano-95b-a7b-llamacpp-mxfp4-8gib`) marked `outside_keystone`: Uses a custom Keystone engine adapter (register via manifest.yaml and `keystone engine add --custom`); follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-custom --path custom
+keystone bundle show shardio-custom/shardio/custom-nemochonk-nano-95b-a7b-llamacpp-mxfp4-8gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |
