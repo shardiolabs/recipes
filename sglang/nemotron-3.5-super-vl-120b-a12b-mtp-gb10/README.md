@@ -16,6 +16,29 @@ I elect NVIDIA's unchanged checkpoint on SGLang 0.5.22 with native MTP and the m
 | Context setting | 73,728 total tokens: the 65,536-token qualified input plus 8,192 output tokens (measured runs used 114,688; lowered so the engine rejects much longer inputs) |
 | Measured | Managed: 2026-11-30, main 678a5159; published native: 2026-11-23; greedy/default thinking |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/sglang-nemotron-3.5-super-vl-120b-a12b-mtp-gb10`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path sglang/nemotron-3.5-super-vl-120b-a12b-mtp-gb10
+```
+
+If you already have a compatible `sglang` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/sglang/nemotron-3.5-super-vl-120b-a12b-mtp-gb10/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-sglang --path sglang
+keystone bundle setup shardio-sglang/shardio/sglang-nemotron-3.5-super-vl-120b-a12b-mtp-gb10
+```
+
 ## Run through Keystone
 
 I tested ordinary managed deployments on Keystone main `678a5159da7a720c1c680a545f91dab0842f93b8` on 2026-11-30. Its version string is `0.2.0-rc.1`, but I measured that main build, **not the published candidate**. This recipe requires **0.2.0-rc.2 or later**, the first published version with fixed engine memory shares.

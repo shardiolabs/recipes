@@ -24,6 +24,15 @@ It is the fastest way we found to run this model on a GB10: llama.cpp v0.7.0
 decodes it 15 to 40% slower and processes prompts at a quarter of this rate
 ([comparison](../../comparisons/nemotron-3.5-super-vl-engines-gb10/)).
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/vllm-nemotron-3.5-super-vl-120b-a12b-nvfp4-gb10`) marked `outside_keystone`: deployment.yaml references a host-local drafter, template, or asset path that must be configured on the target host; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle show shardio-vllm/shardio/vllm-nemotron-3.5-super-vl-120b-a12b-nvfp4-gb10
+```
+
 ## Run it
 
 Download the model into the models directory and the drafter into a directory
