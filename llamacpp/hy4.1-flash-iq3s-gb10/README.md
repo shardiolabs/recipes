@@ -13,6 +13,29 @@ Measured through Keystone 0.6.0 on a single NVIDIA DGX Spark GB10 (`128 GB` unif
 | Keystone | `0.6.0`, `keystone start standalone` (`managed_limit: 112GiB`, `free_reserve: 4GiB`) |
 | Measured | 2026-12-26 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-hy4.1-flash-iq3s-gb10`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/hy4.1-flash-iq3s-gb10
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/hy4.1-flash-iq3s-gb10/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-hy4.1-flash-iq3s-gb10
+```
+
 ## Sizing and architecture notes
 
 - **Why `IQ3_S` (not `Q4_K_M`) on 1× GB10:** `Xylolabs/Hy4.1-flash-GGUF` `Q4_K_M` totals `125.26 GiB (with `mmproj`; `124.29 GiB` without)` on disk, exceeding GB10's `121 GiB` usable unified memory and failing Keystone's static weight check. `IQ3_S` + `mmproj-Hy4.1-flash-BF16.gguf` totals `101.44 GiB` on disk, clearing `resources: {gpu: 98GiB, ram: 8GiB}` (`106 GiB` combined under `managed_limit: 112GiB`) and landing at **`109 GiB`** startup / **`110 GiB`** post-benchmark unified RAM (`11 GiB` OS headroom).

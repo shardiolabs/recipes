@@ -2,6 +2,29 @@
 
 Single-node deployment of **Hy4-Flash** (`220B` total: `156B` MoE + `64B` Engram / `12B` active, Tencent Hy License) on one `128 GB` GB10 unified-memory host using **Xylolabs `IQ3_M-E4`** (`100.70 GiB` / `108,133,303,168` bytes across 2 GGUF shards: 3-bit `IQ3_M` MoE + 4-bit `IQ4_NL` Engram table, zero `.py` files), `1` stream × `64k` (`65,536`-token) context, `Q8_0` KV cache.
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-hy4-flash-iq3me4-gb10`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/hy4-flash-iq3me4-gb10
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/hy4-flash-iq3me4-gb10/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-hy4-flash-iq3me4-gb10
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

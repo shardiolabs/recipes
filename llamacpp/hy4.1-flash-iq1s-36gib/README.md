@@ -14,6 +14,29 @@ Measured through Keystone 0.6.0 on an NVIDIA RTX PRO 6000 Blackwell Max-Q Workst
 | Keystone | `0.6.0`, `keystone start standalone` |
 | Measured | 2026-12-26 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-hy4.1-flash-iq1s-36gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/hy4.1-flash-iq1s-36gib
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/hy4.1-flash-iq1s-36gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-hy4.1-flash-iq1s-36gib
+```
+
 ## Sizing and architecture notes
 
 - **~80% MoE cache inside 36 GiB:** Raising `--moe-cache-mib` from `19456` ([32 GiB](../hy4.1-flash-iq1s-32gib/)) to `23040` (`22.5 GiB`) lifts prefill by **+18%** (`983 → 1,165 tok/s` at `8k`) and sustained C1 generation from `64.2 → 68.5 tok/s` while holding peak VRAM at **`32,794 MiB` startup / `32,822 MiB` (`32.05 GiB`) post-benchmark** (`resources.gpu: 33GiB`, safely inside `33.12 GiB` 8% reserve).

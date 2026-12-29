@@ -14,6 +14,29 @@ Measured through Keystone 0.6.0 on a single NVIDIA RTX PRO 6000 Blackwell Max-Q 
 | Keystone | `0.6.0`, `keystone start standalone` |
 | Measured | 2026-12-26 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-hy4.1-flash-iq4xs-96gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/hy4.1-flash-iq4xs-96gib
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/hy4.1-flash-iq4xs-96gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-hy4.1-flash-iq4xs-96gib
+```
+
 ## Sizing and architecture notes
 
 - **Highest-fidelity single-card `llama.cpp` recipe:** `Xylolabs IQ4_XS` cuts KL divergence vs. BF16 to **`0.0164`** (`97.3%` Top-1 match, vs. `0.0268` for `IQ3_S` and `0.1084` for `IQ2_M`), fitting the entire `80.97 GiB` MoE trunk + `0.97 GiB` BF16 vision projector + `131k` `q8_0` KV cache inside **`86,566 MiB` startup / `86,704 MiB` (`84.67 GiB`) post-benchmark VRAM** while keeping the `33.19 GiB` Engram table mmap'd on SSD.

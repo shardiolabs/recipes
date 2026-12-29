@@ -14,6 +14,29 @@ Measured through Keystone 0.6.0 on an NVIDIA RTX PRO 6000 Blackwell Max-Q Workst
 | Keystone | `0.6.0`, `keystone start standalone` |
 | Measured | 2026-12-26 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-hy4.1-flash-iq2m-64gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/hy4.1-flash-iq2m-64gib
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/hy4.1-flash-iq2m-64gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-hy4.1-flash-iq2m-64gib
+```
+
 ## Sizing and architecture notes
 
 - **64 GiB All-GPU + Vision sweet spot:** By keeping only the sparse Engram lookup table (`per_layer_token_embd.weight`, `33.19 GiB`) mmap'd on SSD, the full `52.40 GiB` `IQ2_M` MoE trunk + `0.97 GiB` BF16 SigLIP2 projector + `1×131k` `q8_0` KV cache fits inside **`57,304 MiB` startup / `57,442 MiB` (`56.10 GiB`) post-benchmark VRAM**, comfortably inside `resources.gpu: 58GiB` (`< 58.88 GiB` 8% reserve on 64 GiB) while matching `IQ3_S`'s GSM8K score (**`97.2%`**).
