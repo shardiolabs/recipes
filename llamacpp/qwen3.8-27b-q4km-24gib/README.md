@@ -11,6 +11,29 @@ Measured through published Keystone 0.2.3 on one NVIDIA GB10 (128 GB unified mem
 | Keystone | `0.2.3` (official `keystone-0.2.3-linux-aarch64.tar.gz`), `keystone start standalone` |
 | Measured | 2026-12-11 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-qwen3.8-27b-q4km-24gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/qwen3.8-27b-q4km-24gib
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/qwen3.8-27b-q4km-24gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-qwen3.8-27b-q4km-24gib
+```
+
 ## Run it
 
 The manifest pins the GGUF at the commit above, so no manual download is needed: the host downloads and verifies it into its model store (`~/models/sources`) on the first start. `keystone start deployment --wait` waits at most 900 s for that download; if it takes longer, the command exits with `model_source_pending` while the download continues, and running it again resumes the wait.

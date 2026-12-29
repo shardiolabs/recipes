@@ -47,6 +47,29 @@ Keystone reserves a model's measured loading peak for its later starts, so on
 the GB10 the standalone's managed limit (half the machine's memory by
 default) has to leave about 51 GiB for it.
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/vllm-qwen3.8-27b-nvfp4-32gib-gb10`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path vllm/qwen3.8-27b-nvfp4-32gib-gb10
+```
+
+If you already have a compatible `vllm` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/vllm/qwen3.8-27b-nvfp4-32gib-gb10/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle setup shardio-vllm/shardio/vllm-qwen3.8-27b-nvfp4-32gib-gb10
+```
+
 ## Run it
 
 The API key comes from the credentials file the start banner names:
@@ -109,7 +132,6 @@ curl -s http://127.0.0.1:8443/v1/chat/completions \
 ```
 
 ```text
-
 
 Jupiter is the largest planet in our solar system.
 ```

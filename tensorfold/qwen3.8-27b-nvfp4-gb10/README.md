@@ -33,6 +33,15 @@ capability 12.x; the engine log said so at every start on 0.6.1:
 [tensorfold] precision: checkpoint (the checkpoint's own math: its NVFP4 layers FP4 x FP4, per-16 scales under its static input scales; its FP8 layers FP8 x FP8)
 ```
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/tensorfold-qwen3.8-27b-nvfp4-gb10`) marked `outside_keystone`: Uses TensorFold 0.6.x Python environment installed from Git with pinned torch/CUDA toolkit; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-tensorfold --path tensorfold
+keystone bundle show shardio-tensorfold/shardio/tensorfold-qwen3.8-27b-nvfp4-gb10
+```
+
 ## Run it
 
 Keystone does not download drafters. Download it into a directory of drafters:
