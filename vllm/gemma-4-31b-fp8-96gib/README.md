@@ -13,6 +13,29 @@ Other tiers in this Gemma 4 31B ladder: [24 GiB llama.cpp QAT](../../llamacpp/ge
 | Keystone | `0.2.3` (`keystone-0.2.3-linux-aarch64`), `keystone start standalone --set host.resource_policy.memory.system.managed_limit=108GiB --set host.resource_policy.memory.system.free_reserve=12GiB` |
 | Measured | 2026-12-11 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/vllm-gemma-4-31b-fp8-96gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path vllm/gemma-4-31b-fp8-96gib
+```
+
+If you already have a compatible `vllm` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/vllm/gemma-4-31b-fp8-96gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle setup shardio-vllm/shardio/vllm-gemma-4-31b-fp8-96gib
+```
+
 ## What the file sets, and why
 
 - `kv_cache_dtype: auto` with `memory: {kv_cache: 48GiB}`: keeps the entire KV cache in **unquantized BF16** (avoiding uncalibrated FP8 KV scale defaults) with **450,817 KV tokens** (`3.44×` at 131,072 tokens/request), supporting up to **16 concurrent streams** (`max_concurrent_requests: 16`).

@@ -15,6 +15,29 @@ Other tiers in this Gemma 4 31B ladder: [12 GiB All-GPU `UD-IQ2_M` (this recipe)
 | Keystone | `0.6.0`, `keystone start standalone` |
 | Measured | 2026-12-24 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-gemma-4-31b-iq2m-12gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/gemma-4-31b-iq2m-12gib
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/gemma-4-31b-iq2m-12gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-gemma-4-31b-iq2m-12gib
+```
+
 ## Run it
 
 ```bash
