@@ -2,6 +2,29 @@
 
 **High-throughput multilingual `BAAI/bge-m3` reference recipe** for **6 GiB+** discrete GPUs (`1.53 GiB` idle / **`1.72 GiB`** peak VRAM, `4.96 GiB` Keystone startup `<= 5.00 GiB` default managed limit). Uses our bit-exact `safetensors` repack ([`shardiolabs/bge-m3-safetensors`](https://huggingface.co/shardiolabs/bge-m3-safetensors), `max_abs_diff == 0.0` vs. `BAAI/bge-m3@5617a9f6`; rebuild script in [convert/convert_bge_m3_safetensors.py](convert/convert_bge_m3_safetensors.py)). Delivers **`69,781 tok/s`** uncached (`C4`; **`72,731 tok/s`** at `C8`), **`351.7 inp/s`** (`36t×64`), and **`deep` parking** (`428 MiB` → `6 s` wake).
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/vllm-bge-m3-6gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path vllm/bge-m3-6gib
+```
+
+If you already have a compatible `vllm` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/vllm/bge-m3-6gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle setup shardio-vllm/shardio/vllm-bge-m3-6gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |
