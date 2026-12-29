@@ -12,6 +12,31 @@ Measured through published Keystone 0.2.3 on a single NVIDIA A100-SXM4-80GB (SM8
 | Keystone | `0.2.3` (official `keystone-0.2.3-linux-x86_64.tar.gz`), `keystone start standalone` |
 | Measured | 2026-12-11 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/vllm-gpt-oss-120b-mxfp4-80gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path vllm/gpt-oss-120b-mxfp4-80gib
+```
+
+> **Offline tokenizer prerequisite:** For air-gapped or offline hosts, pre-download `o200k_base.tiktoken` and register vLLM with `--env TIKTOKEN_ENCODINGS_BASE=<dir>` (see the prerequisites section below).
+
+If you already have a compatible `vllm` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/vllm/gpt-oss-120b-mxfp4-80gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle setup shardio-vllm/shardio/vllm-gpt-oss-120b-mxfp4-80gib
+```
+
 ## Why BF16 KV and explicit memory budget
 
 - **SM80 Ampere requires BF16/auto KV cache:** Ampere (compute capability 8.0) lacks native FP8 tensor-core KV paths; omitting `kv_cache_dtype` keeps KV in native BF16 (`auto`) cleanly on vLLM 0.34.0.

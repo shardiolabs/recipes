@@ -14,6 +14,29 @@ Measured through Keystone 0.6.0 on a single NVIDIA RTX PRO 4000 Blackwell (24 Gi
 | Keystone | `0.6.0`, `keystone start standalone` |
 | Measured | 2026-12-24 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-gpt-oss-120b-mxfp4-24gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/gpt-oss-120b-mxfp4-24gib
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/gpt-oss-120b-mxfp4-24gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-gpt-oss-120b-mxfp4-24gib
+```
+
 ## Plain MoE-cache vs. EAGLE-3 on 24 GiB
 
 We benchmarked both the default plain MoE-cache manifest ([deployment.yaml](deployment.yaml), `4×32k`, `--moe-cache-mib 16384`) and an interactive EAGLE-3 speculative variant ([deployment-eagle3.yaml](deployment-eagle3.yaml), `1×32k`, `eagle3-gpt-oss-120b-Q8_0.gguf`, `--spec-draft-n-max 3`, `--moe-cache-mib 15360`) on the same RTX PRO 4000 Blackwell:
