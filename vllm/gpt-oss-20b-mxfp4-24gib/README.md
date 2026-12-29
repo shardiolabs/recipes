@@ -14,6 +14,29 @@ For 8, 12, and 16 GiB GPUs, see the llama.cpp GGUF recipes: [16 GiB 8×16k](../.
 | Keystone | `0.2.3` (official `keystone-0.2.3-linux-x86_64.tar.gz`), `keystone start standalone` |
 | Measured | 2026-12-11 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/vllm-gpt-oss-20b-mxfp4-24gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path vllm/gpt-oss-20b-mxfp4-24gib
+```
+
+If you already have a compatible `vllm` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/vllm/gpt-oss-20b-mxfp4-24gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle setup shardio-vllm/shardio/vllm-gpt-oss-20b-mxfp4-24gib
+```
+
 ## Notes for 16–24 GiB discrete Ampere cards
 
 - **SM80/SM86 Ampere requires BF16/auto KV cache:** Ampere GPUs (A100 at compute capability 8.0; RTX 3090 / A10 / A10G at compute capability 8.6) lack native FP8 tensor-core KV paths. Omitting `kv_cache_dtype` keeps KV in native BF16 (`auto`).

@@ -16,6 +16,29 @@ For **8 concurrent streams** under 8 GiB, see [gpt-oss-20b-mxfp4-8gib-8x16k](../
 | Keystone | `0.6.0`, `keystone start standalone` |
 | Measured | 2026-12-24 (`shardiolabs-bench 0.3.2` & `--replay-probes` contract; benchmarked under alias `gpt-oss-20b-8gib-moecache`); accuracy inherited from identical native MXFP4 checkpoint |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-gpt-oss-20b-mxfp4-8gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/gpt-oss-20b-mxfp4-8gib
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/gpt-oss-20b-mxfp4-8gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-gpt-oss-20b-mxfp4-8gib
+```
+
 ## Run it
 
 ```bash
