@@ -14,6 +14,15 @@ questions about a text (`POST /v1/systemone`) with a probability for each answer
 
 It answers one question about a 200-token text in **155 ms**, the fastest Clef in the field, and an 8k-token text in 1.8 s (llama.cpp takes 3.8 s). It scores **93.1% on API-Bank**, the number Cloudflare reports for Clef-Flash on Decision Index 0.2.1, and 97.7% on Home appliances. The cost is memory and start time: it holds **51.9 GiB** and takes 3 minutes to become ready.
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/sglang-clef-flash-gb10`) marked `outside_keystone`: deployment.yaml references a pre-staged host-local model directory under models_dir rather than a pinned Hugging Face source; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-sglang --path sglang
+keystone bundle show shardio-sglang/shardio/sglang-clef-flash-gb10
+```
+
 ## Run it
 
 Decision models need Keystone 0.1.5 or later (`api: decisions`).
