@@ -2,6 +2,29 @@
 
 Strictly fits `<24.0 GiB` (`23.76 GiB` sampled peak) by disabling SGLang's `1.32 GiB` breakable prefill CUDA graph (`cuda_graphs: {prefill: false, decode: true}`) and using `--mamba-ssm-dtype float16`, achieving **`269 tok/s`** single-stream decode (`0.5k`). Note: with `max_mamba_cache_size: 8` under RadixAttention, concurrent requests serialize (`267 tok/s` across C1–C4); for multi-stream 24 GiB use `tensorfold` (`848 tok/s` C4) or `llamacpp` (`618 tok/s` C4). Requires `--attention-backend triton` on SM120 to avoid default FlashInfer/FA3 GQA-16:1 logit corruption.
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/sglang-nemotron-cascade-3-30b-a3b-nvfp4-24gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path sglang/nemotron-cascade-3-30b-a3b-nvfp4-24gib
+```
+
+If you already have a compatible `sglang` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/sglang/nemotron-cascade-3-30b-a3b-nvfp4-24gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-sglang --path sglang
+keystone bundle setup shardio-sglang/shardio/sglang-nemotron-cascade-3-30b-a3b-nvfp4-24gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

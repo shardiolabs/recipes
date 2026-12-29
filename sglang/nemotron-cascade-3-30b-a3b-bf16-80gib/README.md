@@ -2,6 +2,29 @@
 
 Official unquantized BF16 on stock `SGLang 1.0.1` (`69.94 GiB` peak VRAM, `1,082,872` BF16 KV tokens, Unified Radix Cache FULL+MAMBA). Requires `--attention-backend triton` on SM120 to avoid default FlashInfer/FA3 GQA-16:1 logit corruption (`1/6` garbled without it -> **`6/6` PASS** with it).
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/sglang-nemotron-cascade-3-30b-a3b-bf16-80gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path sglang/nemotron-cascade-3-30b-a3b-bf16-80gib
+```
+
+If you already have a compatible `sglang` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/sglang/nemotron-cascade-3-30b-a3b-bf16-80gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-sglang --path sglang
+keystone bundle setup shardio-sglang/shardio/sglang-nemotron-cascade-3-30b-a3b-bf16-80gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

@@ -2,6 +2,29 @@
 
 **Fastest and lowest-VRAM 24 GiB engine** (`20.21 GiB` peak, `3.8 GiB` headroom on 24 GiB cards, `10.9 s` startup, `302 tok/s` C1, **`848 tok/s` C4**). Requires `--no-drafts` because Cascade-3 does not ship an `mtp-4bit.safetensors` drafter.
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/tensorfold-nemotron-cascade-3-30b-a3b-mlx-4bit-24gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path tensorfold/nemotron-cascade-3-30b-a3b-mlx-4bit-24gib
+```
+
+If you already have a compatible `tensorfold` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/tensorfold/nemotron-cascade-3-30b-a3b-mlx-4bit-24gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-tensorfold --path tensorfold
+keystone bundle setup shardio-tensorfold/shardio/tensorfold-nemotron-cascade-3-30b-a3b-mlx-4bit-24gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |
