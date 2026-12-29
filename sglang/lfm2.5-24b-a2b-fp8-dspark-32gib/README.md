@@ -11,6 +11,15 @@ Measured on one discrete NVIDIA RTX PRO 4500 Blackwell (32 GiB VRAM) with `SGLan
 | Drafter | [`LiquidAI/LFM2.5-24B-A2B-DSpark`](https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-DSpark) at `e052e5b1dd103c38cdd4f8ddc068d7dea4586f55` (`0.61 GiB`, 5 full-attention layers + `VanillaMarkov` head, block size `9`) |
 | Measured | 2026-12-21 |
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/sglang-lfm2.5-24b-a2b-fp8-dspark-32gib`) marked `outside_keystone`: deployment.yaml references a host-local drafter, template, or asset path that must be configured on the target host; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-sglang --path sglang
+keystone bundle show shardio-sglang/shardio/sglang-lfm2.5-24b-a2b-fp8-dspark-32gib
+```
+
 ## Run it
 
 1. Download the pinned DSpark drafter snapshot:

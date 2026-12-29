@@ -10,6 +10,15 @@ Measured on one discrete NVIDIA GeForce RTX 4090 Laptop GPU (16 GiB VRAM) with `
 | Optional drafter | [`LiquidAI/LFM2.5-24B-A2B-DSpark-GGUF`](https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-DSpark-GGUF) at `9222226d8d0fea777a25988e7389e543e99e4e0d`, `LFM2.5-24B-A2B-DSpark-F16.gguf` (`0.62 GiB`, [deployment-dspark.yaml](deployment-dspark.yaml)) |
 | Measured | 2026-12-21 |
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/llamacpp-lfm2.5-24b-a2b-qad-q4_0-16gib`) marked `outside_keystone`: deployment.yaml passes Keystone-reserved extra_args (--fit, --kv-unified) that Keystone renders from typed deployment fields; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle show shardio-llamacpp/shardio/llamacpp-lfm2.5-24b-a2b-qad-q4_0-16gib
+```
+
 ## Run it
 
 ```bash

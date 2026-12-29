@@ -1,0 +1,40 @@
+schema_version: 1
+kind: bundle
+id: shardio/sglang-lfm2.5-24b-a2b-fp8-dspark-32gib
+publisher: shardiolabs
+description: "LFM2.5-24B-A2B FP8 + DSpark-9 on SGLang, 32 GiB (C8)"
+license:
+  bundle: Apache-2.0
+  model: "lfm-open-license-1.0"
+  notices: []
+source:
+  repository: https://github.com/shardiolabs/recipes
+content_manifest: content.json
+variants:
+  - id: linux-x86_64-32gib
+    hardware:
+      os: linux
+      arch: x86_64
+      gpu_count: 1
+      memory_kind: discrete
+      min_memory_gib: 32
+      accelerator: nvidia-cuda
+    management: outside_keystone
+    reason: "deployment.yaml references a host-local drafter, template, or asset path that must be configured on the target host; follow README.md."
+    readme: README.md
+  - id: linux-x86_64-plain
+    hardware:
+      os: linux
+      arch: x86_64
+      gpu_count: 1
+      memory_kind: discrete
+      min_memory_gib: 32
+      accelerator: nvidia-cuda
+    management: outside_keystone
+    reason: "deployment-plain.yaml passes Keystone-reserved extra_args (--mem-fraction-static) that Keystone renders from typed deployment fields; follow README.md."
+    readme: README.md
+approvals_requested:
+  options: []
+  paths: []
+  env: []
+  remote_code: false
