@@ -5,6 +5,15 @@ through Keystone's `api: videos` custom-engine contract (`POST /v1/videos`,
 `GET /v1/videos/{id}`, `GET /v1/videos/{id}/content`, `DELETE /v1/videos/{id}`)
 and usable from both the HTTP API and the Keystone Web UI Playground.
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/custom-vidu-s3-avatar-mini-gb10`) marked `outside_keystone`: Uses a custom Keystone engine adapter (register via manifest.yaml and `keystone engine add --custom`); follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-custom --path custom
+keystone bundle show shardio-custom/shardio/custom-vidu-s3-avatar-mini-gb10
+```
+
 ## Hardware and software
 
 | Item | Value |

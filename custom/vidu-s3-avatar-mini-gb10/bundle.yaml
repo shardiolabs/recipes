@@ -1,0 +1,29 @@
+schema_version: 1
+kind: bundle
+id: shardio/custom-vidu-s3-avatar-mini-gb10
+publisher: shardiolabs
+description: "Vidu-S3 Avatar Mini on 1x NVIDIA DGX Spark GB10 (custom engine, api: videos)"
+license:
+  bundle: Apache-2.0
+  model: "vidu-s3-license"
+  notices: []
+source:
+  repository: https://github.com/shardiolabs/recipes
+content_manifest: content.json
+variants:
+  - id: linux-aarch64-gb10
+    hardware:
+      os: linux
+      arch: aarch64
+      gpu_count: 1
+      memory_kind: unified
+      min_memory_gib: 128
+      accelerator: nvidia-cuda
+    management: outside_keystone
+    reason: "Uses a custom Keystone engine adapter (register via manifest.yaml and `keystone engine add --custom`); follow README.md."
+    readme: README.md
+approvals_requested:
+  options: []
+  paths: []
+  env: []
+  remote_code: false
