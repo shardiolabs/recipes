@@ -2,6 +2,15 @@
 
 Single-node deployment of **DeepSeek-V4.1-Flash-1017** (`763.2B` full model; `~748.5B` parameters across the six selected shards: `551.9B` sparse MoE backbone with `40` transformer blocks, `384` routed experts / `6` active + `1` shared expert, and `196.6B` Engram n-gram lookup tables at layers 1 and 14; `1M` native context, MIT License) on one `128 GB` NVIDIA GB10 unified-memory host using **ISTA-DASLab GSQ-RCO `IQ1_M`** (`112.43 GiB` / `120,721,194,336` bytes backbone at `1.75 bpw` + `103.00 GiB` / `110,595,290,816` bytes `IQ4_NL` Engram table = `215.43 GiB` across 6 GGUF shards, zero `.py` files), **`4` streams × `32k`** (`131,072` total KV tokens, `Q8_0` KV cache), all `40` transformer blocks plus the output layer (`41/41` offloaded layers in `llama.cpp`) resident on GPU, and the `103.00 GiB` Engram table streamed on demand from NVMe (`--lazy-mode on`).
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/custom-deepseek-v4.1-flash-iq1m-gb10`) marked `outside_keystone`: Uses a custom Keystone engine adapter (register via manifest.yaml and `keystone engine add --custom`); follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-custom --path custom
+keystone bundle show shardio-custom/shardio/custom-deepseek-v4.1-flash-iq1m-gb10
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

@@ -8,6 +8,29 @@ Serves **`shardiolabs/DeepSeek-V4.1-Flash-1214-GGUF`** (`110.54 GiB` / `118,692,
 - **Interactive `128 GiB` + DSpark profile ([`deployment-128gib-dspark.yaml`](deployment-128gib-dspark.yaml)):** Adds the official `7.43 GiB` `dspark-DeepSeek-V4.1-Flash-1214-Q8_0.gguf` drafter (`k=3`) via native `model.draft` + bounded `--moe-cache-mib 86000` (`2×32k Q8_0`), delivering **`23.87 tok/s` warm C1** (**`+32.6%`**, peak **`28.46 tok/s`** on code, `76.0%` code acceptance) in `103.52 GiB` GPU / `109.44 GiB` unified memory (`12.5 GiB` RAM free).
 - **Smaller-node & co-resident profiles (`24–80 GiB`):** Bounded GPU MoE LRU caching (`--cpu-moe --moe-cache-mib <N> --moe-cache-cpu-share 0 --no-host --load-mode mmap --lazy-mode on` + `LLAMA_MOE_CACHE_DIRECT_IO=1`) scales the exact same checkpoint down to **`64 GiB`** (`15.96 tok/s` with DSpark / `12.78 tok/s` plain), **`48 GiB`** (`13.05 tok/s` with DSpark), **`32 GiB`** (`8.65 tok/s` plain), **`24 GiB`** (`7.22 tok/s` plain), and a **`16 GiB`** floor (`6.15 tok/s` plain, `1×16k Q4_0`).
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-deepseek-v4.1-flash-1214-spark-gb10`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/deepseek-v4.1-flash-1214-spark-gb10
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/deepseek-v4.1-flash-1214-spark-gb10/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-deepseek-v4.1-flash-1214-spark-gb10
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |
