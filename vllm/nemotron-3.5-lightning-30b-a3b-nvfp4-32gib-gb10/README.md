@@ -59,6 +59,29 @@ The status of a deployment that parks deep warns that vLLM runs with its
 development endpoints on (sleep mode); Keystone keeps them on the loopback
 listener behind a per-launch key. Use it on a machine you control.
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/vllm-nemotron-3.5-lightning-30b-a3b-nvfp4-32gib-gb10`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path vllm/nemotron-3.5-lightning-30b-a3b-nvfp4-32gib-gb10
+```
+
+If you already have a compatible `vllm` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/vllm/nemotron-3.5-lightning-30b-a3b-nvfp4-32gib-gb10/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle setup shardio-vllm/shardio/vllm-nemotron-3.5-lightning-30b-a3b-nvfp4-32gib-gb10
+```
+
 ## Run it
 
 The API key comes from the credentials file the start banner names:

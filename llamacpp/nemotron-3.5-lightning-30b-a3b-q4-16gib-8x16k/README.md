@@ -13,6 +13,29 @@ Other small-card Nemotron 3.5 Lightning tiers using the same pinned Q4_0 checkpo
 | Keystone | `0.2.3` (official `keystone-0.2.3-linux-x86_64.tar.gz`), `keystone start standalone` |
 | Measured | 2026-12-08 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-nemotron-3.5-lightning-30b-a3b-q4-16gib-8x16k`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/nemotron-3.5-lightning-30b-a3b-q4-16gib-8x16k
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/nemotron-3.5-lightning-30b-a3b-q4-16gib-8x16k/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-nemotron-3.5-lightning-30b-a3b-q4-16gib-8x16k
+```
+
 ## Run it
 
 The manifest pins the GGUF at the commit above, so no manual download is needed: the host
@@ -57,7 +80,6 @@ Full `shardiolabs-bench 0.3.1` output (3 runs/context point, 128 output tokens; 
 ![Concurrency aggregate throughput](bench/charts/concurrency-aggregate_tps.png)
 
 ![Context decode speed](bench/charts/context-decode_tps.png)
-
 
 ## Serving contract
 
