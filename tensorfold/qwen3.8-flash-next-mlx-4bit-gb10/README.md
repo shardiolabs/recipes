@@ -98,6 +98,15 @@ NVFP4 checkpoint's tables stay memory-mapped, so drop --ple-on-ssd`. This
 start stopped earlier, at TensorFold's memory estimate, with the NVFP4
 checkpoint's 126 GiB counted against the 94 GiB cap.
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/tensorfold-qwen3.8-flash-next-mlx-4bit-gb10`) marked `outside_keystone`: Uses TensorFold 0.6.x Python environment installed from Git with pinned torch/CUDA toolkit; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-tensorfold --path tensorfold
+keystone bundle show shardio-tensorfold/shardio/tensorfold-qwen3.8-flash-next-mlx-4bit-gb10
+```
+
 ## Run it
 
 The API key comes from the credentials file the start banner names:
