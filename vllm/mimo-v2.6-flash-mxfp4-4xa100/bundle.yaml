@@ -1,0 +1,32 @@
+schema_version: 1
+kind: bundle
+id: shardio/vllm-mimo-v2.6-flash-mxfp4-4xa100
+publisher: shardiolabs
+description: "MiMo-V2.6-Flash MXFP4 on stock vLLM 0.35.0 (4x A100 80GB, TP=4, zero remote code)"
+license:
+  bundle: Apache-2.0
+  model: "MIT"
+  notices: []
+source:
+  repository: https://github.com/shardiolabs/recipes
+content_manifest: content.json
+engine:
+  spec: engine.yaml
+variants:
+  - id: linux-x86_64-80gib
+    hardware:
+      os: linux
+      arch: x86_64
+      gpu_count: 4
+      memory_kind: discrete
+      min_memory_gib: 80
+      accelerator: nvidia-cuda
+    deployment: deployment.yaml
+    management: managed
+    readme: README.md
+approvals_requested:
+  options:
+    - "--speculative-config"
+  paths: []
+  env: []
+  remote_code: false

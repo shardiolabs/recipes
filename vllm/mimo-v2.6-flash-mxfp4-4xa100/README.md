@@ -14,6 +14,29 @@ Measured through Keystone 0.4.0 on 4× NVIDIA A100-SXM4-80GB (SM80 Ampere, `TP=4
 | Keystone | `0.4.0`, `keystone start standalone` |
 | Measured | 2026-12-16 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/vllm-mimo-v2.6-flash-mxfp4-4xa100`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path vllm/mimo-v2.6-flash-mxfp4-4xa100
+```
+
+If you already have a compatible `vllm` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/vllm/mimo-v2.6-flash-mxfp4-4xa100/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle setup shardio-vllm/shardio/vllm-mimo-v2.6-flash-mxfp4-4xa100
+```
+
 ## Compatibility and sizing notes
 
 - **Zero remote code on stock vLLM 0.35.0:** Upstream `XiaomiMiMo/MiMo-V2.6-Flash-RL` sets `"model_type": "mimo_v2"` with `auto_map.AutoConfig -> configuration_mimo_v2.MiMoV2Config`, requiring `trust_remote_code: true` even though stock vLLM already executes its native `MiMoV2OmniForCausalLM` and `MiMoV2MTPModel` implementations. [convert/patch_mimo_compat.py](convert/patch_mimo_compat.py) changes `model_type` to `mimo_v2_flash`, removes `auto_map`, omits all `.py` files, and copies all 65 text + MTP `.safetensors` shards byte-for-byte.

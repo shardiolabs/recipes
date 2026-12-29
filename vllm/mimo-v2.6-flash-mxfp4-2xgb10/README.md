@@ -5,6 +5,15 @@ Two-node `TP=2, PP=1` deployment of **MiMo-V2.6-Flash-RL** (309B total / 15B act
 > [!NOTE]
 > See [comparisons/mimo-v2.6-flash-engines-gb10](../../comparisons/mimo-v2.6-flash-engines-gb10/README.md) for the full engine × MoE backend × drafter × quant matrix across 2× GB10 and 1× GB10 (including why `--moe-backend marlin` + native `mtp` `k=1` beats vLLM's default `DEEPGEMM_MXFP4` by `+47%` C1 stream decode / `+68%` C8 aggregate, beats `SGLang` Marlin on decode throughput across all concurrency levels with `2.57×` faster startup and `4.5×` larger KV pool, and why Marlin `k=2`, DeepGEMM `k=3`, SGLang multi-layer EAGLE, and bundled DFlash are not selected).
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/vllm-mimo-v2.6-flash-mxfp4-2xgb10`) marked `outside_keystone`: Multi-host deployment across enrolled Keystone hosts requires editing placement.hosts in deployment.yaml; single-host bundle deploy binds placement.hosts to one host. Follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle show shardio-vllm/shardio/vllm-mimo-v2.6-flash-mxfp4-2xgb10
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

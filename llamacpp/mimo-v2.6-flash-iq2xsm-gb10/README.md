@@ -5,6 +5,29 @@ Single-host deployment of **MiMo-V2.6-Flash-RL** (309B total / 15B active hybrid
 > [!NOTE]
 > See [comparisons/mimo-v2.6-flash-engines-gb10](../../comparisons/mimo-v2.6-flash-engines-gb10/README.md) for the full comparison against the 2× GB10 MXFP4/FP8 deployments (`vLLM 0.34.0` + Marlin + native MTP `k=1`, and `SGLang` Marlin), plus why `ggml-org` `Q2_K` (`117.69 GiB`) does not fit 1× GB10 cleanly and why `kv_cache_dtype: q8_0` is omitted on `mimo2`.
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-mimo-v2.6-flash-iq2xsm-gb10`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/mimo-v2.6-flash-iq2xsm-gb10
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/mimo-v2.6-flash-iq2xsm-gb10/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-mimo-v2.6-flash-iq2xsm-gb10
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |
