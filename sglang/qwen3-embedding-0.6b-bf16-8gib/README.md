@@ -2,6 +2,29 @@
 
 **Peak uncached throughput BF16 recipe** for **8 GiB+** discrete GPUs (`6.37 GiB` idle / **`6.67 GiB`** peak VRAM, `6.91 GiB` Keystone startup `<= 7.00 GiB` default managed limit). Hits **`46,377 tok/s`** uncached (`512t×16 C4`; **`47,559 tok/s`** at `C8`) and leads long-context prefill (`26,478 tok/s` at `8k×4`, `12,104 tok/s` at `31k×1`) with **`0.99984`** cosine parity vs. vLLM BF16.
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/sglang-qwen3-embedding-0.6b-bf16-8gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path sglang/qwen3-embedding-0.6b-bf16-8gib
+```
+
+If you already have a compatible `sglang` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/sglang/qwen3-embedding-0.6b-bf16-8gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-sglang --path sglang
+keystone bundle setup shardio-sglang/shardio/sglang-qwen3-embedding-0.6b-bf16-8gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

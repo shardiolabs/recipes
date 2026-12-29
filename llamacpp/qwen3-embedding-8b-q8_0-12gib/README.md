@@ -2,6 +2,29 @@
 
 **Near-lossless 12 GiB embedding recipe** (`10.24 GiB` idle / `10.34 GiB` peak VRAM, `13 s` start). Runs official `Qwen/Qwen3-Embedding-8B-GGUF` `Q8_0` (`7.49 GiB`) through Keystone `0.6.0` on `POST /v1/embeddings` with **`0.9996` mean cosine similarity** (`0.9994` min) against unquantized BF16 and `8/8` (`MRR 1.0`) retrieval accuracy.
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-qwen3-embedding-8b-q8_0-12gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/qwen3-embedding-8b-q8_0-12gib
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/qwen3-embedding-8b-q8_0-12gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-qwen3-embedding-8b-q8_0-12gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

@@ -2,6 +2,29 @@
 
 **Smallest vLLM recipe for Qwen3-Embedding-8B** (`7.48 GiB` idle / `7.75 GiB` peak VRAM at `16k` context, `10.63 GiB` Keystone startup; companion [deployment-8gib.yaml](deployment-8gib.yaml) runs at **`5.77 GiB` idle / `5.82 GiB` peak** at `4k` context). Supports Matryoshka `dimensions` truncation (`32`–`4096`), `deep` parking (`432 MiB` parked, `10 s` auto-wake), `119.7 inputs/s` short-text batching (`32t × 64`), and `4,401 tok/s` uncached batched throughput (`512t × 16 C4`).
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/vllm-qwen3-embedding-8b-awq-12gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path vllm/qwen3-embedding-8b-awq-12gib
+```
+
+If you already have a compatible `vllm` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/vllm/qwen3-embedding-8b-awq-12gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle setup shardio-vllm/shardio/vllm-qwen3-embedding-8b-awq-12gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

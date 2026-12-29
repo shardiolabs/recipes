@@ -2,6 +2,29 @@
 
 **High-throughput BF16 embedding recipe** (`131.8 inputs/s` at `32t × 64`, `4,494 tok/s` uncached batched at `512t × 16 C4`, `6,840 tok/s` at `8k × 1`, and `28,332 tok/s` on repeat RadixCache hits) serving official unquantized `Qwen/Qwen3-Embedding-8B` (`14.10 GiB`) at full `32,768` context with `0.9999` mean cosine parity vs. vLLM BF16 and Matryoshka `dimensions` support (`--json-model-override-args '{"is_matryoshka": true}'`).
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/sglang-qwen3-embedding-8b-bf16-24gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path sglang/qwen3-embedding-8b-bf16-24gib
+```
+
+If you already have a compatible `sglang` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/sglang/qwen3-embedding-8b-bf16-24gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-sglang --path sglang
+keystone bundle setup shardio-sglang/shardio/sglang-qwen3-embedding-8b-bf16-24gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |
