@@ -149,6 +149,15 @@ deployment` answers `error [unsupported]: unsupported_capability: Requested
 capability is unavailable` (the model kept serving and answered the next
 request).
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/sglang-qwen3.8-flash-next-nvfp4-gb10`) marked `outside_keystone`: deployment.yaml references a host-local drafter, template, or asset path that must be configured on the target host; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-sglang --path sglang
+keystone bundle show shardio-sglang/shardio/sglang-qwen3.8-flash-next-nvfp4-gb10
+```
+
 ## Run it
 
 The API key comes from the credentials file the start banner names:
@@ -227,7 +236,6 @@ curl -s http://127.0.0.1:8443/v1/chat/completions \
 ```
 
 ```text
-
 
 Jupiter is the largest planet.
 ```
