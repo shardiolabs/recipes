@@ -4,6 +4,15 @@ Full-GPU `48 GiB` discrete recipe for **Mistral 5 Nano** (`mistralai/NemoChonk-N
 
 Measured on `1× NVIDIA DGX Spark GB10` (`44.71 GiB` GPU process memory, projected `48 GiB` discrete fit — e.g., RTX 6000 Ada / RTX PRO 6000 / L40S): stays **100% resident in VRAM** with zero host-RAM expert offload, reaches **`42.4 tok/s` C1 / `105.8 tok/s` C4 / `156.6 tok/s` C8 aggregate** (faster at C4/C8 than full MXFP4 due to lower routed-expert weight bandwidth), and stays within a `-2%` quality margin (**GSM8K-250 `240/250` = `96.0%`**, **Tools-30 `30/30` = `100.0%`**, WikiText-2 PPL `6.677`).
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/custom-nemochonk-nano-95b-a7b-llamacpp-iq3s-48gib`) marked `outside_keystone`: Uses a custom Keystone engine adapter (register via manifest.yaml and `keystone engine add --custom`); follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-custom --path custom
+keystone bundle show shardio-custom/shardio/custom-nemochonk-nano-95b-a7b-llamacpp-iq3s-48gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

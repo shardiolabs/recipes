@@ -11,6 +11,15 @@ On an **RTX PRO 6000 Blackwell Workstation Edition (`96 GB`, SM120)** using a 2-
 > 3. **CUDA `>= 12.9` `nvcc` for `deep_gemm`:** The sparse-attention indexer (`fp8_fp4_mqa_logits`) requires `nvcc >= 12.9`. On hosts with CUDA `12.8` system toolkits, point `DG_JIT_NVCC_COMPILER` at the `nvidia-cuda-nvcc` (`13.0.88`) bundled in the vLLM venv.
 > 4. **Text-only (`language_model_only: true`):** Disables the Pixtral vision encoder so precompiled `_vllm_fa2_C` vision warmup does not require a newer driver PTX toolchain than `580.65.06` (CUDA `13.0`), and keeps VRAM under `74.2 GiB`.
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/vllm-nemochonk-nano-95b-a7b-mxfp4-96gib`) marked `outside_keystone`: Requires the Mistral5-NemoChonk-Preview vLLM branch build and optional SM120 patch; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle show shardio-vllm/shardio/vllm-nemochonk-nano-95b-a7b-mxfp4-96gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

@@ -14,6 +14,29 @@ Measured through Keystone 0.6.0 on a single NVIDIA GeForce RTX 5060 Ti (16 GiB G
 | Keystone | `0.6.0`, `keystone start standalone` |
 | Measured | 2026-12-24 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-mistral-5-nano-mxfp4-16gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/mistral-5-nano-mxfp4-16gib
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/mistral-5-nano-mxfp4-16gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-mistral-5-nano-mxfp4-16gib
+```
+
 ## Why static `--n-cpu-moe` beats `--moe-cache-mib` on Mistral-5-Nano
 
 With dynamic GPU MoE LRU caching (`--cpu-moe --moe-cache-mib 12288`, tested on 24 GiB), Mistral-5-Nano's 40-layer routing pattern thrashes PCIe as context grows (`13.4 tok/s` at `2k` collapsing to `5.17 tok/s` at `8k` and `2.75 tok/s` at `16k`). Switching to static placement (`--load-mode none --n-cpu-moe 36`) eliminates all dynamic expert eviction/copies and sustains **15.0–23.6 tok/s** across `0.5k–60k` (dip at `30k`) (**7× faster** at `16k`!) while using less than `10 GiB` of GPU VRAM.
