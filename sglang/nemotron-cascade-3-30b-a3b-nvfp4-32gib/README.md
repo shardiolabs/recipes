@@ -2,6 +2,29 @@
 
 **Peak throughput leader across the entire Cascade-3 suite:** **`254 tok/s`** at `0.5k`, **`1,075 tok/s` C8 aggregate** (`+11%` over vLLM at C8), **`98.79%`** Unified Radix Cache hit rate (**`15.62×`** TTFT speedup) inside **`28.89 GiB` peak VRAM**. Requires `--attention-backend triton` on SM120 to avoid default FlashInfer/FA3 GQA-16:1 logit corruption (which also causes decode to taper above `16k`; for `30k–110k` workloads pick [`vllm/nemotron-cascade-3-30b-a3b-nvfp4-32gib`](../../vllm/nemotron-cascade-3-30b-a3b-nvfp4-32gib/)).
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/sglang-nemotron-cascade-3-30b-a3b-nvfp4-32gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path sglang/nemotron-cascade-3-30b-a3b-nvfp4-32gib
+```
+
+If you already have a compatible `sglang` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/sglang/nemotron-cascade-3-30b-a3b-nvfp4-32gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-sglang --path sglang
+keystone bundle setup shardio-sglang/shardio/sglang-nemotron-cascade-3-30b-a3b-nvfp4-32gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

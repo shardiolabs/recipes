@@ -2,6 +2,29 @@
 
 Beats vLLM FP8 on short-context (`231` vs `209` tok/s at `0.5k`) and C8 aggregate (**`796`** vs `738` tok/s) with **`10.0×`** Unified Radix Cache speedup inside **`41.43 GiB` peak VRAM**. Requires `--attention-backend triton` on SM120.
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/sglang-nemotron-cascade-3-30b-a3b-fp8-48gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path sglang/nemotron-cascade-3-30b-a3b-fp8-48gib
+```
+
+If you already have a compatible `sglang` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/sglang/nemotron-cascade-3-30b-a3b-fp8-48gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-sglang --path sglang
+keystone bundle setup shardio-sglang/shardio/sglang-nemotron-cascade-3-30b-a3b-fp8-48gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

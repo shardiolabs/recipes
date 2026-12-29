@@ -2,6 +2,29 @@
 
 Measured `22.24 GiB` idle VRAM (`24.15 GiB` sampled peak at `60k` prompt on a 96 GiB card due to activation buffer growth at 60k; on strict `24.0 GiB` discrete cards reduce `kv_cache` to `512MiB` or `context_length` to `32768`, or use `tensorfold` at `20.21 GiB` peak / `llamacpp` at `23.10 GiB` peak).
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/vllm-nemotron-cascade-3-30b-a3b-nvfp4-24gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path vllm/nemotron-cascade-3-30b-a3b-nvfp4-24gib
+```
+
+If you already have a compatible `vllm` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/vllm/nemotron-cascade-3-30b-a3b-nvfp4-24gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle setup shardio-vllm/shardio/vllm-nemotron-cascade-3-30b-a3b-nvfp4-24gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

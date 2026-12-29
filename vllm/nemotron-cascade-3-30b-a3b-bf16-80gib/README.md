@@ -2,6 +2,29 @@
 
 **Official unquantized BF16 reference recipe** for 80 GiB / 96 GiB / 128 GiB GPUs (`70.19 GiB` peak VRAM, `1,264,796` BF16 KV tokens). Runs stock `vLLM 0.35.0` with **zero `trust_remote_code`** — vLLM natively provides `NemotronHForCausalLM`, `nemotron_v3` reasoning parser, `qwen3_coder` tool parser, and auto-enables `mamba_ssm_cache_dtype=float32`.
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/vllm-nemotron-cascade-3-30b-a3b-bf16-80gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path vllm/nemotron-cascade-3-30b-a3b-bf16-80gib
+```
+
+If you already have a compatible `vllm` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/vllm/nemotron-cascade-3-30b-a3b-bf16-80gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle setup shardio-vllm/shardio/vllm-nemotron-cascade-3-30b-a3b-bf16-80gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

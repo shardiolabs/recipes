@@ -2,6 +2,29 @@
 
 **Best overall 32 GiB long-context recipe:** flat **`229–213 tok/s`** from `0.5k` all the way to **`110k` context**, **`53,234 tok/s`** peak prefill (`0.655 s` TTFT at 30k, `3.74 s` at 110k), **`967 tok/s` C8 aggregate**, exact BF16 parity on GSM8K-250 (`231/250`) and Tools-30 (`25/30`), inside **`27.15 GiB` peak VRAM**.
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/vllm-nemotron-cascade-3-30b-a3b-nvfp4-32gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path vllm/nemotron-cascade-3-30b-a3b-nvfp4-32gib
+```
+
+If you already have a compatible `vllm` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/vllm/nemotron-cascade-3-30b-a3b-nvfp4-32gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle setup shardio-vllm/shardio/vllm-nemotron-cascade-3-30b-a3b-nvfp4-32gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

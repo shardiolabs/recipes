@@ -2,6 +2,29 @@
 
 100% GPU resident on **24 GiB** discrete GPUs (`23.10 GiB` sampled peak), delivering `308 tok/s` single-stream decode and `618 tok/s` C4 aggregate with ~3.5 s cold start.
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-nemotron-cascade-3-30b-a3b-q5-24gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/nemotron-cascade-3-30b-a3b-q5-24gib
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/nemotron-cascade-3-30b-a3b-q5-24gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-nemotron-cascade-3-30b-a3b-q5-24gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |
