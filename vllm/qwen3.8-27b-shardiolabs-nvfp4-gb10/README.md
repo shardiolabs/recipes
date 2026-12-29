@@ -26,6 +26,29 @@ NVIDIA's NVFP4 build keeps the attention and Gated DeltaNet projections (208 ten
 - **`tool_call_parser: qwen3_coder` and `reasoning_parser: qwen3`:** structured tool calls and separated `reasoning_content`.
 - **`kv_cache_dtype: fp8`** with a `16GiB` cache (`max_concurrent_requests: 8`, `context_length: 32768`, `language_model_only: true`, `lmcache: "off"`, `residency: restart_only`).
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/vllm-qwen3.8-27b-shardiolabs-nvfp4-gb10`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path vllm/qwen3.8-27b-shardiolabs-nvfp4-gb10
+```
+
+If you already have a compatible `vllm` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/vllm/qwen3.8-27b-shardiolabs-nvfp4-gb10/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle setup shardio-vllm/shardio/vllm-qwen3.8-27b-shardiolabs-nvfp4-gb10
+```
+
 ## Run it
 
 Register vLLM 0.34.0 and start Keystone 0.2.3 standalone:

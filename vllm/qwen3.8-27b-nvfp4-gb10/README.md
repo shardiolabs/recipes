@@ -36,6 +36,15 @@ package (not part of this venv) and it takes 64- or 128-token pages, while
 vLLM runs this hybrid model with 1,648-token attention blocks. It was not
 tried.
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/vllm-qwen3.8-27b-nvfp4-gb10`) marked `outside_keystone`: deployment.yaml references a host-local drafter, template, or asset path that must be configured on the target host; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle show shardio-vllm/shardio/vllm-qwen3.8-27b-nvfp4-gb10
+```
+
 ## Run it
 
 Keystone does not download drafters. Download it into a directory of drafters:
@@ -113,7 +122,6 @@ curl -s http://127.0.0.1:8443/v1/chat/completions \
 ```
 
 ```text
-
 
 Jupiter is the largest planet in our solar system.
 ```

@@ -84,6 +84,15 @@ host:
         parked_limit: 45GiB
 ```
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/sglang-qwen3.8-27b-nvfp4-dflash2-mix-gb10`) marked `outside_keystone`: deployment.yaml references a host-local drafter, template, or asset path that must be configured on the target host; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-sglang --path sglang
+keystone bundle show shardio-sglang/shardio/sglang-qwen3.8-27b-nvfp4-dflash2-mix-gb10
+```
+
 ## Run it
 
 Keystone does not download drafters. Download it into a directory of drafters:
