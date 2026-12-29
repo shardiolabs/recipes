@@ -14,6 +14,29 @@ Measured through Keystone 0.4.0 on a single NVIDIA A100-SXM4-80GB (SM80 Ampere, 
 | Keystone | `0.4.0`, `keystone start standalone` |
 | Measured | 2026-12-16 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/vllm-qwen4-35b-a3b-nvfp4-80gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path vllm/qwen4-35b-a3b-nvfp4-80gib
+```
+
+If you already have a compatible `vllm` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/vllm/qwen4-35b-a3b-nvfp4-80gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle setup shardio-vllm/shardio/vllm-qwen4-35b-a3b-nvfp4-80gib
+```
+
 ## Sizing and compatibility notes
 
 - **80 / 96 / 128 GiB fit with 262k BF16 KV:** Sampled GPU VRAM peaked at **58.6 GiB** (`59,420 MiB` observed via `nvidia-smi` outside `bench/`), fitting cleanly inside Keystone's default standalone limit on an 80 GiB GPU as well as 96 GiB discrete cards and 128 GiB GB10 hosts. Because Ampere (SM80) lacks native FP8 KV paths, `kv_cache_dtype: auto` keeps KV unquantized in BF16 across all SM80+ cards.

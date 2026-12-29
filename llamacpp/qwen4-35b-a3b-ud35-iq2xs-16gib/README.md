@@ -13,6 +13,29 @@ Upgrades the 16 GiB all-GPU tier over both old `UD-IQ2_S` (`239/250` GSM8K, `15.
 | Keystone | `0.6.0`, `keystone start standalone` (`resources: {gpu: 14.5GiB, ram: 14GiB}`) |
 | Measured | `2026-12-28` (`shardiolabs-bench 0.3.2`, `--replay-probes` contract, pinned `GSM8K-250` + `Tools-30` + `MMLU-Pro-140`) |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-qwen4-35b-a3b-ud35-iq2xs-16gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/qwen4-35b-a3b-ud35-iq2xs-16gib
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/qwen4-35b-a3b-ud35-iq2xs-16gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-qwen4-35b-a3b-ud35-iq2xs-16gib
+```
+
 ## Variants
 
 | Manifest | Layout / Spec | Decode `0.5k–30k` (tok/s) | Concurrency agg (tok/s) | Prefill @ 16k | Peak VRAM (`llama-server`) | When to pick |

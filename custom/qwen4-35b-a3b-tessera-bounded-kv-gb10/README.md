@@ -6,6 +6,15 @@ Experimental Keystone **custom engine** (Keystone custom-engine manifest mechani
 
 > **Note on checkpoints:** Tessera's `qwen4_exp` loader refused `RadixArk/Qwen4-35B-A3B-NVFP4` (`expected NVFP4 matrix` on unpacked per-expert `layers.0.mlp.experts.{0..255}.*` tensors). This recipe uses the native Tessera EXLR8 v2 checkpoint `kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@1db144d0748bc8a427abed487f0b56e9d0081715` (`k4-small` manifest: uniform 4.00 bpw K4 trellis experts + INT8 dense + 10.56 GB NF4 host PLE, ~29 GB download). Because the upstream Hugging Face repo bundles multiple quantization manifests, `deployment.yaml` references the local subset directory (`Qwen4-35B-A3B-exlr8-k4-small`) downloaded at the pinned revision below.
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/custom-qwen4-35b-a3b-tessera-bounded-kv-gb10`) marked `outside_keystone`: Uses a custom Keystone engine adapter (register via manifest.yaml and `keystone engine add --custom`); follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-custom --path custom
+keystone bundle show shardio-custom/shardio/custom-qwen4-35b-a3b-tessera-bounded-kv-gb10
+```
+
 ## Measured on 1× GB10 through Keystone 0.6.0
 
 Measured on `2026-12-25 UTC` (`2026-12-24` local) on an ARM64 DGX Spark GB10 (128 GB unified memory) while another workload's llama.cpp engine (`26.5 GiB`) was resident and idle (`0%` GPU utilization). Raw benchmark JSONs are in [comparisons/long-context-recall-gb10/bench/](../../comparisons/long-context-recall-gb10/bench/).

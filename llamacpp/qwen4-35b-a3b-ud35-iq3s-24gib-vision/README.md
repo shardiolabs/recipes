@@ -4,6 +4,29 @@ Multimodal recipe pairing **Unsloth Dynamic 3.5 `UD-IQ3_S`** (`17.10 GiB` backbo
 
 Upgrades the 24 GiB vision tier over old `UD-IQ4_XS` ([qwen4-35b-a3b-iq4xs-24gib-vision](../qwen4-35b-a3b-iq4xs-24gib-vision/), `1×16k`, `21.10 GiB` peak) with **`2×` the context window (`1×32k` vs. `1×16k`)**, **`2.01 GiB` smaller backbone weights** (`17.10` vs. `19.11 GiB` → `~19.1 GiB` projected discrete peak vs. `21.10 GiB`, comfortably inside `resources: {gpu: 20.5GiB, ram: 16GiB}`), and **`119/140 (85.0%)` MMLU-Pro-140** ([artifacts](../qwen4-35b-a3b-ud35-iq3s-24gib/bench/accuracy/)).
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-qwen4-35b-a3b-ud35-iq3s-24gib-vision`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/qwen4-35b-a3b-ud35-iq3s-24gib-vision
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/qwen4-35b-a3b-ud35-iq3s-24gib-vision/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-qwen4-35b-a3b-ud35-iq3s-24gib-vision
+```
+
 ## Hardware & environment
 
 - **Target tier:** 24 GiB discrete GPUs (`resources: {gpu: 20.5GiB, ram: 16GiB}`)

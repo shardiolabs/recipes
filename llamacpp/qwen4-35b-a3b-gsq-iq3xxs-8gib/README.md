@@ -17,6 +17,29 @@ Upgrades the 8 GiB tier from `UD-IQ1_S` (`qwen4-35b-a3b-iq1s-8gib`) to **BF16-le
 | Keystone | `0.6.0`, `keystone start standalone` (`resources: {gpu: 7GiB, ram: 28GiB}`) |
 | Measured | 2026-12-25 (`shardiolabs-bench 0.3.2`, `--replay-probes` contract) |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-qwen4-35b-a3b-gsq-iq3xxs-8gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/qwen4-35b-a3b-gsq-iq3xxs-8gib
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/qwen4-35b-a3b-gsq-iq3xxs-8gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-qwen4-35b-a3b-gsq-iq3xxs-8gib
+```
+
 ## Run it
 
 ```bash

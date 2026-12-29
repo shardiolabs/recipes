@@ -23,6 +23,29 @@ Fitting `UD-IQ1_S` plus **8 concurrent 16k slots** inside **6.90 GiB** of VRAM c
 2. `kv_cache_dtype: q8_0` halves KV cache VRAM (`q4_0` KV is unsupported by llama.cpp's Qwen4 FlashAttention kernels).
 3. `--cpu-moe --moe-cache-mib 2560 --moe-cache-cpu-share 0` keeps routed MoE experts in host RAM and caches hot experts dynamically in a 2,560 MiB GPU LRU pool, leaving room for attention weights, shared experts, routers, compute buffers, and the `8×16k` Q8 KV cache on the GPU. Host RAM reservation is `20GiB`.
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-qwen4-35b-a3b-iq1s-8gib-8x16k`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/qwen4-35b-a3b-iq1s-8gib-8x16k
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/qwen4-35b-a3b-iq1s-8gib-8x16k/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-qwen4-35b-a3b-iq1s-8gib-8x16k
+```
+
 ## Run it
 
 The manifest pins both shards at the commit above, so no manual download is needed: the host
