@@ -14,6 +14,15 @@ questions about a text (`POST /v1/systemone`) with a probability for each answer
 
 It answers one question about a 200-token text in **20 ms** through Keystone, peaks at **1.4 GiB**, and starts in 3 s. On the 400-case Typed Decisions test it gets **73.0%** (its model card reports 73.15%). Outside that kind of task it is weak: 2.0% on API-Bank tool selection, 0% on the Home appliances forms, chance on GPQA, and its probabilities are overconfident (Typed Decisions ECE 0.224, against 0.012 to 0.092 for the Clef, Kev-4B and lev deployments).
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/llamacpp-julia-1-gb10`) marked `outside_keystone`: deployment.yaml references a pre-staged host-local model directory under models_dir rather than a pinned Hugging Face source; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle show shardio-llamacpp/shardio/llamacpp-julia-1-gb10
+```
+
 ## Run it
 
 Decision models need Keystone 0.1.5 or later (`api: decisions`).
