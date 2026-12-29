@@ -36,6 +36,15 @@ Use the `UD-IQ3_XXS` manifests unless you have a reason to prefer the larger che
 `q3` variants were 20 to 25% slower on varied prompts (5 to 29% across the context sweep,
 measured under CPU load) and did not score higher here ([Accuracy](#accuracy)).
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/custom-flint-1.1-atomic`) marked `outside_keystone`: Uses a custom Keystone engine adapter (register via manifest.yaml and `keystone engine add --custom`); follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-custom --path custom
+keystone bundle show shardio-custom/shardio/custom-flint-1.1-atomic
+```
+
 ## Run it
 
 Install Atomic Engine at the release tag, with the Python packages its server needs. The

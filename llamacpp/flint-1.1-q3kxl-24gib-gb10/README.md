@@ -25,6 +25,29 @@ long-prompt speed: [32 GiB, 8×32k](../../vllm/flint-1.1-nvfp4-32gib-gb10/),
 [48 GiB, 8×64k](../../vllm/flint-1.1-nvfp4-48gib-gb10/), and
 [whole GB10, 8×128k](../../vllm/flint-1.1-nvfp4-gb10/).
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-flint-1.1-q3kxl-24gib-gb10`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/flint-1.1-q3kxl-24gib-gb10
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/flint-1.1-q3kxl-24gib-gb10/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-flint-1.1-q3kxl-24gib-gb10
+```
+
 ## Run it
 
 The manifest pins the GGUF file at the commit above, so no manual download is needed: the
