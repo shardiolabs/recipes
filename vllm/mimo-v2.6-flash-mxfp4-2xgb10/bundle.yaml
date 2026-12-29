@@ -1,0 +1,29 @@
+schema_version: 1
+kind: bundle
+id: shardio/vllm-mimo-v2.6-flash-mxfp4-2xgb10
+publisher: shardiolabs
+description: "MiMo-V2.6-Flash MXFP4/FP8 on vLLM 0.34.0 (2x GB10)"
+license:
+  bundle: Apache-2.0
+  model: "MIT"
+  notices: []
+source:
+  repository: https://github.com/shardiolabs/recipes
+content_manifest: content.json
+variants:
+  - id: linux-aarch64-gb10
+    hardware:
+      os: linux
+      arch: aarch64
+      gpu_count: 2
+      memory_kind: unified
+      min_memory_gib: 128
+      accelerator: nvidia-cuda
+    management: outside_keystone
+    reason: "Multi-host deployment across enrolled Keystone hosts requires editing placement.hosts in deployment.yaml; single-host bundle deploy binds placement.hosts to one host. Follow README.md."
+    readme: README.md
+approvals_requested:
+  options: []
+  paths: []
+  env: []
+  remote_code: false
