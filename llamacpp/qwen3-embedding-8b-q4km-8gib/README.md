@@ -2,6 +2,29 @@
 
 **Smallest-card official-GGUF embedding recipe** for **8 GiB** discrete GPUs (`6.50 GiB` idle / `6.61 GiB` peak VRAM, `5 s` warm start). Runs official `Qwen/Qwen3-Embedding-8B-GGUF` `Q4_K_M` (`4.36 GiB`) through Keystone `0.6.0` on `POST /v1/embeddings` with `0.9903` mean cosine similarity against unquantized BF16 and `8/8` (`MRR 1.0`) retrieval accuracy.
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-qwen3-embedding-8b-q4km-8gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/qwen3-embedding-8b-q4km-8gib
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/qwen3-embedding-8b-q4km-8gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-qwen3-embedding-8b-q4km-8gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

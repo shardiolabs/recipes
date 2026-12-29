@@ -4,6 +4,29 @@
 - **Primary (`16k` ctx, 12 GiB tier, [deployment.yaml](deployment.yaml)):** `5.36 GiB` idle / **`5.61 GiB`** physical peak VRAM (`8.28 GiB` Keystone startup reservation, fits **12 GiB** default managed limit `11.00 GiB`), **`173.0 inp/s`** (`32t×64`), **`8,422 tok/s`** uncached (`512t×16 C4`), Matryoshka `dimensions` PASS, **`deep` park `477 MiB` → `6 s` auto-wake**.
 - **Companion (`8k` ctx, strict 8 GiB tier, [deployment-8gib.yaml](deployment-8gib.yaml)):** `4.19 GiB` idle / **`4.44 GiB`** physical peak VRAM (`6.33 GiB` Keystone startup reservation — fits **8 GiB** default managed limit `7.00 GiB` with `residency: deep` enabled), **`166.8 inp/s`**, **`8,409 tok/s`**, **`deep` park `477 MiB` → `5 s` auto-wake**.
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/vllm-qwen3-embedding-4b-awq-12gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path vllm/qwen3-embedding-4b-awq-12gib
+```
+
+If you already have a compatible `vllm` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/vllm/qwen3-embedding-4b-awq-12gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle setup shardio-vllm/shardio/vllm-qwen3-embedding-4b-awq-12gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

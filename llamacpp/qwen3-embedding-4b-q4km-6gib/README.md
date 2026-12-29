@@ -2,6 +2,29 @@
 
 **Strict 6 GiB discrete GPU floor** with `2×8,192` `q8_0` KV (`4.79 GiB` idle / **`4.87 GiB`** peak VRAM, `4.98 GiB` declared GPU reservation under Keystone's `5.00 GiB` / `5,120 MiB` default 6 GiB managed limit). Holds **`0.9857`** mean cosine vs. BF16 (`+0.0252` higher than 4-bit AWQ) and `8/8` (`MRR 1.0`) retrieval at **`7,681 tok/s`** uncached (`512t×16 C4`).
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-qwen3-embedding-4b-q4km-6gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/qwen3-embedding-4b-q4km-6gib
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/qwen3-embedding-4b-q4km-6gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-qwen3-embedding-4b-q4km-6gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

@@ -2,6 +2,29 @@
 
 **Unquantized official BF16** on **16 GiB** discrete GPUs (`10.39 GiB` idle / **`10.64 GiB`** physical peak VRAM, `12.19 GiB` Keystone startup reservation — `2.52 GiB` below a 16 GiB card's `~14.71 GiB` default managed limit). Serves `16,384` context (`2,400 MiB` BF16 KV), `32` concurrent streams, Matryoshka `dimensions` (`32`–`2560`), and verified **`deep` parking** (`497 MiB` parked, `15 s` auto-wake) at **`8,737 tok/s`** uncached throughput.
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/vllm-qwen3-embedding-4b-bf16-16gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path vllm/qwen3-embedding-4b-bf16-16gib
+```
+
+If you already have a compatible `vllm` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/vllm/qwen3-embedding-4b-bf16-16gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle setup shardio-vllm/shardio/vllm-qwen3-embedding-4b-bf16-16gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |
