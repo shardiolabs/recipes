@@ -13,6 +13,29 @@ Other small-card tiers using the same pinned QAT checkpoint: [16 GiB 1×32k](../
 | Keystone | `0.2.3` (official `keystone-0.2.3-linux-x86_64.tar.gz`), `keystone start standalone` |
 | Measured | 2026-12-08 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-gemma-4-26b-a4b-qat-16gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/gemma-4-26b-a4b-qat-16gib
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/gemma-4-26b-a4b-qat-16gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-gemma-4-26b-a4b-qat-16gib
+```
+
 ## Run it
 
 The manifest pins the GGUF at the commit above, so no manual download is needed: the host
@@ -55,7 +78,6 @@ All benchmarks use `temperature: 0` with `--reasoning off` (matching Gemma 4's s
 Full `shardiolabs-bench 0.3.1` output (3 runs/context point, 128 output tokens; 3 rounds/concurrency point, 512 output tokens): [bench/summary.md](bench/summary.md) · [bench/report.html](bench/report.html) · [bench/data.csv](bench/data.csv) · [bench/results.json](bench/results.json).
 
 ![Context decode speed](bench/charts/context-decode_tps.png)
-
 
 ## Serving contract
 

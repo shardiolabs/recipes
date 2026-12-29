@@ -61,6 +61,15 @@ This weights-only result does not measure native activation/KV/kernel error.
   establish those routes; r3 versus r3e on SGLang supplies a runtime head ablation:
   56.99 versus 43.67 tokens/s without drafts. vLLM separately logs its FP8 head kernel.
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/sglang-gemma-4-26b-a4b-shardiolabs-nvfp4-gb10`) marked `outside_keystone`: deployment.yaml references a host-local drafter, template, or asset path that must be configured on the target host; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-sglang --path sglang
+keystone bundle show shardio-sglang/shardio/sglang-gemma-4-26b-a4b-shardiolabs-nvfp4-gb10
+```
+
 ## Run it
 
 [Install Keystone](https://github.com/shardiolabs/keystone/blob/main/docs/guide/install.md) and SGLang 0.5.22.
