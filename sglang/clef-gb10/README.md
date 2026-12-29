@@ -14,6 +14,15 @@ questions about a text (`POST /v1/systemone`) with a probability for each answer
 
 It answers one question about a 200-token text in **395 ms**, and an 8k-token text in 5.7 s (llama.cpp's Q8_0 takes 12.2 s). It gets **72.4% on Typed Decisions**, 92.4% on BoolQ and 91.5% on API-Bank. It holds **87.5 GiB** and takes 7 minutes to start, so it needs the standalone's managed limit raised (below).
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/sglang-clef-gb10`) marked `outside_keystone`: deployment.yaml references a pre-staged host-local model directory under models_dir rather than a pinned Hugging Face source; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-sglang --path sglang
+keystone bundle show shardio-sglang/shardio/sglang-clef-gb10
+```
+
 ## Run it
 
 Decision models need Keystone 0.1.5 or later (`api: decisions`).

@@ -13,6 +13,29 @@ For **8 GiB** cards (`Q4_K_M` at 6.79 GiB under standalone's 7.0 GiB managed lim
 | Keystone | `0.2.1` (`keystone start standalone`; manifests also validated with `0.2.0-rc.2`) |
 | Measured | 2026-12-11 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-clef-flash-q8-12gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/clef-flash-q8-12gib
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/clef-flash-q8-12gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-clef-flash-q8-12gib
+```
+
 ## Run it
 
 Decision models need Keystone 0.1.5 or later (`api: decisions`). The manifest pins the GGUF at the commit above, so the host downloads and verifies it into its model store on the first start:

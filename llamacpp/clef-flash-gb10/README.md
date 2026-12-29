@@ -14,6 +14,15 @@ questions about a text (`POST /v1/systemone`) with a probability for each answer
 
 It answers one question about a 200-token text in **203 ms**, starts in 21 s, holds **15.8 GiB**, and scores **92.9% on API-Bank** (Cloudflare reports 93.1% for Clef-Flash on Decision Index 0.2.1), 96.6% on Home appliances, 70.7% on Typed Decisions and 89.6% on both AG News and BoolQ. Its probabilities are among the best calibrated in the field (Typed Decisions ECE 0.013; 0.012 for the same model on SGLang).
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/llamacpp-clef-flash-gb10`) marked `outside_keystone`: deployment.yaml references a pre-staged host-local model directory under models_dir rather than a pinned Hugging Face source; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle show shardio-llamacpp/shardio/llamacpp-clef-flash-gb10
+```
+
 ## Run it
 
 Decision models need Keystone 0.1.5 or later (`api: decisions`).

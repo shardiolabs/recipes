@@ -6,6 +6,29 @@ I publish my mixed NVFP4/FP8 r1 conversion of [Cloudflare/clef-flash](https://hu
 
 The measured target is one NVIDIA GB10 with 128 GB unified memory. This does not qualify a 16 GB GPU.
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/sglang-clef-flash-shardiolabs-mixed-gb10`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path sglang/clef-flash-shardiolabs-mixed-gb10
+```
+
+If you already have a compatible `sglang` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/sglang/clef-flash-shardiolabs-mixed-gb10/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-sglang --path sglang
+keystone bundle setup shardio-sglang/shardio/sglang-clef-flash-shardiolabs-mixed-gb10
+```
+
 ## Run
 
 Use Keystone 0.1.5 or later and an existing SGLang 0.5.22 virtual environment. Replace `1e72872e4c70b563038336637391e05704f2ccb4` in [deployment.yaml](deployment.yaml) with the published checkpoint commit before provisioning. Hub provisioning and this deployment manifest have not been exercised; retained measurements used local checkpoint paths.
