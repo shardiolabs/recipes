@@ -14,6 +14,15 @@ I use the pinned Shardio Labs checkpoint with the patched SGLang PR build and bu
 
 Exactly 144 attention projection matrices become E4M3 FP8 with per-output-channel FP32 scales. Thinking Machines' native NVFP4/MXFP8 experts, BF16 head, DSpark draft and tokenizer remain byte-identical. This is not a full-model FP8 conversion.
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/sglang-inkling-2-mini-shardiolabs-fp8-gb10`) marked `outside_keystone`: Requires a patched SGLang PR #51926 source build; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-sglang --path sglang
+keystone bundle show shardio-sglang/shardio/sglang-inkling-2-mini-shardiolabs-fp8-gb10
+```
+
 ## Run through Keystone
 
 I tested ordinary managed deployments on Keystone main `678a5159da7a720c1c680a545f91dab0842f93b8` on 2026-12-01. Its version string is `0.2.0-rc.1`, but I measured that main build, **not the published candidate**. This recipe requires **0.2.0-rc.2 or later**, the first published version with fixed engine memory shares.

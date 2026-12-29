@@ -14,6 +14,29 @@ Measured through Keystone 0.4.0 on a single NVIDIA A100-SXM4-80GB (SM80 Ampere, 
 | Keystone | `0.4.0`, `keystone start standalone` |
 | Measured | 2026-12-15 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/vllm-inkling-2-mini-48gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path vllm/inkling-2-mini-48gib
+```
+
+If you already have a compatible `vllm` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/vllm/inkling-2-mini-48gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle setup shardio-vllm/shardio/vllm-inkling-2-mini-48gib
+```
+
 ## Sizing and memory notes
 
 - **Projected 48 GiB fit:** Measured on an 80 GiB A100 with `memory: {request: 42GiB, kv_cache: 16GiB, startup: 42GiB}`. Sampled GPU memory peaked at **36.9 GiB** (`37,736 MiB` observed via `nvidia-smi` outside `bench/`), leaving comfortable headroom on a 48 GiB discrete card.
