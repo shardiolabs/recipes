@@ -5,6 +5,15 @@ Two-node `TP=2, PP=1` deployment of **GLM-5.3-Flash** (320B total / 18B active h
 > [!NOTE]
 > See [comparisons/glm-5.3-flash-engines-gb10](../../comparisons/glm-5.3-flash-engines-gb10/README.md) for the full engine × drafter × quant matrix across 2× GB10 and 1× GB10 (including why SGLang `37bc771d` and vLLM + external DFlash2 are pruned at startup on this architecture).
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/vllm-glm-5.3-flash-nvfp4-2xgb10`) marked `outside_keystone`: Multi-host deployment across enrolled Keystone hosts requires editing placement.hosts in deployment.yaml; single-host bundle deploy binds placement.hosts to one host. Follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle show shardio-vllm/shardio/vllm-glm-5.3-flash-nvfp4-2xgb10
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

@@ -5,6 +5,29 @@ Single-node deployment of **GLM-5.3-Flash** (320B total / 18B active hybrid line
 > [!NOTE]
 > See [comparisons/glm-5.3-flash-engines-gb10](../../comparisons/glm-5.3-flash-engines-gb10/README.md) for the full 2× GB10 vs 1× GB10 matrix (including why DFlash2 GGUF is pruned on `llama.cpp v1.1.0` and when to step up to [vllm/glm-5.3-flash-nvfp4-2xgb10](../../vllm/glm-5.3-flash-nvfp4-2xgb10/README.md)).
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-glm-5.3-flash-q2kxl-gb10`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/glm-5.3-flash-q2kxl-gb10
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/glm-5.3-flash-q2kxl-gb10/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-glm-5.3-flash-q2kxl-gb10
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

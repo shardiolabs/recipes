@@ -14,6 +14,29 @@ Measured through Keystone 0.4.0 on a single NVIDIA A100-SXM4-80GB (SM80 Ampere, 
 | Keystone | `0.4.0` (native `--cpu-moe` / `--moe-cache-mib` / `--no-host` support), `keystone start standalone` |
 | Measured | 2026-12-15 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-glm-5.3-flash-q2kxl-48gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/glm-5.3-flash-q2kxl-48gib
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/glm-5.3-flash-q2kxl-48gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-glm-5.3-flash-q2kxl-48gib
+```
+
 ## Sizing and memory notes
 
 - **Projected 48 GiB fit:** Measured on an 80 GiB A100 with `memory: {request: 43GiB, kv_cache: 2GiB, startup: 43GiB}` and `--moe-cache-mib 28000`. Sampled GPU memory peaked at **36.5 GiB** (`37,324 MiB` observed via `nvidia-smi` outside `bench/`), leaving comfortable headroom on a 48 GiB discrete card.
