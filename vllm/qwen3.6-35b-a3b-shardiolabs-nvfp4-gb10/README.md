@@ -15,6 +15,29 @@
 
 NVIDIA's experts and head stay NVFP4; DeltaNet `in_proj_qkv`, `in_proj_z` and `out_proj` become searched W4A16 NVFP4. Full attention stays NVIDIA's FP8. MTP, routers, small projections, norms and vision are retained. This changes projection weights, not DeltaNet recurrent arithmetic. See the [model card](convert/MODEL_CARD.md) for conversion, logical bytes/token, license, plain-vLLM command and limitations.
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/vllm-qwen3.6-35b-a3b-shardiolabs-nvfp4-gb10`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path vllm/qwen3.6-35b-a3b-shardiolabs-nvfp4-gb10
+```
+
+If you already have a compatible `vllm` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/vllm/qwen3.6-35b-a3b-shardiolabs-nvfp4-gb10/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle setup shardio-vllm/shardio/vllm-qwen3.6-35b-a3b-shardiolabs-nvfp4-gb10
+```
+
 ## Start it
 
 Install [Keystone](https://github.com/shardiolabs/keystone) 0.2.3 and vLLM 0.34.0 in an environment suitable for GB10. Register that environment and start the controller:

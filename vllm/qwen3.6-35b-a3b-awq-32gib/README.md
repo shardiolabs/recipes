@@ -14,6 +14,29 @@ For 48 GiB Ada cards, prefer [Qwen3.6-35B-A3B FP8 (48 GiB)](../qwen3.6-35b-a3b-f
 | Keystone | `0.2.3` (official `keystone-0.2.3-linux-x86_64.tar.gz`), `keystone start standalone` |
 | Measured | 2026-12-11 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/vllm-qwen3.6-35b-a3b-awq-32gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path vllm/qwen3.6-35b-a3b-awq-32gib
+```
+
+If you already have a compatible `vllm` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/vllm/qwen3.6-35b-a3b-awq-32gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle setup shardio-vllm/shardio/vllm-qwen3.6-35b-a3b-awq-32gib
+```
+
 ## Why 32 GiB (not 24 GiB)
 
 Although the safetensors total `23.25 GiB` and `language_model_only: true` skips the vision encoder, loaded AWQ weights + 2 GiB FP8 KV cache + DeltaNet recurrent states + CUDA graphs peak at `26,014 MiB` (**25.4 GiB**). That exceeds 24 GiB cards and places this recipe in the **32–48 GiB** non-Blackwell tier.

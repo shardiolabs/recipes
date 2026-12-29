@@ -14,6 +14,29 @@ For 32 GiB non-Blackwell cards, see [Qwen3.6-35B-A3B AWQ-4bit (32 GiB)](../qwen3
 | Keystone | `0.2.3` (official `keystone-0.2.3-linux-x86_64.tar.gz`), `keystone start standalone` |
 | Measured | 2026-12-11 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/vllm-qwen3.6-35b-a3b-fp8-48gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path vllm/qwen3.6-35b-a3b-fp8-48gib
+```
+
+If you already have a compatible `vllm` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/vllm/qwen3.6-35b-a3b-fp8-48gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle setup shardio-vllm/shardio/vllm-qwen3.6-35b-a3b-fp8-48gib
+```
+
 ## Memory sizing note
 
 Because the multimodal checkpoint totals `34.9 GiB` on disk, Keystone's default `weights × 1.10 + kv_cache + 1.25 GiB CUDA` estimate exceeds the 48 GB card's `44.15 GiB` derived budget at `kv_cache: 6GiB`. Setting `language_model_only: true` skips the vision encoder, and `memory: {kv_cache: 4GiB, request: 42GiB, startup: 42GiB}` admits cleanly with **38.8 GiB** peak VRAM (`8,770 MiB` free) and **376,587** FP8 KV tokens.

@@ -62,6 +62,29 @@ wake does, so Keystone refuses deep parking for this checkpoint and the file
 sets `residency: restart_only`: Keystone stops the model and starts it again
 when it needs the memory.
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/sglang-qwen3.6-35b-a3b-nvfp4-32gib-gb10`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path sglang/qwen3.6-35b-a3b-nvfp4-32gib-gb10
+```
+
+If you already have a compatible `sglang` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/sglang/qwen3.6-35b-a3b-nvfp4-32gib-gb10/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-sglang --path sglang
+keystone bundle setup shardio-sglang/shardio/sglang-qwen3.6-35b-a3b-nvfp4-32gib-gb10
+```
+
 ## Run it
 
 The API key comes from the credentials file the start banner names:
@@ -138,7 +161,6 @@ curl -s http://127.0.0.1:8443/v1/chat/completions \
 ```
 
 ```text
-
 
 Jupiter is the largest planet in our solar system.
 ```
