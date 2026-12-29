@@ -16,6 +16,29 @@ Other Maya tiers for GLM-5.3-Flash: [24 GiB Maya-XS (this recipe)](.) · [48 GiB
 | Keystone | `0.6.0`, `keystone start standalone` |
 | Measured | 2026-12-24 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-glm-5.3-flash-maya-xs-24gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/glm-5.3-flash-maya-xs-24gib
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/glm-5.3-flash-maya-xs-24gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-glm-5.3-flash-maya-xs-24gib
+```
+
 ## Run it
 
 ```bash
