@@ -36,6 +36,29 @@ See [`convert/NOTES.md`](convert/NOTES.md) for shard SHA-256s, calibration audit
 - **131,072 context, 4,096 batched tokens, 40 GiB FP8 E4M3 KV pool, `lmcache: "off"`, `residency: restart_only`.**
 - **Gemma 4 tool and reasoning parsers (`tool_call_parser: gemma4`, `reasoning_parser: gemma4`):** Gemma 4's source template defaults to thinking off; send `chat_template_kwargs: {"enable_thinking": true}` per request to enable separated `reasoning_content`.
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/vllm-gemma-4-26b-a4b-shardiolabs-nvfp4-gb10`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path vllm/gemma-4-26b-a4b-shardiolabs-nvfp4-gb10
+```
+
+If you already have a compatible `vllm` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/vllm/gemma-4-26b-a4b-shardiolabs-nvfp4-gb10/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle setup shardio-vllm/shardio/vllm-gemma-4-26b-a4b-shardiolabs-nvfp4-gb10
+```
+
 ## Run it
 
 Register vLLM 0.34.0 and start Keystone 0.2.3 standalone:

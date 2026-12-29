@@ -16,6 +16,29 @@ Other small-card tiers using the same pinned QAT checkpoint: [16 GiB 1×32k](../
 | Keystone | `0.6.0`, `keystone start standalone` |
 | Measured | 2026-12-24 (`shardiolabs-bench 0.3.2` & `--replay-probes` contract; benchmarked under alias `gemma4-26b-8gib-moecache`); accuracy inherited from identical QAT `Q4_0` checkpoint |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-gemma-4-26b-a4b-qat-8gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/gemma-4-26b-a4b-qat-8gib
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/gemma-4-26b-a4b-qat-8gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-gemma-4-26b-a4b-qat-8gib
+```
+
 ## Run it
 
 ```bash
