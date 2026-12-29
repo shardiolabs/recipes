@@ -28,6 +28,15 @@ Measured single-question (`noul`) peak allocated PyTorch VRAM vs. input length (
 | Shardio Decide 1 Flash (BF16) | `16.48 GiB` | `17.42 GiB` | `21.58 GiB` | `31.48 GiB` |
 | Shardio Decide 1 Flash FP8 | `10.04 GiB` | `10.99 GiB` | `15.14 GiB` | `25.04 GiB` |
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/custom-shardio-decide-1`) marked `outside_keystone`: Uses a custom Keystone engine adapter (register via manifest.yaml and `keystone engine add --custom`); follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-custom --path custom
+keystone bundle show shardio-custom/shardio/custom-shardio-decide-1
+```
+
 ## Run it
 
 Custom engines with `api: decisions` require Keystone 0.5.0 or later (`0.6.0` verified below).
