@@ -11,6 +11,31 @@ Re-verified through Keystone 0.2.3 on vLLM 0.34.0. Converts OpenAI's pinned GPT-
 | Keystone | 0.2.3 release; `keystone start standalone`; `lmcache: off` |
 | Measured | 2026-12-11 (vLLM 0.34.0 refresh through Keystone 0.2.3) |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/vllm-gpt-oss-120b-shardiolabs-gb10`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path vllm/gpt-oss-120b-shardiolabs-gb10
+```
+
+> **Offline tokenizer prerequisite:** For air-gapped or offline hosts, pre-download `o200k_base.tiktoken` and register vLLM with `--env TIKTOKEN_ENCODINGS_BASE=<dir>` (see the prerequisites section below).
+
+If you already have a compatible `vllm` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/vllm/gpt-oss-120b-shardiolabs-gb10/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle setup shardio-vllm/shardio/vllm-gpt-oss-120b-shardiolabs-gb10
+```
+
 ## What changed
 
 OpenAI's MXFP4 experts, E8M0 scales and expert biases are preserved in a reversible per-expert Quark layout. Only the 144 attention Q/K/V/O matrices change to E4M3 FP8 with one FP32 multiplicative scale per output channel (`max(abs(weight))/448`, clamped to positive FP32 tiny). The BF16 output head, embeddings, routers, norms, sinks and other biases remain unchanged. No calibration or fine-tuning is used.
