@@ -14,6 +14,29 @@ Measured through Keystone 0.6.0 on 4× NVIDIA RTX PRO 6000 Blackwell Max-Q Works
 | Keystone | `0.6.0`, `keystone start standalone` |
 | Measured | 2026-12-26 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/sglang-minimax-m3-nvfp4-4x80gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path sglang/minimax-m3-nvfp4-4x80gib
+```
+
+If you already have a compatible `sglang` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/sglang/minimax-m3-nvfp4-4x80gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-sglang --path sglang
+keystone bundle setup shardio-sglang/shardio/sglang-minimax-m3-nvfp4-4x80gib
+```
+
 ## Compatibility and sizing notes
 
 - **Zero remote code (`language_model_only: true`):** `SGLang 1.0.1` natively implements `MiniMaxM3VLConfig` and `MiniMaxM3Nvfp4MoE`. Setting `language_model_only: true` and omitting the 4 repository `.py` files avoids `AutoProcessor` remote-code execution (`trust_remote_code: false`).
