@@ -15,6 +15,15 @@ Two measured variants are included:
 >    - `moe_backend: triton` — bypasses FlashInfer `fused_moe_120` parallel `nvcc` JIT compilation, which OOMs unified memory when 68 GiB of BF16 weights are resident.
 >    - `additional_config: {gdn_prefill_backend: triton}` — bypasses FlashInfer GDN prefill's optional `cutlass` DSL dependency.
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/custom-fish-realtime1-mini-thinker-vllm-omni-gb10`) marked `outside_keystone`: Uses a custom Keystone engine adapter (register via manifest.yaml and `keystone engine add --custom`); follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-custom --path custom
+keystone bundle show shardio-custom/shardio/custom-fish-realtime1-mini-thinker-vllm-omni-gb10
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

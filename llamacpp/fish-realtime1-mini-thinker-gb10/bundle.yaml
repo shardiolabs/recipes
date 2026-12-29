@@ -1,0 +1,64 @@
+schema_version: 1
+kind: bundle
+id: shardio/llamacpp-fish-realtime1-mini-thinker-gb10
+publisher: shardiolabs
+description: "Fish Audio Realtime1-Mini-Thinker on llama.cpp 1.1.1-dev (1x NVIDIA GB10 & 32 GiB tier)"
+license:
+  bundle: Apache-2.0
+  model: "fish-audio-community-license-1.1"
+  notices: []
+source:
+  repository: https://github.com/shardiolabs/recipes
+content_manifest: content.json
+variants:
+  - id: linux-aarch64-gb10
+    hardware:
+      os: linux
+      arch: aarch64
+      gpu_count: 1
+      memory_kind: unified
+      min_memory_gib: 128
+      accelerator: nvidia-cuda
+    engine:
+      spec: engine.yaml
+    deployment: deployment.yaml
+    management: managed
+    readme: README.md
+  - id: linux-x86_64-32gib-1x32k
+    hardware:
+      os: linux
+      arch: x86_64
+      gpu_count: 1
+      memory_kind: discrete
+      min_memory_gib: 32
+      accelerator: nvidia-cuda
+    management: outside_keystone
+    reason: "deployment-32gib-1x32k.yaml references a host-local drafter, template, or asset path that must be configured on the target host; follow README.md."
+    readme: README.md
+  - id: linux-aarch64-mtp-q4-k1
+    hardware:
+      os: linux
+      arch: aarch64
+      gpu_count: 1
+      memory_kind: unified
+      min_memory_gib: 128
+      accelerator: nvidia-cuda
+    management: outside_keystone
+    reason: "deployment-mtp-q4-k1.yaml references a host-local drafter, template, or asset path that must be configured on the target host; follow README.md."
+    readme: README.md
+  - id: linux-aarch64-q8-mtp-k1
+    hardware:
+      os: linux
+      arch: aarch64
+      gpu_count: 1
+      memory_kind: unified
+      min_memory_gib: 128
+      accelerator: nvidia-cuda
+    management: outside_keystone
+    reason: "deployment-q8-mtp-k1.yaml references a host-local drafter, template, or asset path that must be configured on the target host; follow README.md."
+    readme: README.md
+approvals_requested:
+  options: []
+  paths: []
+  env: []
+  remote_code: false

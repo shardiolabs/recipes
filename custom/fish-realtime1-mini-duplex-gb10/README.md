@@ -8,6 +8,15 @@ End-to-end full-duplex speech-to-speech deployment combining all three models in
 
 Two complete, live-verified 1× GB10 architectures are documented and compared below.
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/custom-fish-realtime1-mini-duplex-gb10`) marked `outside_keystone`: Multi-model stack without a single standalone deployment.yaml; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-custom --path custom
+keystone bundle show shardio-custom/shardio/custom-fish-realtime1-mini-duplex-gb10
+```
+
 ## Head-to-Head Full-Duplex Stack Comparison (1× NVIDIA GB10, 2026-12-15)
 
 | Architecture | Components | Unified Memory Used (Free) | Startup | Live Speech-to-Speech TTFA *(after speech end)* | Spoken Tool Call + Reply | Source |
