@@ -2,6 +2,15 @@
 
 Full `262,144`-token context deployment of **Muse-Glimmer-1.5-30B NVFP4** on **vLLM `0.35.0`** with **DFlash-2 speculative decoding** and unquantized **`BF16` KV cache** sized for `80–96 GiB` Blackwell GPUs.
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/vllm-muse-glimmer-1.5-30b-nvfp4-80gib`) marked `outside_keystone`: Requires a vLLM PR #75696 build and a local DFlash-2 drafter path; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle show shardio-vllm/shardio/vllm-muse-glimmer-1.5-30b-nvfp4-80gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

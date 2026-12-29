@@ -7,6 +7,15 @@ Because the `8.03 GiB` QAD `IQ2_XXS` checkpoint is `2.20 GiB` lighter than `GSQ-
 > [!NOTE]
 > **12 GiB Keystone reserve note:** Measured peak VRAM at `2 × 32k` is **`11.12 GiB`**, which is `80 MiB` above Keystone's default `8%` GPU `free_reserve` (`11.04 GiB` / `11,305 MiB`) on a physical 12 GiB card. On a 12 GiB host, either lower host `free_reserve` to `5%` (`11.40 GiB` managed) so `resources.gpu: 11520MiB` keeps `2 × 32k` concurrency, or set `max_concurrent_requests: 1` and lower `resources.gpu` to `11008MiB` (projected `~10.8 GiB` at `1 × 32k` under the default `8%` reserve; unmeasured).
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/llamacpp-muse-glimmer-1.5-30b-qad-iq2xxs-12gib`) marked `outside_keystone`: deployment.yaml references a host-local drafter, template, or asset path that must be configured on the target host; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle show shardio-llamacpp/shardio/llamacpp-muse-glimmer-1.5-30b-qad-iq2xxs-12gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

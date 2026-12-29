@@ -2,6 +2,15 @@
 
 Full `262,144`-token multimodal deployment of **Muse-Glimmer-1.5-30B NVFP4** on **SGLang** (PR `#59492`, commit `fe4a794a`) with **ViT-G/14 vision enabled**, **DFlash-2 speculative decoding**, and unquantized **`BF16` KV cache** for `80–96 GiB` Blackwell GPUs.
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/sglang-muse-glimmer-1.5-30b-nvfp4-80gib`) marked `outside_keystone`: Requires SGLang PR #59492 built from source and a local DFlash-2 drafter path; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-sglang --path sglang
+keystone bundle show shardio-sglang/shardio/sglang-muse-glimmer-1.5-30b-nvfp4-80gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

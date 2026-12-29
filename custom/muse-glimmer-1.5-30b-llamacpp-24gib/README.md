@@ -4,6 +4,15 @@ All-GPU, **multimodal** `24 GiB` discrete GPU deployment of **Muse-Glimmer-1.5-3
 
 All `52/52` target layers (`14.61 GiB`), the `1.75 GiB` DFlash-2 drafter, the `1.55 GiB` `mmproj` vision encoder (`--image-max-tokens 4096`), and **`4 × 32k` (`131,072` tokens) hybrid `Q4_1`/`F16` KV cache** fit completely inside **`21.01 GiB` idle / `21.05 GiB` peak VRAM** (under Keystone's `22.08 GiB` 8% reserve on a 24 GiB card). It is the **only 24 GiB recipe across all three engines that retains multimodal vision**, boots in **`8 s` warm / `17 s` cold**, delivers **`175–147 tok/s`** across `0.5k–30k` context (`282 tok/s` aggregate at `C2`), and passes **`6/6` serving contract checks**.
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/custom-muse-glimmer-1.5-30b-llamacpp-24gib`) marked `outside_keystone`: Uses a custom Keystone engine adapter (register via manifest.yaml and `keystone engine add --custom`); follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-custom --path custom
+keystone bundle show shardio-custom/shardio/custom-muse-glimmer-1.5-30b-llamacpp-24gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

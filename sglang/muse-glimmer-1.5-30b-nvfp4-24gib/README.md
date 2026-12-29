@@ -4,6 +4,15 @@ Text-only `24 GiB` Blackwell deployment of **Muse-Glimmer-1.5-30B NVFP4** (`meta
 
 Passing `--language-model-only` drops the ViT-G/14 vision encoder (`17.39 GB → 15.68 GB` target weights + `2.28 GB` DFlash-2 drafter), allocating a `1.57 GB` hybrid SWA/full `BF16` KV pool (`37,145` full / `29,716` SWA tokens) inside **`22.25 GiB` idle / `23.38 GiB` peak VRAM**. It delivers **`170–150 tok/s`** decode across `0.5k–30k` context, **`393 tok/s` aggregate at `C4`** (`118 tok/s/stream`), **`6/6` serving contract PASS** (including a **`245.8×` RadixAttention prefix-cache speedup**), and **`62 s`** warm-cache startup.
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/sglang-muse-glimmer-1.5-30b-nvfp4-24gib`) marked `outside_keystone`: Requires SGLang PR #59492 built from source and a local DFlash-2 drafter path; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-sglang --path sglang
+keystone bundle show shardio-sglang/shardio/sglang-muse-glimmer-1.5-30b-nvfp4-24gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

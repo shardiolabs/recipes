@@ -4,6 +4,15 @@ Highest-throughput `32 GiB` Blackwell deployment of **Muse-Glimmer-1.5-30B NVFP4
 
 On a single NVIDIA RTX 5090 `32 GB`, weights load in `16.84 GiB` (`language_model_only: true`), and Keystone grants `8.26 GiB` of `nvfp4_swa_fp8` KV cache holding **`307,054` tokens (`2.34×` concurrency at `131k` context)** inside **`27.80 GiB` idle / `28.30 GiB` peak VRAM**. Running all `104` MLP layers on native **SM120 FP4 Tensor Cores** (`FlashInferCutlassNvFp4LinearKernel`) yields **`222–157 tok/s`** flat decode all the way to **`60k` context**, **`5,062–9,550 tok/s`** prefill (`3.48 s` TTFT at 30k, `8.20 s` at 60k), **`790 tok/s` median (`817 tok/s` peak) aggregate throughput at `C8`** (`122 tok/s/stream`), and **`6/6` serving contract PASS**.
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/vllm-muse-glimmer-1.5-30b-nvfp4-32gib`) marked `outside_keystone`: Requires a vLLM PR #75696 build (and optional local DFlash-2 drafter); follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle show shardio-vllm/shardio/vllm-muse-glimmer-1.5-30b-nvfp4-32gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

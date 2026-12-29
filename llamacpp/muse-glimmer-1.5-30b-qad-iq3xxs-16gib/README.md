@@ -4,6 +4,15 @@ All-GPU `16 GiB` discrete GPU deployment of **Muse-Glimmer-1.5-30B** using **Mag
 
 At `10.51 GiB` on disk (`2.01 GiB` smaller than `GSQ-RCO-IQ3_S`), all `52/52` target layers, the DFlash-2 drafter, and **`4 × 32k` (`131,072` total) `Q8_0` KV cache** fit inside **`14.19–14.23 GiB` sampled VRAM** (`14,532–14,568 MiB`, zero CPU offload) — fitting cleanly under Keystone's default `14.72 GiB` 16 GiB managed ceiling with double the concurrency of [`muse-glimmer-1.5-30b-iq3s-16gib`](../muse-glimmer-1.5-30b-iq3s-16gib/), delivering **`168 / 183 / 246 / 241 tok/s`** median (`393.2` C4 peak) across `C1–C4`, **`856.1 tok/s` median (`931.5` peak)** on code edits, **`241/250` (`96.4%`) GSM8K-250**, and **`30/30` (`100%`) Tools-30**.
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/llamacpp-muse-glimmer-1.5-30b-qad-iq3xxs-16gib`) marked `outside_keystone`: deployment.yaml references a host-local drafter, template, or asset path that must be configured on the target host; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle show shardio-llamacpp/shardio/llamacpp-muse-glimmer-1.5-30b-qad-iq3xxs-16gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |
