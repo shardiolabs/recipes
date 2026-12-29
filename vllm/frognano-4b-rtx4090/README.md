@@ -24,6 +24,29 @@ short prompts, see
 The same checkpoint on SGLang 0.5.21:
 [sglang/frognano-4b-rtx4090](../../sglang/frognano-4b-rtx4090/).
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/vllm-frognano-4b-rtx4090`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path vllm/frognano-4b-rtx4090
+```
+
+If you already have a compatible `vllm` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/vllm/frognano-4b-rtx4090/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle setup shardio-vllm/shardio/vllm-frognano-4b-rtx4090
+```
+
 ## Run it
 
 The API key comes from the credentials file the start banner names:

@@ -19,6 +19,29 @@ parking (Keystone's default), the parked model keeps 1.5 GiB of the card.
 The same checkpoint on vLLM: [vllm/frognano-4b-rtx4090](../../vllm/frognano-4b-rtx4090/).
 In 4-bit on TensorFold: [tensorfold/frognano-4b-mlx-4bit-rtx4090](../../tensorfold/frognano-4b-mlx-4bit-rtx4090/).
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/sglang-frognano-4b-rtx4090`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path sglang/frognano-4b-rtx4090
+```
+
+If you already have a compatible `sglang` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/sglang/frognano-4b-rtx4090/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-sglang --path sglang
+keystone bundle setup shardio-sglang/shardio/sglang-frognano-4b-rtx4090
+```
+
 ## Run it
 
 The API key comes from the credentials file the start banner names:
@@ -101,7 +124,6 @@ curl -s http://127.0.0.1:8443/v1/chat/completions \
 ```
 
 ```text
-
 
 Jupiter is the largest planet in our solar system.
 ```
