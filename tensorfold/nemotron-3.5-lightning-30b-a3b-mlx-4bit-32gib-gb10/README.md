@@ -55,6 +55,15 @@ TensorFold cannot free its memory while it runs, so the model does not park:
 unsupported_capability`), and Keystone stops it and starts it again when it
 needs the memory (`residency: restart_only`).
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/tensorfold-nemotron-3.5-lightning-30b-a3b-mlx-4bit-32gib-gb10`) marked `outside_keystone`: Uses TensorFold 0.6.x Python environment installed from Git with pinned torch/CUDA toolkit; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-tensorfold --path tensorfold
+keystone bundle show shardio-tensorfold/shardio/tensorfold-nemotron-3.5-lightning-30b-a3b-mlx-4bit-32gib-gb10
+```
+
 ## Run it
 
 The API key comes from the credentials file the start banner names:
