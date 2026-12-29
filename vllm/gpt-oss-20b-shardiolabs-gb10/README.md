@@ -34,6 +34,29 @@ Batch-one weight-read arithmetic falls from 3.708 to 3.072 GB/token (-17.2%). Te
 - **131,072 context, max 16 requests, 40 GiB FP8 E4M3 KV pool, `--max-cudagraph-capture-size 16`, `--no-enable-prefix-caching`, `lmcache: off`, `residency: restart_only`.**
 - **Harmony parsers:** `reasoning_parser: openai_gptoss` and `tool_call_parser: openai`. Speed benchmarks pass `reasoning_effort: low`.
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/vllm-gpt-oss-20b-shardiolabs-gb10`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path vllm/gpt-oss-20b-shardiolabs-gb10
+```
+
+If you already have a compatible `vllm` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/vllm/gpt-oss-20b-shardiolabs-gb10/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle setup shardio-vllm/shardio/vllm-gpt-oss-20b-shardiolabs-gb10
+```
+
 ## Run it
 
 Place `o200k_base.tiktoken` (SHA-256 `446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d`, from [OpenAI's tokenizer assets](https://openaipublic.blob.core.windows.net/encodings/o200k_base.tiktoken)) in a local tokenizer directory, register vLLM 0.34.0, and start Keystone 0.2.3 standalone:
