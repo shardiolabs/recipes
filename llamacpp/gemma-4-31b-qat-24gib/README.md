@@ -13,6 +13,29 @@ Other tiers in this Gemma 4 31B ladder: [24 GiB llama.cpp QAT (this recipe)](.) 
 | Keystone | `0.2.3` (`keystone-0.2.3-linux-aarch64`), `keystone start standalone` |
 | Measured | 2026-12-11 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-gemma-4-31b-qat-24gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/gemma-4-31b-qat-24gib
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/gemma-4-31b-qat-24gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-gemma-4-31b-qat-24gib
+```
+
 ## Slot sizing inside 24 GiB
 
 Each 32,768-token `q8_0` KV slot adds about **2.20 GiB** (`2,254 MiB`) of GPU memory on Gemma 4 31B's hybrid attention layout (50 sliding-window + 10 full-attention layers; operator `nvidia-smi` readings recorded on GB10 outside `bench/`):
