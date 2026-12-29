@@ -15,6 +15,15 @@ Measured through Keystone 0.6.0 on a single NVIDIA H200 SXM (141 GB / 140.4 GiB 
 | Keystone | `0.6.0`, `keystone start standalone --trust-remote-code true` |
 | Measured | 2026-12-26 |
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/vllm-hy4.1-flash-int4-1xh200`) marked `outside_keystone`: Requires the vllm/vllm-openai:hy41-flash dev build wrapped into a venv; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle show shardio-vllm/shardio/vllm-hy4.1-flash-int4-1xh200
+```
+
 ## Compatibility and sizing notes
 
 - **Single-GPU `TP=1` fit via CPU-offloaded Engram:** `vllm/vllm-openai:hy41-flash` defaults to `EngramConfig(cpu_offload=True)`, keeping the 127 GB Engram tables in host RAM (`+130.9 GiB` RAM) and only `93.23 GiB` of INT4/FP8 weights + `24 GiB` KV + CUDA graphs on GPU (`123,289 MiB` startup → `128,807 MiB` / `125.79 GiB` post-benchmark VRAM).

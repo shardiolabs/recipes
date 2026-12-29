@@ -14,6 +14,29 @@ Measured through Keystone 0.6.0 on an NVIDIA RTX PRO 6000 Blackwell Max-Q Workst
 | Keystone | `0.6.0`, `keystone start standalone` |
 | Measured | 2026-12-26 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-hy4.1-flash-iq1s-32gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/hy4.1-flash-iq1s-32gib
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/hy4.1-flash-iq1s-32gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-hy4.1-flash-iq1s-32gib
+```
+
 ## Sizing and architecture notes
 
 - **Near-All-GPU speed inside 32 GiB:** Holding `19,456 MiB` (`19.0 GiB`) of dynamic MoE expert cache in GPU VRAM on top of the non-MoE layers + `131k` `q8_0` KV cache (`9.55 GiB`) lands at **`29,208 MiB` startup / `29,236 MiB` (`28.55 GiB`) post-benchmark**, comfortably inside `resources.gpu: 29GiB` (`< 29.44 GiB` 8% reserve on a 32 GiB card) while capturing the majority of active MoE experts on GPU (`69.8 tok/s` at `0.5k`, `57.4 tok/s` at `30k`, `39.5 tok/s` at `110k`).

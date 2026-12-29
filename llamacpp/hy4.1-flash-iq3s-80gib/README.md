@@ -14,6 +14,29 @@ Measured through Keystone 0.6.0 on a single NVIDIA A100-SXM4-80GB (SM80 Ampere, 
 | Keystone | `0.6.0`, `keystone start standalone` |
 | Measured | 2026-12-26 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-hy4.1-flash-iq3s-80gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/hy4.1-flash-iq3s-80gib
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/hy4.1-flash-iq3s-80gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-hy4.1-flash-iq3s-80gib
+```
+
 ## Sizing and architecture notes
 
 - **Why `--load-mode none` on A100-80GB:** With default mmap loading of `68.5 GiB` of GPU weights across PCIe/HBM, `llama-server` takes ~20 s to finish loading on A100-80GB, tripping Keystone 0.6.0's initial `/health` readiness window. Passing `--load-mode none` cuts model load time in half (`11 s` warm start, `12 s` cold start after download) while keeping `per_layer_token_embd.weight` on CPU RAM/disk and peak sampled GPU VRAM at **`70.93 GiB`** (`72,379 MiB` startup, `72,533 MiB` / `70.83 GiB` post-vision).

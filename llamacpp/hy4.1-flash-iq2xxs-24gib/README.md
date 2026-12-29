@@ -14,6 +14,29 @@ Measured through Keystone 0.6.0 on a single NVIDIA RTX PRO 4000 Blackwell (24 GB
 | Keystone | `0.6.0`, `keystone start standalone` |
 | Measured | 2026-12-26 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-hy4.1-flash-iq2xxs-24gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/hy4.1-flash-iq2xxs-24gib
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/hy4.1-flash-iq2xxs-24gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-hy4.1-flash-iq2xxs-24gib
+```
+
 ## Sizing and architecture notes
 
 - **11 GiB dynamic GPU MoE cache + full 131k context:** Hy4.1-Flash's hybrid MLA + SWA KV cache takes only `~1.32 GiB` for `1×131,072` `q8_0` KV, leaving room for `--moe-cache-mib 11264` on a 24 GiB card (`20,788 MiB` startup / `20,818 MiB` post-benchmark = `20.33 GiB` VRAM). Compared with the [16 GiB recipe](../hy4.1-flash-iq2xxs-16gib/), the larger MoE cache lifts decode by **1.57×** (`15.8 → 24.8 tok/s` at `0.5k`, `11.0 → 19.2 tok/s` at `60k`) and doubles context to `131k`.

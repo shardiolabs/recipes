@@ -14,6 +14,29 @@ Measured through Keystone 0.6.0 on an NVIDIA RTX PRO 6000 Blackwell Max-Q Workst
 | Keystone | `0.6.0`, `keystone start standalone` |
 | Measured | 2026-12-26 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-hy4.1-flash-iq2xxs-12gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/hy4.1-flash-iq2xxs-12gib
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/hy4.1-flash-iq2xxs-12gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-hy4.1-flash-iq2xxs-12gib
+```
+
 ## Sizing and architecture notes
 
 - **Tight 12 GiB budget with 2 GiB GPU MoE cache:** Non-MoE GPU tensors + `1×64k` `q8_0` hybrid MLA/SWA KV cache + compute buffers (`~8.97 GiB`) plus `--moe-cache-mib 2048` land at **`11,208 MiB` startup / `11,238 MiB` (`10.97 GiB`) post-benchmark**, clearing a 12 GiB card's 8% Keystone reserve (`11.04 GiB`). On cards with display overhead or `< 12,288 MiB` reported VRAM, lower `--moe-cache-mib` to `1536` (saving `512 MiB`). Note that CPU-offloaded decode scales with host RAM bandwidth.

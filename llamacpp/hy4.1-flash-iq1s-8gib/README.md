@@ -14,6 +14,29 @@ Measured through Keystone 0.6.0 on an NVIDIA RTX PRO 6000 Blackwell Max-Q Workst
 | Keystone | `0.6.0`, `keystone start standalone` |
 | Measured | 2026-12-26 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-hy4.1-flash-iq1s-8gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/hy4.1-flash-iq1s-8gib
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/hy4.1-flash-iq1s-8gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-hy4.1-flash-iq1s-8gib
+```
+
 ## Sizing and architecture notes
 
 - **Fitting a 220B model into 8 GiB VRAM:** Moving the MoE experts (`--cpu-moe`) plus `token_embd.weight`, `output.weight`, and `per_layer_token_embd.weight` to host CPU/SSD via a single regex `--override-tensor` flag leaves only the attention projections, `1×32k` `q8_0` hybrid MLA/SWA KV cache, and CUDA compute buffers in VRAM: **`6,422 MiB` startup / `6,450 MiB` (`6.30 GiB`) post-benchmark** (`resources.gpu: 7GiB`, safely under `7.36 GiB`). Note that CPU-offloaded speed scales with host memory bandwidth (the measurement host provides multi-channel server DDR5; dual-channel desktop DDR5 will see proportionally lower decode rates).

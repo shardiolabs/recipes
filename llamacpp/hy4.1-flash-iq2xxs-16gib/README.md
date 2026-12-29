@@ -14,6 +14,29 @@ Measured through Keystone 0.6.0 on a single NVIDIA GeForce RTX 5060 Ti (16 GB GD
 | Keystone | `0.6.0`, `keystone start standalone` |
 | Measured | 2026-12-26 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-hy4.1-flash-iq2xxs-16gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/hy4.1-flash-iq2xxs-16gib
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/hy4.1-flash-iq2xxs-16gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-hy4.1-flash-iq2xxs-16gib
+```
+
 ## Sizing and architecture notes
 
 - **VRAM budget inside 16 GiB:** Non-MoE GPU tensors (`6.76 GiB`) + `1×64k` `q8_0` hybrid MLA/SWA KV cache (`0.67 GiB`) + CUDA compute buffers (`~0.82 GiB`) leave headroom for a `4,800 MiB` dynamic GPU MoE expert cache (`--moe-cache-mib 4800`), landing at **`13,468 MiB` (`13.15 GiB`)** at startup and **`13,502 MiB` (`13.19 GiB`)** post-benchmark. (`--moe-cache-mib 8192` OOMs on 16 GiB.)
