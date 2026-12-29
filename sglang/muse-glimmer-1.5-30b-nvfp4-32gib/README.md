@@ -4,6 +4,15 @@
 
 Unlike vLLM (whose video encoder warmup OOMs `31.84 GiB`), SGLang fits the full multimodal target (`17.39 GB`), DFlash-2 drafter (`2.30 GB`), and **`107,705` full / `86,164` SWA `BF16` KV tokens** (`4.54 GB` target + `2.06 GB` draft KV) inside **`29.64 GiB` idle / `30.45 GiB` peak VRAM** (`96k` context, `C8`). It delivers **`175–127 tok/s`** decode across `0.5k–60k` context, **`467 tok/s` aggregate at `C8`** with the **lowest concurrent TTFT across all engines (`56–108 ms` p50 across `C1–C8`)**, and **`6/6` serving contract PASS**.
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/sglang-muse-glimmer-1.5-30b-nvfp4-32gib`) marked `outside_keystone`: Requires SGLang PR #59492 built from source (and optional local DFlash-2 drafter); follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-sglang --path sglang
+keystone bundle show shardio-sglang/shardio/sglang-muse-glimmer-1.5-30b-nvfp4-32gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

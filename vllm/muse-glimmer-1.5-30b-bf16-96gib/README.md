@@ -2,6 +2,15 @@
 
 Unquantized **`BF16`** deployment of **Muse-Glimmer-1.5-30B** (`meta-models/Muse-Glimmer-1.5-30B`, Apache 2.0) on **vLLM `0.35.0`** with the unquantized **BF16 DFlash-2 assistant drafter**, `131k` context, and `BF16` KV cache for `96+ GiB` GPUs.
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/vllm-muse-glimmer-1.5-30b-bf16-96gib`) marked `outside_keystone`: Requires a vLLM PR #75696 build and a local DFlash-2 drafter path; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle show shardio-vllm/shardio/vllm-muse-glimmer-1.5-30b-bf16-96gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

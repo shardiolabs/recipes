@@ -4,6 +4,15 @@ Text-only `24 GiB` Blackwell deployment of **Muse-Glimmer-1.5-30B NVFP4** (`meta
 
 By disabling the vision encoder (`language_model_only: true`), target + DFlash-2 weights load in **`16.84 GiB`**, leaving `2.5 GiB` of `nvfp4_swa_fp8` KV cache (`~93k` tokens) inside **`21.81 GiB` idle / `22.42 GiB` peak VRAM**. On SM120, vLLM executes all `104` MLP layers via native **FlashInfer CUTLASS FP4 Tensor Cores** (`FlashInferCutlassNvFp4LinearKernel`) and weight-only attention layers via `MarlinNvFp4LinearKernel`, making it the **fastest 24 GiB recipe across all metrics**: **`221–168 tok/s`** decode across `0.5k–30k` context, **`5,208–9,685 tok/s`** prefill (**`3.48 s` TTFT at 30k**), and **`551 tok/s` aggregate at `C4`** (`154 tok/s/stream`).
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/vllm-muse-glimmer-1.5-30b-nvfp4-24gib`) marked `outside_keystone`: Requires a vLLM PR #75696 build and a local DFlash-2 drafter path; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle show shardio-vllm/shardio/vllm-muse-glimmer-1.5-30b-nvfp4-24gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

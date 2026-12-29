@@ -4,6 +4,15 @@
 
 Because **39 of 52 layers use a 2,048-token sliding window** and GQA is `32Q / 2KV` (`head_dim=128`), a `32k` hybrid KV cache (`Q4_1` global + `F16` SWA) consumes only `~0.20 GiB`. Pinning the **`1.75 GiB` DFlash-2 drafter on GPU (`-ngld 999`)** while keeping `14/52` target layers on GPU (`-ngl 14`) and `38/52` in host RAM fits in **`7.20 GiB` idle / `7.76 GiB` peak VRAM** and batches 16 verification tokens per CPU layer pass — delivering **`10.4–9.31 tok/s`** across `0.5k–30k` context (**`2.70×` faster** than plain layer offload without DFlash-2, `6.66` vs `2.47 tok/s` in matched probes) and passing **`6/6` serving contract checks** (including `28k` needle retrieval).
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/custom-muse-glimmer-1.5-30b-llamacpp-8gib`) marked `outside_keystone`: Uses a custom Keystone engine adapter (register via manifest.yaml and `keystone engine add --custom`); follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-custom --path custom
+keystone bundle show shardio-custom/shardio/custom-muse-glimmer-1.5-30b-llamacpp-8gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

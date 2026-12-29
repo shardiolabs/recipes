@@ -2,6 +2,15 @@
 
 Native `engine: llamacpp` (`llama.cpp 1.2.0-dev+7e99755`) deployment holding **`1,048,576` total `F16` KV tokens (`8 × 128k` simultaneous slots)** with **mmproj vision ON** and **DFlash-2 speculative decoding** inside just **`34.32 GiB` peak VRAM** and **`7 s` startup**.
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/llamacpp-muse-glimmer-1.5-30b-q4k-80gib`) marked `outside_keystone`: deployment.yaml references a host-local drafter, template, or asset path that must be configured on the target host; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle show shardio-llamacpp/shardio/llamacpp-muse-glimmer-1.5-30b-q4k-80gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

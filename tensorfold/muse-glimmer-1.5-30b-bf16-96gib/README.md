@@ -2,6 +2,15 @@
 
 Unquantized **`BF16`** deployment of **Muse-Glimmer-1.5-30B** on **TensorFold PR `#10942`** (`69cef4eb28` on `1.4.7`, `--no-drafts`, `65k` context, `C8`) in **`60.93 GiB` peak VRAM** — `25–30 GiB` leaner than vLLM/SGLang BF16, fitting on `80 GiB` GPUs as well as `96 GiB` cards.
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/tensorfold-muse-glimmer-1.5-30b-bf16-96gib`) marked `outside_keystone`: Requires TensorFold PR #10942 (commit 69cef4eb28) built from source with Zig 0.17.0; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-tensorfold --path tensorfold
+keystone bundle show shardio-tensorfold/shardio/tensorfold-muse-glimmer-1.5-30b-bf16-96gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

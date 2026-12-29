@@ -1,0 +1,40 @@
+schema_version: 1
+kind: bundle
+id: shardio/llamacpp-muse-glimmer-1.5-30b-q4k-48gib
+publisher: shardiolabs
+description: "Muse-Glimmer-1.5-30B Q4_K + Vision + DFlash-2 on llama.cpp (48 GiB GPU, 8x64k F16 KV)"
+license:
+  bundle: Apache-2.0
+  model: "Apache-2.0"
+  notices: []
+source:
+  repository: https://github.com/shardiolabs/recipes
+content_manifest: content.json
+variants:
+  - id: linux-x86_64-48gib
+    hardware:
+      os: linux
+      arch: x86_64
+      gpu_count: 1
+      memory_kind: discrete
+      min_memory_gib: 48
+      accelerator: nvidia-cuda
+    management: outside_keystone
+    reason: "deployment.yaml references a host-local drafter, template, or asset path that must be configured on the target host; follow README.md."
+    readme: README.md
+  - id: linux-x86_64-chained-spec
+    hardware:
+      os: linux
+      arch: x86_64
+      gpu_count: 1
+      memory_kind: discrete
+      min_memory_gib: 48
+      accelerator: nvidia-cuda
+    management: outside_keystone
+    reason: "deployment-chained-spec.yaml references a host-local drafter, template, or asset path that must be configured on the target host; follow README.md."
+    readme: README.md
+approvals_requested:
+  options: []
+  paths: []
+  env: []
+  remote_code: false

@@ -7,6 +7,15 @@ By fitting all `52/52` target layers, the DFlash-2 drafter, and `1 × 32k` `Q8_0
 > [!NOTE]
 > **12 GiB VRAM headroom & memory footprint:** Measured peak VRAM is **`11.34 GiB`**, which fits a physical 12 GiB GPU (`~11.99 GiB`) but exceeds Keystone's default `8%` `free_reserve` (`11.04 GiB`). On a 12 GiB host, lower host `free_reserve` to `5%` (`11.40 GiB` managed) so `resources.gpu: 11648MiB` (`11.375 GiB`) is admitted. Note also that while the `10.23 GiB` target GGUF + `1.53 GiB` drafter GGUF total `11.76 GiB` on disk, measured idle VRAM is `10.84 GiB` (expected because `llama.cpp`'s `draft-dflash` shares the target's token embedding / LM-head weights rather than duplicating them on GPU; not separately broken out in the server log).
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/llamacpp-muse-glimmer-1.5-30b-iq2xs-12gib`) marked `outside_keystone`: deployment.yaml references a host-local drafter, template, or asset path that must be configured on the target host; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle show shardio-llamacpp/shardio/llamacpp-muse-glimmer-1.5-30b-iq2xs-12gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

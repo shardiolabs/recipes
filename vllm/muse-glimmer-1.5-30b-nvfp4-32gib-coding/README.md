@@ -4,6 +4,15 @@ Coding-agent hardened `32 GiB` Blackwell deployment of **Muse-Glimmer-1.5-30B NV
 
 On a single NVIDIA GeForce RTX 5090 `32 GB`, switching from legacy `muse_glimmer` (`Python` frontend) to the unified `muse` parser + [`chat_template.jinja`](chat_template.jinja) lifts our 24-case coding-agent tool-calling stress suite from **`17/24` (`70.8%`) → `23/24` (`95.8%`)** (`100%` across every parser and template failure class) while reducing average latency per tool turn (`0.234 s → 0.221 s`) and cutting parallel-call planning overhead (`1.422 s` / `335` reasoning tokens → `0.626 s` / `112` reasoning tokens).
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/vllm-muse-glimmer-1.5-30b-nvfp4-32gib-coding`) marked `outside_keystone`: Requires the vLLM muse-glimmer container/dev build plus local chat template and drafter paths; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle show shardio-vllm/shardio/vllm-muse-glimmer-1.5-30b-nvfp4-32gib-coding
+```
+
 ## What This Recipe Fixes vs Stock Muse-Glimmer
 
 | Layer | Stock Failure Mode | Fix in This Recipe | Measured Result (RTX 5090) |

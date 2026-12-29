@@ -2,6 +2,15 @@
 
 Lowest-VRAM full-GPU deployment of **Muse-Glimmer-1.5-30B** — **TensorFold PR `#10942`** (`ashhart/TensorFold:feat/muse-glimmer-cuda-int4-dflash2`, commit `69cef4eb28` on `1.4.7`) running `meta-models/Muse-Glimmer-1.5-30B-INT4` (`fractional_q4`, `gs=256`) + **DFlash-2 drafter** at **`65k` context** in just **`17.37 GiB` peak VRAM**, delivering the **highest single-stream concurrency speed of all four engines: `227 tok/s` median (`306 tok/s` peak) at `C1`** (`32.0%` draft acceptance). Includes companion [`deployment-c8-nodraft.yaml`](deployment-c8-nodraft.yaml) (`22.00 GiB` peak, `406 tok/s` at `C8`).
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/tensorfold-muse-glimmer-1.5-30b-int4-24gib`) marked `outside_keystone`: Requires TensorFold PR #10942 (commit 69cef4eb28) built from source with Zig 0.17.0 (plus a host-local DFlash-2 drafter path for deployment.yaml); follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-tensorfold --path tensorfold
+keystone bundle show shardio-tensorfold/shardio/tensorfold-muse-glimmer-1.5-30b-int4-24gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

@@ -7,6 +7,15 @@ By fitting all `52/52` target layers, the DFlash-2 drafter, and `2 × 32k` (`65,
 > [!NOTE]
 > **Memory footprint:** While the `12.52 GiB` target GGUF + `1.53 GiB` drafter GGUF total `14.05 GiB` on disk, measured idle VRAM is `13.44 GiB` (expected because `llama.cpp`'s `draft-dflash` shares the target's token embedding / LM-head weights rather than duplicating them on GPU; not separately broken out in the server log).
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/llamacpp-muse-glimmer-1.5-30b-iq3s-16gib`) marked `outside_keystone`: deployment.yaml references a host-local drafter, template, or asset path that must be configured on the target host; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle show shardio-llamacpp/shardio/llamacpp-muse-glimmer-1.5-30b-iq3s-16gib
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |
