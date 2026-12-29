@@ -16,6 +16,29 @@ For **8 GiB** cards or SM80/SM86 Ampere GPUs without native FP8 KV cache, use th
 | Keystone | `0.2.3` (`keystone start standalone`; manifest also validated with `0.2.1` and `0.2.0-rc.2`, and resolved against a 12 GiB discrete host policy at `11,258 MiB` managed limit) |
 | Measured | 2026-12-11 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/vllm-qwen3.5-9b-awq-12gib`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path vllm/qwen3.5-9b-awq-12gib
+```
+
+If you already have a compatible `vllm` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/vllm/qwen3.5-9b-awq-12gib/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-vllm --path vllm
+keystone bundle setup shardio-vllm/shardio/vllm-qwen3.5-9b-awq-12gib
+```
+
 ## Notes for 12–16 GiB discrete GPUs
 
 - **12 GiB standalone admission & headroom:** Keystone standalone reserves `max(1 GiB, 8%)` on discrete GPUs, giving a 12 GB card (`12,282–12,288 MiB` driver-reported) a managed limit of **`11,258–11,264 MiB`** (`10.99–11.00 GiB`). The manifest requests `resources: {gpu: 11200MiB, ram: 8GiB}`. In vLLM startup logs *(recorded outside `bench/`)*, weights took `7.49 GiB` (`5.29 s`), FP8 KV cache reserved `2.0 GiB` (`98,304` tokens), and CUDA graph capture took `0.12 GiB` (`1 s`), settling at `10,672 MiB` (`10.42 GiB`) idle and peaking at **`11,072 MiB` (`10.81 GiB`)** across the 0.5k–30k sweep + C1–C8 concurrency and **`11,074 MiB` (`10.81 GiB`)** across the 444-request C8 quality run (`184–190 MiB` below a 12 GB standalone managed limit; `>3.8 GiB` below a 16 GB standalone managed limit).
