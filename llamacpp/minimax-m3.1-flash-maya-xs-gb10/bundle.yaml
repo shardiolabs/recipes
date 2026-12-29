@@ -1,0 +1,42 @@
+schema_version: 1
+kind: bundle
+id: shardio/llamacpp-minimax-m3.1-flash-maya-xs-gb10
+publisher: shardiolabs
+description: "MiniMax-M3.1-Flash Maya-XS on llama.cpp v1.1.0 (1x GB10)"
+license:
+  bundle: Apache-2.0
+  model: "minimax-community"
+  notices: []
+source:
+  repository: https://github.com/shardiolabs/recipes
+content_manifest: content.json
+engine:
+  spec: engine.yaml
+variants:
+  - id: linux-aarch64-gb10
+    hardware:
+      os: linux
+      arch: aarch64
+      gpu_count: 1
+      memory_kind: unified
+      min_memory_gib: 128
+      accelerator: nvidia-cuda
+    deployment: deployment.yaml
+    management: managed
+    readme: README.md
+  - id: linux-aarch64-dspark-1x32k
+    hardware:
+      os: linux
+      arch: aarch64
+      gpu_count: 1
+      memory_kind: unified
+      min_memory_gib: 128
+      accelerator: nvidia-cuda
+    management: outside_keystone
+    reason: "deployment-dspark-1x32k.yaml references a host-local drafter, template, or asset path that must be configured on the target host; follow README.md."
+    readme: README.md
+approvals_requested:
+  options: []
+  paths: []
+  env: []
+  remote_code: false

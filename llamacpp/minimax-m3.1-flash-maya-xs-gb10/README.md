@@ -9,6 +9,29 @@ Two manifests are shipped in this directory:
 > [!NOTE]
 > See [comparisons/minimax-m3.1-flash-engines-gb10](../../comparisons/minimax-m3.1-flash-engines-gb10/README.md) for the full All-Engines & Candidate Matrix (`llama.cpp` plain `4×32k` vs DSpark `1×32k` vs DSpark `4×32k`, why `LyJonathan` 13-shard `IQ1_M` / `IQ1_M-GPTQ-v2` fail stock `llama.cpp v1.1.0` with `1188 vs 1176` tensors, and why `vLLM`, `SGLang`, and `TensorFold` MLX 3-bit/4-bit require `2× GB10`).
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-minimax-m3.1-flash-maya-xs-gb10`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/minimax-m3.1-flash-maya-xs-gb10
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/minimax-m3.1-flash-maya-xs-gb10/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-minimax-m3.1-flash-maya-xs-gb10
+```
+
 ## Exact Pins & Hardware
 
 | Field | Value |

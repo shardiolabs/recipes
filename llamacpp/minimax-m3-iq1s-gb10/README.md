@@ -14,6 +14,29 @@ Measured through Keystone 0.6.0 on a single 128 GiB NVIDIA GB10 unified-memory s
 | Keystone | `0.6.0`, `keystone start standalone` |
 | Measured | 2026-12-26 |
 
+## Quickstart (Keystone bundle)
+
+Run the guided bundle flow (Keystone `0.7.0+`) to import `shardio/llamacpp-minimax-m3-iq1s-gb10`, plan against your host, optionally build/install and register the engine with separate confirmations, and deploy:
+
+```bash
+keystone bundle setup https://github.com/shardiolabs/recipes.git --path llamacpp/minimax-m3-iq1s-gb10
+```
+
+If you already have a compatible `llamacpp` engine registered in Keystone, you can also deploy directly from the raw URL:
+
+```bash
+keystone deploy model \
+  --url https://raw.githubusercontent.com/shardiolabs/recipes/main/llamacpp/minimax-m3-iq1s-gb10/deployment.yaml \
+  --activate --wait
+```
+
+Or register the engine registry once and set up by ID:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-llamacpp --path llamacpp
+keystone bundle setup shardio-llamacpp/shardio/llamacpp-minimax-m3-iq1s-gb10
+```
+
 ## Compatibility and sizing notes
 
 - **CUDA 13.0+ `sm_121a` build on GB10:** `llama.cpp`'s `ggml-cuda` CMake rewrites `12X` targets to architecture-specific `12Xa` (`sm_120a` will not run on SM 12.1 GB10). Build `llama-server` with CUDA 13.0+ targeting `-DCMAKE_CUDA_ARCHITECTURES="121a-real"`.
