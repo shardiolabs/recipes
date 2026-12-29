@@ -34,6 +34,15 @@ validates with both.
 For the same model in BF16, see
 [vllm/frognano-4b-rtx4090](../../vllm/frognano-4b-rtx4090/).
 
+## Quickstart (Keystone bundle)
+
+This recipe is packaged as a discovery bundle (`shardio/tensorfold-frognano-4b-mlx-4bit-rtx4090`) marked `outside_keystone`: Uses TensorFold 0.6.x Python environment installed from Git with pinned torch/CUDA toolkit; follow README.md. You can inspect its metadata and requirements from a Keystone registry:
+
+```bash
+keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-tensorfold --path tensorfold
+keystone bundle show shardio-tensorfold/shardio/tensorfold-frognano-4b-mlx-4bit-rtx4090
+```
+
 ## Run it
 
 The API key comes from the credentials file the start banner names:
