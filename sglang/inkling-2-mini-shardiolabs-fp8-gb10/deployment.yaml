@@ -11,6 +11,8 @@ lifecycle: {activation: explicit}
 timeouts: {initialize: 1800s}
 request_deadline: 2400s
 engine_config:
+  multimodal:
+    images: true
   # Deliberately different from the native model default of 1048576.
   context_length: 262144
   dtype: bfloat16
@@ -35,7 +37,6 @@ engine_config:
     - "128"
     - --grammar-backend
     - xgrammar
-    - --enable-multimodal
     - --speculative-algorithm
     - DSPARK
     - --speculative-num-draft-tokens

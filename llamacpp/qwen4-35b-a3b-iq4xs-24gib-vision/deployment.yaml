@@ -29,6 +29,11 @@ devices: [{id: gpu0}]
 # 10.73 GiB PLE shard in host RAM.
 resources: {gpu: 22GiB, ram: 16GiB}
 engine_config:
+  multimodal:
+    images:
+      enabled: true
+      min_tokens: 64
+      max_tokens: 8192
   context_length: 16384
   max_concurrent_requests: 1
   kv_cache_dtype: q8_0
@@ -48,7 +53,3 @@ engine_config:
     - --jinja
     - --reasoning-format
     - auto
-    - --image-min-tokens
-    - "64"
-    - --image-max-tokens
-    - "8192"
