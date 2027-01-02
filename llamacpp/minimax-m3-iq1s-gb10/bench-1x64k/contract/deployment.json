@@ -1,0 +1,326 @@
+{
+  "model": "minimax-m3-iq1s-gb10-96gib",
+  "checks": {
+    "thinking_on": {
+      "pass": true,
+      "http_status": 200,
+      "content": "391",
+      "reasoning_len": 72,
+      "reasoning_preview": "The user wants me to calculate 17 * 23 and respond with just the number.",
+      "tag_leak": null,
+      "elapsed_s": 1.229,
+      "usage": {
+        "completion_tokens": 22,
+        "prompt_tokens": 190,
+        "total_tokens": 212,
+        "prompt_tokens_details": {
+          "cached_tokens": 175
+        }
+      }
+    },
+    "thinking_off": {
+      "mode": "reasoning_effort_none",
+      "pass": true,
+      "http_status": 200,
+      "answer_correct": true,
+      "content": "399",
+      "reasoning_len": 0,
+      "reasoning_preview": "",
+      "tag_leak": null,
+      "elapsed_s": 1.373,
+      "usage": {
+        "completion_tokens": 31,
+        "prompt_tokens": 190,
+        "total_tokens": 221,
+        "prompt_tokens_details": {
+          "cached_tokens": 174
+        }
+      }
+    },
+    "tool_call": {
+      "pass": true,
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"city\":\"Lisbon\",\"unit\":\"celsius\"}",
+            "name": "get_weather"
+          },
+          "id": "V0tDI86ytG6alNiyZFI2miAhArl0lJWk",
+          "type": "function"
+        }
+      ],
+      "parsed_args": {
+        "city": "Lisbon",
+        "unit": "celsius"
+      },
+      "tag_leak": null,
+      "elapsed_s": 4.51
+    },
+    "json_schema": {
+      "pass": true,
+      "http_status": 200,
+      "content": "{\n  \"name\": \"Capybara\",\n  \"score\": 95,\n  \"tags\": [\"fast\", \"calm\"]\n}",
+      "parsed": {
+        "name": "Capybara",
+        "score": 95,
+        "tags": [
+          "fast",
+          "calm"
+        ]
+      },
+      "elapsed_s": 2.097
+    },
+    "prefix_cache": {
+      "pass": true,
+      "http_status": 200,
+      "target_prefix_tokens": 8192,
+      "verification_method": "cached_tokens",
+      "cache_verified_by_usage": true,
+      "timing_inference_only": false,
+      "turn1_cold": {
+        "prompt_tokens": 7366,
+        "cached_tokens": 160,
+        "hit_rate": 0.0217,
+        "ttft_s": 21.9555
+      },
+      "turn2_cached": {
+        "prompt_tokens": 7390,
+        "cached_tokens": 7366,
+        "hit_rate": 0.9968,
+        "ttft_s": 0.4474
+      },
+      "turn3_cached": {
+        "prompt_tokens": 7417,
+        "cached_tokens": 7390,
+        "hit_rate": 0.9964,
+        "ttft_s": 0.4808
+      },
+      "best_hit_rate": 0.9968,
+      "ttft_speedup_t1_to_t2": 49.07,
+      "turn2_answer_has_needle": true
+    },
+    "long_context_retrieval": {
+      "target_tokens": 26000,
+      "pass": true,
+      "http_status": 200,
+      "content": "ORBIT-9481-COBALT",
+      "ttft_s": 90.505,
+      "total_s": 93.812,
+      "usage": {
+        "completion_tokens": 70,
+        "prompt_tokens": 23101,
+        "total_tokens": 23171,
+        "prompt_tokens_details": {
+          "cached_tokens": 160
+        }
+      },
+      "error": null
+    }
+  },
+  "probes": {
+    "stop_clipping": {
+      "pass": true,
+      "stop_marker": "delta",
+      "expected_prefix": "alpha, beta, gamma, ",
+      "nonstream": {
+        "pass": true,
+        "finish_reason": "stop",
+        "content": "",
+        "leaked_stop": false
+      },
+      "stream": {
+        "pass": true,
+        "finish_reason": "stop",
+        "content": "",
+        "leaked_stop": false
+      },
+      "tight_limit": {
+        "pass": true,
+        "finish_reason": "length",
+        "completion_tokens": 2,
+        "content": ""
+      }
+    },
+    "prestream_error_survival": {
+      "pass": false,
+      "cases": [
+        {
+          "name": "invalid_temperature",
+          "rejected_prestream": false,
+          "http_status": 200,
+          "content_type": "text/event-stream",
+          "error": "unexpected HTTP 200 for negative-control request"
+        }
+      ],
+      "post_error_health": {
+        "pass": true,
+        "http_status": 200,
+        "content": "42",
+        "elapsed_s": 1.256
+      }
+    },
+    "tool_string_json_preservation": {
+      "pass": true,
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "tool_calls": [
+        {
+          "function": {
+            "arguments": "{\"path\":\"package.json\",\"content\":\"{\\\"port\\\": 8080, \\\"ok\\\": true}\"}",
+            "name": "write_file"
+          },
+          "id": "kUnXYeDvptqrLbZ0jUyDABws8bg4y1yi",
+          "type": "function"
+        }
+      ],
+      "parsed_args": {
+        "path": "package.json",
+        "content": "{\"port\": 8080, \"ok\": true}"
+      },
+      "content_is_str": true,
+      "content_json_ok": true,
+      "tag_leak": null,
+      "elapsed_s": 4.679
+    },
+    "tool_stream_parallel": {
+      "pass": true,
+      "http_status": 200,
+      "finish_reason": "tool_calls",
+      "tool_call_count": 2,
+      "tool_calls": [
+        {
+          "index": 0,
+          "id": "Ygg4fPtgoQ2yZF3GSObZotlUVXcDL1v1",
+          "type": "function",
+          "function": {
+            "name": "get_weather",
+            "arguments": "{\"city\":\"Lisbon\",\"unit\":\"celsius\"}"
+          }
+        },
+        {
+          "index": 1,
+          "id": "pUtjgLk89E1Dxu2FkMcS9xsxyLJoWaLY",
+          "type": "function",
+          "function": {
+            "name": "get_weather",
+            "arguments": "{\"city\":\"Tokyo\",\"unit\":\"celsius\"}"
+          }
+        }
+      ],
+      "distinct_ids": true,
+      "split_tool_names": [],
+      "commentary_content": "",
+      "reasoning_len": 276,
+      "reasoning_tokens": null,
+      "tag_leak": null,
+      "total_s": 7.015
+    },
+    "tool_zero_arg": {
+      "pass": false,
+      "http_status": 200,
+      "finish_reason": "stop",
+      "tool_calls": [],
+      "parsed_args": null,
+      "swallowed_in_reasoning": true,
+      "tag_leak": null,
+      "elapsed_s": 4.338
+    },
+    "tool_multiturn_roundtrip": {
+      "pass": true,
+      "http_status": 200,
+      "finish_reason": "stop",
+      "content": "The current temperature in Lisbon is **22\u00b0C** with sunny conditions.",
+      "repeated_tool_calls": 0,
+      "tag_leak": null,
+      "elapsed_s": 1.727
+    },
+    "tool_choice_none": {
+      "pass": true,
+      "http_status": 200,
+      "finish_reason": "stop",
+      "content": "Hello!",
+      "tool_calls": [],
+      "tag_leak": null,
+      "elapsed_s": 1.518
+    },
+    "branched_prefix_replay": {
+      "pass": false,
+      "http_status": 200,
+      "target_prefix_tokens": 8192,
+      "fresh_has_needle": false,
+      "replay_has_needle": false,
+      "exact_match": false,
+      "empty_content": true,
+      "fresh_finish_reason": "length",
+      "replay_finish_reason": "length",
+      "cache_reused": true,
+      "replay_cache_ratio": 0.9962,
+      "tag_leak": null,
+      "fresh_b_cache": {
+        "prompt_tokens": 8457,
+        "cached_tokens": 160,
+        "hit_rate": 0.0189,
+        "ttft_s": null
+      },
+      "branch_a_cache": {
+        "prompt_tokens": 8452,
+        "cached_tokens": 8425,
+        "hit_rate": 0.9968,
+        "ttft_s": 2.453
+      },
+      "replay_b_cache": {
+        "prompt_tokens": 8457,
+        "cached_tokens": 8425,
+        "hit_rate": 0.9962,
+        "ttft_s": null
+      },
+      "fresh_preview": "",
+      "replay_preview": ""
+    },
+    "long_context_coherence": {
+      "pass": false,
+      "http_status": 200,
+      "target_tokens": 26000,
+      "has_needle": true,
+      "word_count": 11,
+      "unique_4gram_ratio": 1.0,
+      "tag_leak": null,
+      "ttft_s": 100.792,
+      "total_s": 101.859,
+      "usage": {
+        "completion_tokens": 320,
+        "prompt_tokens": 23127,
+        "total_tokens": 23447,
+        "prompt_tokens_details": {
+          "cached_tokens": 160
+        }
+      },
+      "content_preview": "The verification code is **NOVA-3817-AMBER**.\n\nThis archive is a sequential, repetitive"
+    }
+  },
+  "summary": {
+    "core_passed": 6,
+    "core_total": 6,
+    "contract_pass": true,
+    "passed_checks": [
+      "thinking_on",
+      "thinking_off",
+      "tool_call",
+      "json_schema",
+      "prefix_cache",
+      "long_context_retrieval"
+    ],
+    "failed_checks": [],
+    "unsupported_checks": [],
+    "probes_passed": 5,
+    "probes_total": 9,
+    "failed_probes": [
+      "prestream_error_survival",
+      "tool_zero_arg",
+      "branched_prefix_replay",
+      "long_context_coherence"
+    ]
+  }
+}
