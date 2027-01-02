@@ -1,0 +1,21 @@
+schema_version: 1
+kind: deployment
+name: qwen36-35b-magnitude-q4kxl-32gib
+engine: magnitude
+model:
+  source:
+    type: huggingface
+    repo: unsloth/Qwen3.6-35B-A3B-GGUF
+    revision: a483e9e6cbd595906af30beda3187c2663a1118c
+    files:
+      - Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf
+residency: restart_only
+resources:
+  gpu: 28GiB
+  ram: 8GiB
+timeouts: {initialize: 900s}
+engine_config:
+  context_length: 20480
+  max_concurrent_requests: 1
+  magnitude:
+    gguf_file: Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf

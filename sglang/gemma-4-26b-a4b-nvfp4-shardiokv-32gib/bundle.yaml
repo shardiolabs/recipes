@@ -1,0 +1,34 @@
+schema_version: 2
+kind: bundle
+id: shardio/sglang-gemma-4-26b-a4b-nvfp4-shardiokv-32gib
+publisher: shardiolabs
+description: "Gemma-4-26B-A4B NVFP4 on stock SGLang 1.0.1 + decoupled Shardio KV v0.9.1 HiCache L3 RAM cache (32 GiB GPU)"
+license:
+  bundle: Apache-2.0
+  model: "Apache-2.0"
+  notices: []
+source:
+  repository: https://github.com/shardiolabs/recipes
+content_manifest: content.json
+engine:
+  spec: engine.yaml
+cache:
+  spec: cache.yaml
+variants:
+  - id: linux-x86_64-32gib
+    hardware:
+      os: linux
+      arch: x86_64
+      gpu_count: 1
+      memory_kind: discrete
+      min_memory_gib: 32
+      accelerator: nvidia-cuda
+    deployment: deployment.yaml
+    management: managed
+    readme: README.md
+approvals_requested:
+  options:
+    - --moe-runner-backend
+  paths: []
+  env: []
+  remote_code: false
