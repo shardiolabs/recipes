@@ -41,7 +41,6 @@ keystone engine add /opt/vllm-ks --name vllm \
   --env VLLM_DEEP_GEMM_WARMUP=skip \
   --approve-option=--speculative-config \
   --approve-option=--attention-backend \
-  --approve-option=--limit-mm-per-prompt \
   --approve-option=--enable-expert-parallel \
   --approve-option=--enable-prefix-caching \
   --approve-option=--enable-prompt-tokens-details

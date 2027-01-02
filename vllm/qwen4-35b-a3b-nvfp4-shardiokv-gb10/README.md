@@ -6,7 +6,7 @@ Three-part **Keystone `schema_version: 2` bundle** (**Model + Engine + Cache**) 
 
 *Light (Fog) chart variant:* [bench/keystone-shardiokv-qwen4-benchmark-light.png](bench/keystone-shardiokv-qwen4-benchmark-light.png)
 
-## Quickstart (Keystone >= 0.8.1)
+## Quickstart (Keystone >= 0.10.0)
 
 Run the guided bundle flow (which walks through import, engine installation, cache installation, planning, and deployment with separate confirmations):
 
