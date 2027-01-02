@@ -10,6 +10,10 @@ residency: restart_only
 lmcache: "off"
 timeouts: {initialize: 1800s}
 engine_config:
+  multimodal:
+    images:
+      enabled: true
+      max_per_prompt: 4
   context_length: 131072
   max_concurrent_requests: 8
   dtype: bfloat16
@@ -27,7 +31,5 @@ engine_config:
     - --enable-prompt-tokens-details
     - --attention-backend
     - FLASHMLA_SPARSE
-    - --limit-mm-per-prompt
-    - '{"image":4,"video":0}'
     - --speculative-config
     - '{"num_speculative_tokens":7,"method":"dfly"}'

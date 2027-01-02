@@ -32,6 +32,11 @@ devices: [{id: gpu0}]
 # budget clears Keystone's default discrete 32 GB managed limit of ~29.30 GiB); 10.73 GiB PLE in RAM.
 resources: {gpu: 28GiB, ram: 16GiB}
 engine_config:
+  multimodal:
+    images:
+      enabled: true
+      min_tokens: 64
+      max_tokens: 8192
   context_length: 131072
   max_concurrent_requests: 1
   kv_cache_dtype: q8_0
@@ -51,7 +56,3 @@ engine_config:
     - --jinja
     - --reasoning-format
     - auto
-    - --image-min-tokens
-    - "64"
-    - --image-max-tokens
-    - "8192"
