@@ -1,0 +1,29 @@
+schema_version: 1
+kind: bundle
+id: shardio/magnitude-nemotron-3.5-lightning-30b-a3b-q4-24gib
+publisher: shardiolabs
+description: "Nemotron-3.5-Lightning-30B-A3B Q4_0 GGUF on native Magnitude (Keystone >= 0.9.0, 24 GiB GPU)"
+license:
+  bundle: Apache-2.0
+  model: "NVIDIA Open Model License"
+  notices: []
+source:
+  repository: https://github.com/shardiolabs/recipes
+content_manifest: content.json
+variants:
+  - id: linux-x86_64-24gib
+    hardware:
+      os: linux
+      arch: x86_64
+      gpu_count: 1
+      memory_kind: discrete
+      min_memory_gib: 24
+      accelerator: nvidia-cuda
+    management: outside_keystone
+    reason: "Requires a prebuilt or source-built magnitude-engine prefix with sibling runtime/libnvrtc*.so* registered via `keystone engine add`; follow README.md."
+    readme: README.md
+approvals_requested:
+  options: []
+  paths: []
+  env: []
+  remote_code: false

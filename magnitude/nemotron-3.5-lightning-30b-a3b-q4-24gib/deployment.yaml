@@ -1,0 +1,21 @@
+schema_version: 1
+kind: deployment
+name: nemotron35-lightning-magnitude-q4-24gib
+engine: magnitude
+model:
+  source:
+    type: huggingface
+    repo: ggml-org/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF
+    revision: 75d8aba6a80eb9481ae3802f39ed8abb06d6e2e0
+    files:
+      - NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q4_0.gguf
+residency: restart_only
+resources:
+  gpu: 22GiB
+  ram: 8GiB
+timeouts: {initialize: 900s}
+engine_config:
+  context_length: 20480
+  max_concurrent_requests: 1
+  magnitude:
+    gguf_file: NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q4_0.gguf

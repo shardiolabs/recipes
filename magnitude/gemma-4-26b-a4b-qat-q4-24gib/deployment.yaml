@@ -1,0 +1,21 @@
+schema_version: 1
+kind: deployment
+name: gemma4-26b-magnitude-qat-q4-24gib
+engine: magnitude
+model:
+  source:
+    type: huggingface
+    repo: google/gemma-4-26B-A4B-it-qat-q4_0-gguf
+    revision: d1c082be9cf3c8a514acf63b8761f4b41935842e
+    files:
+      - gemma-4-26B_q4_0-it.gguf
+residency: restart_only
+resources:
+  gpu: 20GiB
+  ram: 8GiB
+timeouts: {initialize: 900s}
+engine_config:
+  context_length: 20480
+  max_concurrent_requests: 1
+  magnitude:
+    gguf_file: gemma-4-26B_q4_0-it.gguf
