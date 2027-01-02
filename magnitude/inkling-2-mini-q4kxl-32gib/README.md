@@ -2,7 +2,7 @@
 
 Native **Keystone `>= 0.9.0`** (`engine: magnitude`, ADR 0061) recipe serving [`unsloth/Inkling-2-Mini-GGUF`](https://huggingface.co/unsloth/Inkling-2-Mini-GGUF) at pinned revision `8078d149286eec7193795413b9e0643da6d11fa1` (`Inkling-2-Mini-UD-Q4_K_XL.gguf`, `16.42 GiB` source file per [`bench/keystone-startup.json`](bench/keystone-startup.json)) (native-only; no external Shardio KV integration).
 
-> Part of the [Wave 2 5-Engine + Shardio KV comparison](../../comparisons/wave2-5engines-shardiokv-rtxpro6000/). Achieves **`7/7` (`100%`) passkey recall** with **`1.57–1.67 s`** prefill (`2.1×` faster prefill than `llama.cpp`'s `3.35–3.56 s` on the identical GGUF) and `95.5–96.7 tok/s` decode (`96.14` mean across `330–491`-token completions) in **`23,514 MiB`** (`22.96 GiB`) post-workload VRAM.
+> Part of the [Wave 2 5-Engine + Shardio KV comparison](../../comparisons/wave2-5engines-shardiokv-rtxpro6000/). Achieves **`7/7` (`100%`) passkey recall** with **`1.57–1.67 s`** prefill (`2.1×` faster prefill than `llama.cpp`'s `3.34–3.56 s` on the identical GGUF) and `95.5–96.7 tok/s` decode (`96.14` mean across `330–491`-token completions) in **`23,514 MiB`** (`22.96 GiB`) post-workload VRAM.
 
 ## Prerequisites (Keystone >= 0.9.0)
 

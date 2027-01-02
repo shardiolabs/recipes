@@ -2,7 +2,7 @@
 
 Native **Keystone `>= 0.9.0`** (`engine: magnitude`, ADR 0061) recipe serving [`google/gemma-4-26B-A4B-it-qat-q4_0-gguf`](https://huggingface.co/google/gemma-4-26B-A4B-it-qat-q4_0-gguf) at pinned revision `d1c082be9cf3c8a514acf63b8761f4b41935842e` (`gemma-4-26B_q4_0-it.gguf`, `13.45 GiB` source file per [`bench/keystone-startup.json`](bench/keystone-startup.json)) (native-only; no external Shardio KV integration).
 
-> Part of the [Wave 2 5-Engine + Shardio KV comparison](../../comparisons/wave2-5engines-shardiokv-rtxpro6000/). Fastest decode of all five evaluated engines on `Gemma-4-26B-A4B`: **`258.7–261.4 tok/s`** (`260.17` mean across `213–464`-token completions, **`7/7` passkey**) in **`17,282 MiB`** (`16.88 GiB`) post-workload VRAM — `1.59×` mean over vLLM NVFP4 (`163.94 tok/s`), `1.78×` over SGLang NVFP4 (`146.22 tok/s`), and `1.35×` over llama.cpp steady mean (`192.49 tok/s`) / `1.32×` over peak (`197.7 tok/s`).
+> Part of the [Wave 2 5-Engine + Shardio KV comparison](../../comparisons/wave2-5engines-shardiokv-rtxpro6000/). Fastest decode of the four evaluated engines that ran on `Gemma-4-26B-A4B` (TensorFold unsupported): **`258.7–261.4 tok/s`** (`260.17` mean across `213–464`-token completions, **`7/7` passkey**) in **`17,282 MiB`** (`16.88 GiB`) post-workload VRAM — `1.59×` mean over vLLM NVFP4 (`163.94 tok/s`), `1.78×` over SGLang NVFP4 (`146.22 tok/s`), and `1.35×` over llama.cpp steady mean (`192.49 tok/s`) / `1.32×` over peak (`197.7 tok/s`).
 
 ## Prerequisites (Keystone >= 0.9.0)
 
@@ -19,6 +19,8 @@ keystone deploy model --file magnitude/gemma-4-26b-a4b-qat-q4-24gib/deployment.y
 ```
 
 > **First-run NVRTC kernel autotuning:** On the first start for a given GPU and build fingerprint, `magnitude-engine --worker` runs NVRTC kernel autotuning and caches compiled kernels inside Keystone's private version-scoped kernel directory (`--cache-dir`). Subsequent starts reuse the cached kernels.
+
+> **Sizing note:** The live measurement in [`bench/keystone-startup.json`](bench/keystone-startup.json) reserved `24 GiB` (`25,769,803,776` bytes) of GPU memory on the 96 GiB test host while post-workload VRAM peaked at `17,282 MiB` (`16.88 GiB`). The shipped `deployment.yaml` lowers `resources.gpu` to `20GiB` so the deployment clears Keystone's 5% discrete reserve on `24 GiB` cards (`20 GiB` reservation unmeasured separately).
 
 ## Measured Live Results (RTX PRO 6000 Blackwell WS 96 GiB, 2027-01-02)
 

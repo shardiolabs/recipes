@@ -20,6 +20,8 @@ keystone deploy model --file magnitude/nemotron-3.5-lightning-30b-a3b-q4-24gib/d
 
 > **First-run NVRTC kernel autotuning:** On the first start for a given GPU and build fingerprint, `magnitude-engine --worker` runs NVRTC kernel autotuning and caches compiled kernels inside Keystone's private version-scoped kernel directory (`--cache-dir`). Subsequent starts reuse the cached kernels.
 
+> **Sizing note:** The live measurement in [`bench/keystone-startup.json`](bench/keystone-startup.json) reserved `28 GiB` (`30,064,771,072` bytes) of GPU memory on the 96 GiB test host while post-workload VRAM peaked at `20,200 MiB` (`19.73 GiB`). The shipped `deployment.yaml` lowers `resources.gpu` to `22GiB` so the deployment clears Keystone's 5% discrete reserve on `24 GiB` cards (`22 GiB` reservation unmeasured separately).
+>
 > **Passkey note:** In the Wave 2 run (`max_tokens=512`, thinking active by default), `TENANT-B`/`E1`/`E2` completed in `373–490` tokens (`4/4` passkey) while `TENANT-A` hit the `512`-token cap mid-answer after printing `ALPHA` (`4/7` overall). Clients requesting short answers on reasoning-enabled turns should supply `max_tokens >= 1024`.
 
 ## Measured Live Results (RTX PRO 6000 Blackwell WS 96 GiB, 2027-01-01)

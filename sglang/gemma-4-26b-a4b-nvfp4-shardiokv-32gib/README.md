@@ -2,9 +2,9 @@
 
 Three-part **Keystone `schema_version: 2` bundle** (**Model + Engine + Cache**) serving [`nvidia/Gemma-4-26B-A4B-NVFP4`](https://huggingface.co/nvidia/Gemma-4-26B-A4B-NVFP4) at pinned revision `a19cfe00be84568a6867111c9a68c9c44fdcffe6` (`17.50 GiB` weights per [`bench/keystone-startup.json`](bench/keystone-startup.json)) on stock **SGLang 1.0.1** (`--moe-runner-backend flashinfer_cutlass`) with unmodified **Shardio KV v0.9.1** (`fp8` codec, `8 GiB` host RAM pool) attached as SGLang's HiCache L3 backend via Keystone's sealed `sys.path` connector mount.
 
-> Part of the [Wave 2 5-Engine + Shardio KV comparison](../../comparisons/wave2-5engines-shardiokv-rtxpro6000/). Warm post-eviction TTFT dropped **`6.63× / 7.82×`** (`0.7631 / 0.7630 s` → **`0.1151 / 0.0976 s`**) with **`15,623 / 15,624`** (`99.99%`) tokens restored, **`8/8` passkey recall**, and `-0.4%` mean decode delta (`146.22` → `145.57 tok/s`).
+> Part of the [Wave 2 5-Engine + Shardio KV comparison](../../comparisons/wave2-5engines-shardiokv-rtxpro6000/). Warm post-eviction TTFT dropped **`6.63× / 7.82×`** (`0.7631 / 0.7630 s` → **`0.1151 / 0.0976 s`**) with **`15,623 / 15,624`** (`99.99%`) tokens restored, **`8/8` passkey recall**, and `-0.4%` mean decode delta (`146.22` → `145.57 tok/s`). *(Evidence note: `daemon_mem` is `null` in the committed receipt and no separate L3 hit counter or connector trace was recorded to isolate Shardio KV L3 restores from SGLang HiCache's host RAM tier.)*
 
-## Quickstart (Keystone >= 0.8.1)
+## Quickstart (Keystone >= 0.9.0)
 
 Run the guided bundle flow (if `shardiokv-0-9-1` is not yet installed on the host, `bundle setup` will pause after import; install the cache profile with `keystone cache install --bundle shardio/sglang-gemma-4-26b-a4b-nvfp4-shardiokv-32gib` and `--confirm <CACHE_DIGEST>`, then re-run `bundle setup`):
 
@@ -13,7 +13,7 @@ keystone bundle setup https://github.com/shardiolabs/recipes.git \
   --path sglang/gemma-4-26b-a4b-nvfp4-shardiokv-32gib --activate --wait
 ```
 
-Or run each step explicitly (replace `<ENGINE_DIGEST>`, `<CACHE_DIGEST>`, `<ENGINE_PROFILE>`, and `<DEPLOY_DIGEST>` with the values printed by each preview/plan step):
+Or run each step explicitly (replace `<ENGINE_DIGEST>`, `<CACHE_DIGEST>`, `<REGISTRATION_PATH>`, `<ENGINE_PROFILE>`, and `<DEPLOY_DIGEST>` with the values printed by each preview/install/plan step):
 
 ```bash
 keystone registry add https://github.com/shardiolabs/recipes.git --name shardio-sglang --path sglang
@@ -25,7 +25,10 @@ keystone engine install --bundle shardio/sglang-gemma-4-26b-a4b-nvfp4-shardiokv-
 keystone cache install --bundle shardio/sglang-gemma-4-26b-a4b-nvfp4-shardiokv-32gib
 # keystone cache install --bundle shardio/sglang-gemma-4-26b-a4b-nvfp4-shardiokv-32gib --confirm <CACHE_DIGEST>
 
-# 2. Plan and deploy with the bound cache confirmation digest
+# 2. After engine installation completes, register the installed prefix with the required option approval
+keystone engine add <REGISTRATION_PATH> --name <ENGINE_PROFILE> --approve-option --moe-runner-backend
+
+# 3. Plan and deploy with the bound cache confirmation digest
 keystone bundle plan shardio/sglang-gemma-4-26b-a4b-nvfp4-shardiokv-32gib --activate
 keystone bundle deploy shardio/sglang-gemma-4-26b-a4b-nvfp4-shardiokv-32gib \
   --variant linux-x86_64-32gib --engine <ENGINE_PROFILE> --confirm <DEPLOY_DIGEST> --activate --wait
@@ -42,7 +45,7 @@ keystone bundle deploy shardio/sglang-gemma-4-26b-a4b-nvfp4-shardiokv-32gib \
 
 Single-stream (`C1`) measurement through Keystone `v0.9.0` + stock `SGLang 1.0.1` + unmodified Shardio KV `v0.9.1` (`fp8`) under the `2 GiB` KV forced-eviction override across six tenants (`4` evictors, `15,624–16,083` prompt tokens, `8` turns, `10–12`-token completions; no `T6` cross-salt turn because SGLang does not support per-request `cache_salt`). Raw receipts: [`sglang-baseline.json`](bench/sglang-baseline.json), [`sglang-shardiokv-fp8.json`](bench/sglang-shardiokv-fp8.json), [`keystone-startup.json`](bench/keystone-startup.json).
 
-| Turn / Metric | Stock SGLang 1.0.1 | Shardio KV v0.9.1 HiCache L3 |
+| Turn / Metric | Stock SGLang 1.0.1 | SGLang 1.0.1 + Shardio KV v0.9.1 (`cache: on`, HiCache) |
 | :--- | ---: | ---: |
 | **Cold prefill + save (avg)** | `0.9673 s` | `0.9581 s` (`-0.95%`) |
 | **T4 Tenant A return (evicted)** | `0.7631 s` (`14` cached) | **`0.1151 s`** (`6.63×`, `15,623 / 15,624`) |
