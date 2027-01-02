@@ -1,0 +1,21 @@
+schema_version: 1
+kind: deployment
+name: qwen38-27b-magnitude-q4kxl-32gib
+engine: magnitude
+model:
+  source:
+    type: huggingface
+    repo: unsloth/Qwen3.8-27B-GGUF
+    revision: 4af51b3542f775b0a8e4b310bfb3f17e01c306c9
+    files:
+      - Qwen3.8-27B-UD-Q4_K_XL.gguf
+residency: restart_only
+resources:
+  gpu: 26GiB
+  ram: 8GiB
+timeouts: {initialize: 900s}
+engine_config:
+  context_length: 20480
+  magnitude:
+    gguf_file: Qwen3.8-27B-UD-Q4_K_XL.gguf
+    kv_codec: affine-k8v4

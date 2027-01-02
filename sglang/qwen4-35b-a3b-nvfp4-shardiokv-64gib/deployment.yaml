@@ -1,0 +1,39 @@
+schema_version: 1
+kind: deployment
+name: qwen4-35b-a3b-sglang-shardiokv-64gib
+engine: sglang
+model: {hf: RadixArk/Qwen4-35B-A3B-NVFP4@b5e5f103d0413640b83981af5b9cb932fd0e6d53}
+residency: restart_only
+lmcache: "off"
+cache:
+  mode: on
+  kind: shardiokv
+  codec: fp8
+  pool_mib: 8192
+  chunk_blocks: 1
+timeouts: {initialize: 1800s}
+engine_config:
+  trust_remote_code: true
+  quantization: modelopt_fp4
+  kv_cache_dtype: auto
+  context_length: 20480
+  max_concurrent_requests: 2
+  memory:
+    request: 54GiB
+    kv_cache: 4GiB
+  sglang:
+    reasoning_parser: qwen4
+    tool_call_parser: qwen3_coder
+  accept_extra_args: true
+  extra_args:
+    - --ple-offload-embedding
+    - --ple-offload-backend
+    - pinned
+    - --qsa-indexer-dtype
+    - fp8_e4m3
+    - --linear-attn-prefill-backend
+    - flashinfer
+    - --linear-attn-decode-backend
+    - flashinfer
+    - --mamba-ssm-dtype
+    - bfloat16
