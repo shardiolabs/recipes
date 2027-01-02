@@ -1,0 +1,29 @@
+schema_version: 1
+kind: deployment
+name: cascade3-vllm-nvfp4-shardiokv-32gib
+engine: vllm
+model: {hf: shardiolabs/Nemotron-Labs-Cascade-3-30B-A3B-NVFP4@5d13b5a0b2e3589451d0ed1b43cbe4728191b1f6}
+residency: restart_only
+lmcache: "off"
+cache:
+  mode: on
+  kind: shardiokv
+  codec: turboquant35
+  pool_mib: 8192
+  chunk_blocks: 1
+timeouts: {initialize: 1800s}
+engine_config:
+  kv_cache_dtype: auto
+  context_length: 65536
+  max_concurrent_requests: 4
+  memory:
+    request: 28GiB
+    kv_cache: 4GiB
+  vllm:
+    reasoning_parser: nemotron_v3
+    tool_call_parser: qwen3_coder
+  accept_extra_args: true
+  extra_args:
+    - --enable-prefix-caching
+    - --enable-prompt-tokens-details
+    - --disable-flashinfer-autotune

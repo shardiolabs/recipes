@@ -1,0 +1,22 @@
+schema_version: 1
+kind: deployment
+name: qwen4-35b-a3b-magnitude-nvfp4-36gib
+engine: magnitude
+model:
+  source:
+    type: huggingface
+    repo: magnitudedev/Qwen4-35B-A3B-GGUF
+    revision: 8cc98e98b3d032819822cb24e6f1c3053e81af16
+    files:
+      - NVFP4/Qwen4-35B-A3B-NVFP4-00001-of-00002.gguf
+      - NVFP4/Qwen4-35B-A3B-NVFP4-00002-of-00002.gguf
+residency: restart_only
+resources:
+  gpu: 30GiB
+  ram: 16GiB
+timeouts: {initialize: 900s}
+engine_config:
+  context_length: 20480
+  magnitude:
+    gguf_file: NVFP4/Qwen4-35B-A3B-NVFP4-00001-of-00002.gguf
+    kv_codec: affine-k8v4

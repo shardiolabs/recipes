@@ -1,0 +1,21 @@
+schema_version: 1
+kind: deployment
+name: muse-glimmer-15-30b-magnitude-eq4-24gib
+engine: magnitude
+model:
+  source:
+    type: huggingface
+    repo: magnitudedev/Muse-Glimmer-1.5-30B-Magnitude
+    revision: ace4b7c9f36463ceee637d2dbf6bca306ad908a6
+    files:
+      - EQ4/Muse-Glimmer-1.5-30B-EQ4.gguf
+residency: restart_only
+resources:
+  gpu: 20GiB
+  ram: 8GiB
+timeouts: {initialize: 900s}
+engine_config:
+  context_length: 16384
+  magnitude:
+    gguf_file: EQ4/Muse-Glimmer-1.5-30B-EQ4.gguf
+    kv_codec: affine-k8v4

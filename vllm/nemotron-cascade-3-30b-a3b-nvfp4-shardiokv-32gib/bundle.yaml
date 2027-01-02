@@ -1,0 +1,36 @@
+schema_version: 2
+kind: bundle
+id: shardio/vllm-nemotron-cascade-3-30b-a3b-nvfp4-shardiokv-32gib
+publisher: shardiolabs
+description: "Nemotron-Labs Cascade-3 30B-A3B NVFP4 on stock vLLM 0.36.0 + decoupled Shardio KV v0.9.1 TurboQuant-3.5 RAM cache (32 GiB GPU)"
+license:
+  bundle: Apache-2.0
+  model: "OpenMDW-1.1"
+  notices: []
+source:
+  repository: https://github.com/shardiolabs/recipes
+content_manifest: content.json
+engine:
+  spec: engine.yaml
+cache:
+  spec: cache.yaml
+variants:
+  - id: linux-x86_64-32gib
+    hardware:
+      os: linux
+      arch: x86_64
+      gpu_count: 1
+      memory_kind: discrete
+      min_memory_gib: 32
+      accelerator: nvidia-cuda
+    deployment: deployment.yaml
+    management: managed
+    readme: README.md
+approvals_requested:
+  options:
+    - --enable-prefix-caching
+    - --enable-prompt-tokens-details
+    - --disable-flashinfer-autotune
+  paths: []
+  env: []
+  remote_code: false
